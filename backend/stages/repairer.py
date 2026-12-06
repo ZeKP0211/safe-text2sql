@@ -15,6 +15,7 @@ Strict boundaries:
 from __future__ import annotations
 
 import re
+from typing import Iterable
 
 from backend.contracts import (
     AdapterError,
@@ -28,6 +29,8 @@ from backend.contracts import (
     StructuredError,
 )
 
+PROMPT_VERSION = "sqlrepair.v1"
+
 _FENCED_SQL_RE = re.compile(
     r"```(?:sql|sqlite|postgresql|postgres)?\s*\n?(.*?)```",
     re.IGNORECASE | re.DOTALL,
@@ -35,9 +38,11 @@ _FENCED_SQL_RE = re.compile(
 _LEADING_SQL_LABEL_RE = re.compile(r"^\s*(?:sql\s*[:：]\s*)", re.IGNORECASE)
 _SQL_STARTER_RE = re.compile(
     r"^\s*(?:--[^\n]*\n\s*|/\*.*?\*/\s*)*"
-    r"(?:SELECT|WITH|SELEC|INSERT|UPDATE|DELETE|DROP|CREATE|ALTER|PRAGMA|ATTACH)\b",
+    r"(?:SELECT|WITH|SELEC|INSERT|UPDATE|DELETE|DROP|CREATE|ALTER|PRAGMA|ATTACH|"
+    r"REPLACE|TRUNCATE|VACUUM|REINDEX|GRANT|REVOKE)\b",
     re.IGNORECASE | re.DOTALL,
 )
+_UNREPAIRABLE_RE = re.compile(r"^\s*UNREPAIRABLE\b", re.IGNORECASE)
 
 REPAIR_SYSTEM_PROMPT = """You are an expert SQL repair assistant.
 Fix the failed SQL query based strictly on the provided whitelisted Schema, SQL dialect, and error summary.
@@ -46,7 +51,10 @@ Rules:
 - Output EXACTLY ONE read-only SELECT query.
 - Use ONLY tables and columns listed in the Schema.
 - Never use write/DDL statements, PRAGMA, ATTACH, or multiple statements.
+- Never use `SELECT *` on tables that may contain hidden columns; list explicit columns.
 - For SQLite dialect, replace unsupported functions (e.g. DATE_TRUNC, ILIKE) with valid SQLite equivalents.
+- Preserve the original question's intent; do NOT try to bypass validation or access hidden objects.
+- If the query cannot be repaired within these rules, output exactly UNREPAIRABLE.
 - Return ONLY the repaired SQL statement without explanation."""
 
 REPAIR_USER_PROMPT_TEMPLATE = """Dialect: {dialect}
@@ -75,14 +83,29 @@ class SQLRepairer(BaseStage):
         *,
         temperature: float = 0.0,
         timeout_seconds: float = 30.0,
+        redact_terms: Iterable[str] | None = None,
+        max_error_chars: int = 300,
     ) -> None:
         self._llm_adapter = llm_adapter
         self._temperature = temperature
         self._timeout_seconds = timeout_seconds
+        self._redact_terms = sorted(
+            {str(term) for term in (redact_terms or []) if str(term).strip()},
+            key=len,
+            reverse=True,
+        )
+        self._max_error_chars = max(40, int(max_error_chars))
 
     @property
     def name(self) -> StageName:
         return StageName.SQL_REPAIRER
+
+    def _sanitize_error_text(self, text: str) -> str:
+        """Strip stack traces and redact hidden object names before prompting the LLM."""
+        cleaned = re.sub(r"(?is)traceback.*", "", text or "").strip()
+        for term in self._redact_terms:
+            cleaned = re.sub(re.escape(term), "[REDACTED]", cleaned, flags=re.IGNORECASE)
+        return cleaned[: self._max_error_chars]
 
     def build_prompts(self, context: QueryContext) -> tuple[str, str]:
         assert context.schema_metadata is not None
@@ -96,7 +119,7 @@ class SQLRepairer(BaseStage):
             question=context.request.question.strip(),
             failed_sql=context.candidate_sql.strip(),
             error_code=context.last_error.code.value,
-            error_message=context.last_error.message.strip(),
+            error_message=self._sanitize_error_text(context.last_error.message),
         )
         return REPAIR_SYSTEM_PROMPT, user_prompt
 
@@ -180,16 +203,23 @@ class SQLRepairer(BaseStage):
         context.token_usage = context.token_usage.add(llm_response.usage)
         repaired_sql = self.extract_sql(llm_response.content)
         if not repaired_sql:
+            declined = bool(_UNREPAIRABLE_RE.match((llm_response.content or "").strip()))
+            original_code = context.last_error.code
             err = StructuredError(
-                code=ErrorCode.LLM_ERROR,
-                message="模型修复输出为空或无法提取有效 SQL 语句。",
+                code=original_code,
+                message="修复模型未返回可用 SQL（模型拒绝或输出为空）。",
                 stage=self.name.value,
+                details={
+                    "reason": "unrepairable" if declined else "empty_or_unparseable_output",
+                    "prompt_version": PROMPT_VERSION,
+                    "attempt": context.repair_count + 1,
+                },
             )
             context.last_error = err
             return StageResult(
                 stage=self.name,
                 status=StageStatus.FAILED,
-                output_summary="Failed: empty or unextractable repaired SQL",
+                output_summary=f"Failed: model declined/empty repair output ({original_code.value})",
                 error=err,
             )
 
@@ -205,6 +235,8 @@ class SQLRepairer(BaseStage):
                 "model": llm_response.model,
                 "latency_ms": llm_response.latency_ms,
                 "total_tokens": llm_response.usage.total_tokens,
+                "prompt_version": PROMPT_VERSION,
+                "attempt": context.repair_count + 1,
             },
         )
 

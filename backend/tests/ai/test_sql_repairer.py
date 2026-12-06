@@ -129,3 +129,51 @@ def test_sql_repairer_refuses_non_repairable_security_and_timeout_errors(
     assert res.error.code == ErrorCode.VALIDATION_ERROR
     # LLM MUST NEVER be called for non-repairable errors!
     assert len(llm.calls) == 0
+
+
+def test_sql_repairer_redacts_hidden_objects_and_records_prompt_version() -> None:
+    llm = StubLLMAdapter(responses=["SELECT SUM(total_amount) FROM orders;"])
+    repairer = SQLRepairer(
+        llm,
+        redact_terms=["payment_credentials", "phone_number", "id_card"],
+    )
+    ctx = _make_context_with_error(
+        question="统计订单金额",
+        failed_sql="SELECT SUM(order_amount) FROM orders;",
+        error_code=ErrorCode.UNKNOWN_COLUMN,
+        error_message=(
+            "读取 customers.phone_number / customers.id_card 失败，"
+            "payment_credentials 不可用\nTraceback: internal stack"
+        ),
+    )
+    res = repairer.run(ctx)
+
+    assert res.status == StageStatus.SUCCESS
+    prompt = llm.calls[0]["user_prompt"]
+    for term in ("payment_credentials", "phone_number", "id_card", "Traceback"):
+        assert term not in prompt
+    assert "[REDACTED]" in prompt
+    assert res.metadata["prompt_version"] == "sqlrepair.v1"
+    assert res.metadata["attempt"] == 1
+
+
+@pytest.mark.parametrize("model_output", ["UNREPAIRABLE", "", "   "])
+def test_sql_repairer_preserves_repairable_code_when_model_gives_no_sql(
+    model_output: str,
+) -> None:
+    llm = StubLLMAdapter(responses=[model_output])
+    repairer = SQLRepairer(llm)
+    ctx = _make_context_with_error(
+        question="统计订单汇总",
+        failed_sql="SELECT SUM(order_amount) FROM orders;",
+        error_code=ErrorCode.UNKNOWN_COLUMN,
+        error_message="未知字段 order_amount",
+    )
+
+    res = repairer.run(ctx)
+    assert res.status == StageStatus.FAILED
+    assert res.error is not None
+    # Keep the original repairable code so the orchestrator can count/limit further attempts.
+    assert res.error.code == ErrorCode.UNKNOWN_COLUMN
+    assert res.error.stage == StageName.SQL_REPAIRER.value
+    assert ctx.validated_sql == "SHOULD_BE_CLEARED"

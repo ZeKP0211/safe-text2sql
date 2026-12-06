@@ -57,3 +57,11 @@
 | `repaired_sql` | `repair` / `修复` | 修复后的合法 SQL，用于验证重检与执行通过 |
 
 状态机与多轮修复测试建议显式使用队列模式：`StubLLMAdapter(responses=[PRESET_SQL_RESPONSES["unknown_column_sql"], PRESET_SQL_RESPONSES["repaired_sql"]])`。
+
+## 5. Prompt 版本与实验元数据
+
+- 生成器：`sqlgen.v2`（`backend/stages/generator.py::PROMPT_VERSION`；v2 增加“只选问题要求的列 / 精确枚举与标签”契约）。
+- 修复器：`sqlrepair.v1`（`backend/stages/repairer.py::PROMPT_VERSION`）。
+- 阶段在 `StageResult.metadata` 中返回 `prompt_version`；评测运行器把它写入 `metadata.json`。
+- B30 起，修复 Prompt 只使用脱敏后的错误摘要：去除 `Traceback` 之后的堆栈，并按装配层传入的 `redact_terms`（隐藏表/敏感列）替换为 `[REDACTED]`。
+- 模型输出 `UNREPAIRABLE` 或为空时，修复器保留**原始可修复错误码**，由编排器在 `max_repair_attempts` 上限内决定是否继续重试。

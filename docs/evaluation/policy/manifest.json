@@ -1,0 +1,18 @@
+{
+  "dataset": "BIRD dev (dev_20240627)",
+  "questions": 55,
+  "databases": 11,
+  "per_db": 5,
+  "weak_model": "deepseek-v4.1-flash-1017",
+  "strong_model": "qwen4-max",
+  "provider": "Alibaba Cloud Bailian Token Plan (OpenAI-compatible)",
+  "base_url": "https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
+  "thinking": false,
+  "max_tokens": 768,
+  "schema_linking_top_k": 6,
+  "strong_price_ratio": 10,
+  "observation": "initial weak SQL + one temperature-0.7 probe",
+  "actions": ["accept", "repair", "resample", "escalate"],
+  "collected_at": "2026-12-06",
+  "caveat": "Offline counterfactual replay; token cost not real currency. 55 questions / 11 DBs is a pilot, not a BIRD leaderboard result."
+}

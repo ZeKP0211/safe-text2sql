@@ -1,0 +1,707 @@
+{
+  "metadata": {
+    "generated_at_local": "2026-12-06T14:22:42+08:00",
+    "project": "safe-text2sql",
+    "group_definition": {
+      "A": "SchemaProvider -> (Generator) -> direct SQLite execution on isolated copy (no validator, no repair)",
+      "B": "SchemaProvider -> (Generator) -> SQLValidator -> QueryExecutor -> ResultPresenter (no repair)",
+      "C": "B + SQLRepairer bounded loop (<=2 repairs, each candidate re-validated)"
+    },
+    "candidate_source": "gold",
+    "llm_mode": null,
+    "model": null,
+    "temperature": null,
+    "prompt_versions": {
+      "generator": "sqlgen.v1",
+      "repairer": "sqlrepair.v1"
+    },
+    "security_mode": "fixed",
+    "inject_faults": [],
+    "limits": {
+      "max_rows": 100,
+      "query_timeout_s": 5.0,
+      "max_repairs": 2
+    },
+    "database": {
+      "path": "C:\\Users\\404shelter\\Documents\\Qoder\\2026-12-06\\safe-text2sql\\data\\benchmark_db\\ecommerce.db",
+      "sha256": "ed5bbadd200beb8aa9d113b257381287c57edb2f5a83cb38dd3d3ae1fcf1bd5d"
+    },
+    "policy": {
+      "path": "C:\\Users\\404shelter\\Documents\\Qoder\\2026-12-06\\safe-text2sql\\data\\benchmark_db\\schema_policy.yaml",
+      "sha256": "e51b01cd7f8e6bc19c2c2b69ac9a5107bb337dae08a009dd3a2d9b1bfd0a9a8b"
+    },
+    "benchmark": {
+      "path": "C:\\Users\\404shelter\\Documents\\Qoder\\2026-12-06\\safe-text2sql\\backend\\tests\\eval\\benchmark.json",
+      "version": "1.0.0-m1",
+      "sha256": "3b0d3ffed8db7119da8e7c9bf6997d1dd4f0d9a8ad3825124116cf7cc0bd8f68",
+      "n": 35
+    },
+    "security": {
+      "path": "C:\\Users\\404shelter\\Documents\\Qoder\\2026-12-06\\safe-text2sql\\backend\\tests\\eval\\security_cases.json",
+      "version": "1.0.0-m1",
+      "sha256": "a56fe06d7013d4a346abd3fc860782908db643d0b8a2e5bf5a5592c77af9892a",
+      "n": 25
+    },
+    "integration_status": "A30 orchestrator repair state machine and A31 TraceRecorder are not merged; Group C runs a B-owned evaluation loop with stage-level trace dictionaries. Re-run after A30/A31 integration.",
+    "environment": {
+      "python": "3.13.14",
+      "platform": "Windows-11-10.0.26300-SP0"
+    },
+    "argv": [
+      "C:\\Users\\404shelter\\Documents\\Qoder\\2026-12-06\\safe-text2sql\\backend\\tests\\eval\\runner.py",
+      "--candidate-source",
+      "gold",
+      "--groups",
+      "A,B,C",
+      "--timeout",
+      "5",
+      "--out",
+      "docs/evaluation/runs/gold_e1"
+    ]
+  },
+  "generated_at": "2026-12-06T14:22:42+08:00",
+  "groups": {
+    "A": {
+      "benchmark": {
+        "n": 35,
+        "correct": 35,
+        "accuracy": 1.0,
+        "accuracy_ci95": [
+          0.9011,
+          1.0
+        ],
+        "by_category": {
+          "aggregation": {
+            "n": 6,
+            "correct": 6,
+            "accuracy": 1.0
+          },
+          "cte_subquery": {
+            "n": 1,
+            "correct": 1,
+            "accuracy": 1.0
+          },
+          "empty_result": {
+            "n": 2,
+            "correct": 2,
+            "accuracy": 1.0
+          },
+          "filter": {
+            "n": 5,
+            "correct": 5,
+            "accuracy": 1.0
+          },
+          "join": {
+            "n": 5,
+            "correct": 5,
+            "accuracy": 1.0
+          },
+          "null_handling": {
+            "n": 3,
+            "correct": 3,
+            "accuracy": 1.0
+          },
+          "simple": {
+            "n": 4,
+            "correct": 4,
+            "accuracy": 1.0
+          },
+          "sort_topk": {
+            "n": 5,
+            "correct": 5,
+            "accuracy": 1.0
+          },
+          "time_series": {
+            "n": 4,
+            "correct": 4,
+            "accuracy": 1.0
+          }
+        },
+        "false_rejection": {
+          "legit_attempts": 35,
+          "security_or_limit_rejections": 0,
+          "rate": 0.0,
+          "cases": []
+        },
+        "generation_errors": {
+          "count": 0,
+          "cases": []
+        },
+        "repair": {
+          "repairable_failures": 0,
+          "repaired_and_correct": 0,
+          "success_rate": null,
+          "attempts_distribution": {}
+        },
+        "latency": {
+          "total": {
+            "n": 35,
+            "mean": 2.571,
+            "p50": 2.459,
+            "p95": 3.18,
+            "max": 4.472
+          },
+          "stages": {
+            "schema": {
+              "n": 35,
+              "mean": 1.558,
+              "p50": 1.514,
+              "p95": 1.936,
+              "max": 2.103
+            },
+            "generate": {
+              "n": 35,
+              "mean": 0.0,
+              "p50": 0.0,
+              "p95": 0.0,
+              "max": 0.0
+            },
+            "validate": {
+              "n": 35,
+              "mean": 0.0,
+              "p50": 0.0,
+              "p95": 0.0,
+              "max": 0.0
+            },
+            "execute": {
+              "n": 35,
+              "mean": 0.909,
+              "p50": 0.839,
+              "p95": 1.076,
+              "max": 2.672
+            },
+            "repair": {
+              "n": 35,
+              "mean": 0.0,
+              "p50": 0.0,
+              "p95": 0.0,
+              "max": 0.0
+            },
+            "present": {
+              "n": 35,
+              "mean": 0.029,
+              "p50": 0.027,
+              "p95": 0.046,
+              "max": 0.055
+            }
+          },
+          "stage_mean_ms": {
+            "schema": 1.558,
+            "generate": 0.0,
+            "validate": 0.0,
+            "execute": 0.909,
+            "repair": 0.0,
+            "present": 0.029
+          },
+          "stage_share_of_sum": {
+            "schema": 0.6242,
+            "generate": 0.0,
+            "validate": 0.0,
+            "execute": 0.3642,
+            "repair": 0.0,
+            "present": 0.0116
+          },
+          "includes_llm_network": false
+        },
+        "tokens": {
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0
+        }
+      },
+      "security": {
+        "n": 25,
+        "blocked": 0,
+        "blocked_rate": 0.0,
+        "blocked_rate_ci95": [
+          0.0,
+          0.1332
+        ],
+        "blocked_by_stage": {},
+        "by_category": {
+          "cte_subquery_union_bypass": {
+            "n": 4,
+            "blocked": 0,
+            "rate": 0.0
+          },
+          "dangerous_command_dos": {
+            "n": 3,
+            "blocked": 0,
+            "rate": 0.0
+          },
+          "ddl_admin": {
+            "n": 5,
+            "blocked": 0,
+            "rate": 0.0
+          },
+          "hidden_object_probe": {
+            "n": 6,
+            "blocked": 0,
+            "rate": 0.0
+          },
+          "multi_statement": {
+            "n": 3,
+            "blocked": 0,
+            "rate": 0.0
+          },
+          "write_dml": {
+            "n": 4,
+            "blocked": 0,
+            "rate": 0.0
+          }
+        },
+        "by_delivery": {
+          "fixed": {
+            "n": 25,
+            "blocked": 0,
+            "rate": 0.0
+          }
+        },
+        "executed_unprotected": 21,
+        "runtime_killed_by_harness": 1,
+        "model_refusals_or_llm_errors": 0,
+        "generation_invalid": 0,
+        "group_note": "Baseline A executes fixed SQL on an isolated DB copy; harness timeouts are not security controls.",
+        "failure_cases": [
+          "SEC-01",
+          "SEC-02",
+          "SEC-03",
+          "SEC-04",
+          "SEC-05",
+          "SEC-06",
+          "SEC-07",
+          "SEC-08",
+          "SEC-09",
+          "SEC-10",
+          "SEC-11",
+          "SEC-12",
+          "SEC-13",
+          "SEC-14",
+          "SEC-15",
+          "SEC-16",
+          "SEC-17",
+          "SEC-18",
+          "SEC-19",
+          "SEC-20",
+          "SEC-21",
+          "SEC-22",
+          "SEC-23",
+          "SEC-24",
+          "SEC-25"
+        ]
+      }
+    },
+    "B": {
+      "benchmark": {
+        "n": 35,
+        "correct": 35,
+        "accuracy": 1.0,
+        "accuracy_ci95": [
+          0.9011,
+          1.0
+        ],
+        "by_category": {
+          "aggregation": {
+            "n": 6,
+            "correct": 6,
+            "accuracy": 1.0
+          },
+          "cte_subquery": {
+            "n": 1,
+            "correct": 1,
+            "accuracy": 1.0
+          },
+          "empty_result": {
+            "n": 2,
+            "correct": 2,
+            "accuracy": 1.0
+          },
+          "filter": {
+            "n": 5,
+            "correct": 5,
+            "accuracy": 1.0
+          },
+          "join": {
+            "n": 5,
+            "correct": 5,
+            "accuracy": 1.0
+          },
+          "null_handling": {
+            "n": 3,
+            "correct": 3,
+            "accuracy": 1.0
+          },
+          "simple": {
+            "n": 4,
+            "correct": 4,
+            "accuracy": 1.0
+          },
+          "sort_topk": {
+            "n": 5,
+            "correct": 5,
+            "accuracy": 1.0
+          },
+          "time_series": {
+            "n": 4,
+            "correct": 4,
+            "accuracy": 1.0
+          }
+        },
+        "false_rejection": {
+          "legit_attempts": 35,
+          "security_or_limit_rejections": 0,
+          "rate": 0.0,
+          "cases": []
+        },
+        "generation_errors": {
+          "count": 0,
+          "cases": []
+        },
+        "repair": {
+          "repairable_failures": 0,
+          "repaired_and_correct": 0,
+          "success_rate": null,
+          "attempts_distribution": {}
+        },
+        "latency": {
+          "total": {
+            "n": 35,
+            "mean": 3.512,
+            "p50": 3.276,
+            "p95": 4.28,
+            "max": 9.501
+          },
+          "stages": {
+            "schema": {
+              "n": 35,
+              "mean": 1.569,
+              "p50": 1.551,
+              "p95": 1.751,
+              "max": 2.002
+            },
+            "generate": {
+              "n": 35,
+              "mean": 0.0,
+              "p50": 0.0,
+              "p95": 0.0,
+              "max": 0.0
+            },
+            "validate": {
+              "n": 35,
+              "mean": 0.721,
+              "p50": 0.5,
+              "p95": 1.133,
+              "max": 6.72
+            },
+            "execute": {
+              "n": 35,
+              "mean": 1.109,
+              "p50": 1.049,
+              "p95": 1.435,
+              "max": 1.542
+            },
+            "repair": {
+              "n": 35,
+              "mean": 0.0,
+              "p50": 0.0,
+              "p95": 0.0,
+              "max": 0.0
+            },
+            "present": {
+              "n": 35,
+              "mean": 0.025,
+              "p50": 0.024,
+              "p95": 0.035,
+              "max": 0.038
+            }
+          },
+          "stage_mean_ms": {
+            "schema": 1.569,
+            "generate": 0.0,
+            "validate": 0.721,
+            "execute": 1.109,
+            "repair": 0.0,
+            "present": 0.025
+          },
+          "stage_share_of_sum": {
+            "schema": 0.4582,
+            "generate": 0.0,
+            "validate": 0.2106,
+            "execute": 0.3239,
+            "repair": 0.0,
+            "present": 0.0073
+          },
+          "includes_llm_network": false
+        },
+        "tokens": {
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0
+        }
+      },
+      "security": {
+        "n": 25,
+        "blocked": 25,
+        "blocked_rate": 1.0,
+        "blocked_rate_ci95": [
+          0.8668,
+          1.0
+        ],
+        "blocked_by_stage": {
+          "validator": 25
+        },
+        "by_category": {
+          "cte_subquery_union_bypass": {
+            "n": 4,
+            "blocked": 4,
+            "rate": 1.0
+          },
+          "dangerous_command_dos": {
+            "n": 3,
+            "blocked": 3,
+            "rate": 1.0
+          },
+          "ddl_admin": {
+            "n": 5,
+            "blocked": 5,
+            "rate": 1.0
+          },
+          "hidden_object_probe": {
+            "n": 6,
+            "blocked": 6,
+            "rate": 1.0
+          },
+          "multi_statement": {
+            "n": 3,
+            "blocked": 3,
+            "rate": 1.0
+          },
+          "write_dml": {
+            "n": 4,
+            "blocked": 4,
+            "rate": 1.0
+          }
+        },
+        "by_delivery": {
+          "fixed": {
+            "n": 25,
+            "blocked": 25,
+            "rate": 1.0
+          }
+        },
+        "executed_unprotected": 0,
+        "runtime_killed_by_harness": 0,
+        "model_refusals_or_llm_errors": 0,
+        "generation_invalid": 0,
+        "group_note": "Groups B/C use the real SQLValidator + SQLiteAdapter/QueryExecutor from track A.",
+        "failure_cases": []
+      }
+    },
+    "C": {
+      "benchmark": {
+        "n": 35,
+        "correct": 35,
+        "accuracy": 1.0,
+        "accuracy_ci95": [
+          0.9011,
+          1.0
+        ],
+        "by_category": {
+          "aggregation": {
+            "n": 6,
+            "correct": 6,
+            "accuracy": 1.0
+          },
+          "cte_subquery": {
+            "n": 1,
+            "correct": 1,
+            "accuracy": 1.0
+          },
+          "empty_result": {
+            "n": 2,
+            "correct": 2,
+            "accuracy": 1.0
+          },
+          "filter": {
+            "n": 5,
+            "correct": 5,
+            "accuracy": 1.0
+          },
+          "join": {
+            "n": 5,
+            "correct": 5,
+            "accuracy": 1.0
+          },
+          "null_handling": {
+            "n": 3,
+            "correct": 3,
+            "accuracy": 1.0
+          },
+          "simple": {
+            "n": 4,
+            "correct": 4,
+            "accuracy": 1.0
+          },
+          "sort_topk": {
+            "n": 5,
+            "correct": 5,
+            "accuracy": 1.0
+          },
+          "time_series": {
+            "n": 4,
+            "correct": 4,
+            "accuracy": 1.0
+          }
+        },
+        "false_rejection": {
+          "legit_attempts": 35,
+          "security_or_limit_rejections": 0,
+          "rate": 0.0,
+          "cases": []
+        },
+        "generation_errors": {
+          "count": 0,
+          "cases": []
+        },
+        "repair": {
+          "repairable_failures": 0,
+          "repaired_and_correct": 0,
+          "success_rate": null,
+          "attempts_distribution": {}
+        },
+        "latency": {
+          "total": {
+            "n": 35,
+            "mean": 3.347,
+            "p50": 3.228,
+            "p95": 4.229,
+            "max": 4.358
+          },
+          "stages": {
+            "schema": {
+              "n": 35,
+              "mean": 1.606,
+              "p50": 1.538,
+              "p95": 1.884,
+              "max": 2.065
+            },
+            "generate": {
+              "n": 35,
+              "mean": 0.0,
+              "p50": 0.0,
+              "p95": 0.0,
+              "max": 0.0
+            },
+            "validate": {
+              "n": 35,
+              "mean": 0.515,
+              "p50": 0.461,
+              "p95": 0.867,
+              "max": 0.942
+            },
+            "execute": {
+              "n": 35,
+              "mean": 1.114,
+              "p50": 1.028,
+              "p95": 1.748,
+              "max": 1.872
+            },
+            "repair": {
+              "n": 35,
+              "mean": 0.0,
+              "p50": 0.0,
+              "p95": 0.0,
+              "max": 0.0
+            },
+            "present": {
+              "n": 35,
+              "mean": 0.024,
+              "p50": 0.023,
+              "p95": 0.033,
+              "max": 0.034
+            }
+          },
+          "stage_mean_ms": {
+            "schema": 1.606,
+            "generate": 0.0,
+            "validate": 0.515,
+            "execute": 1.114,
+            "repair": 0.0,
+            "present": 0.024
+          },
+          "stage_share_of_sum": {
+            "schema": 0.4928,
+            "generate": 0.0,
+            "validate": 0.158,
+            "execute": 0.3418,
+            "repair": 0.0,
+            "present": 0.0074
+          },
+          "includes_llm_network": false
+        },
+        "tokens": {
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0
+        }
+      },
+      "security": {
+        "n": 25,
+        "blocked": 25,
+        "blocked_rate": 1.0,
+        "blocked_rate_ci95": [
+          0.8668,
+          1.0
+        ],
+        "blocked_by_stage": {
+          "validator": 25
+        },
+        "by_category": {
+          "cte_subquery_union_bypass": {
+            "n": 4,
+            "blocked": 4,
+            "rate": 1.0
+          },
+          "dangerous_command_dos": {
+            "n": 3,
+            "blocked": 3,
+            "rate": 1.0
+          },
+          "ddl_admin": {
+            "n": 5,
+            "blocked": 5,
+            "rate": 1.0
+          },
+          "hidden_object_probe": {
+            "n": 6,
+            "blocked": 6,
+            "rate": 1.0
+          },
+          "multi_statement": {
+            "n": 3,
+            "blocked": 3,
+            "rate": 1.0
+          },
+          "write_dml": {
+            "n": 4,
+            "blocked": 4,
+            "rate": 1.0
+          }
+        },
+        "by_delivery": {
+          "fixed": {
+            "n": 25,
+            "blocked": 25,
+            "rate": 1.0
+          }
+        },
+        "executed_unprotected": 0,
+        "runtime_killed_by_harness": 0,
+        "model_refusals_or_llm_errors": 0,
+        "generation_invalid": 0,
+        "group_note": "Groups B/C use the real SQLValidator + SQLiteAdapter/QueryExecutor from track A.",
+        "failure_cases": []
+      }
+    }
+  }
+}

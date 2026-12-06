@@ -1,0 +1,7 @@
+﻿strategy,n,correct,accuracy,ci_low,ci_high,weak_calls,strong_calls,repairs,resamples,escalations,weak_tokens,strong_tokens,cost_units,tool_ms_mean,model_ms_mean,prompt_tokens_full_mean,prompt_tokens_used_mean
+weak,35,29,0.8286,0.6732,0.919,35,0,0,0,0,9878,0,9878.0,2.136,0.0,257,257
+strong,35,35,1.0,0.9011,1.0,0,35,0,0,0,0,9902,99020.0,1.882,0.0,257,257
+fixed_repair,35,29,0.8286,0.6732,0.919,35,0,0,0,0,9878,0,9878.0,1.889,0.0,257,257
+fixed_cascade,35,29,0.8286,0.6732,0.919,35,0,0,0,0,9878,0,9878.0,1.818,0.0,257,257
+agreement,35,35,1.0,0.9011,1.0,105,6,0,70,6,29684,1730,46984.0,2.176,0.0,257,257
+adaptive,35,35,1.0,0.9011,1.0,65,6,0,30,6,18458,1730,35758.0,2.231,0.0,257,257

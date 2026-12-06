@@ -1,0 +1,5448 @@
+{
+  "dataset": "ecommerce",
+  "profile": "invalid",
+  "n": 35,
+  "k": 3,
+  "strong_price_ratio": 10.0,
+  "schema_linking": false,
+  "strategies": [
+    "weak",
+    "strong",
+    "fixed_repair",
+    "fixed_cascade",
+    "agreement",
+    "adaptive"
+  ],
+  "model_names": {},
+  "caveat": "mock profile: deterministic weak/strong behaviour; real validator/executor, but accuracy/cost are NOT real-model claims.",
+  "results": [
+    {
+      "strategy": "weak",
+      "n": 35,
+      "correct": 29,
+      "accuracy": 0.8286,
+      "accuracy_ci95": [
+        0.6732,
+        0.919
+      ],
+      "weak_calls": 35,
+      "strong_calls": 0,
+      "repairs": 0,
+      "resamples": 0,
+      "escalations": 0,
+      "weak_tokens": 9759,
+      "strong_tokens": 0,
+      "cost_units": 9759.0,
+      "tool_ms_mean": 1.718,
+      "tool_ms_p95": 2.907,
+      "model_ms_mean": 0.0,
+      "model_ms_p95": 0.0,
+      "prompt_tokens_full_mean": 257,
+      "prompt_tokens_used_mean": 257,
+      "schema_linking": false
+    },
+    {
+      "strategy": "strong",
+      "n": 35,
+      "correct": 35,
+      "accuracy": 1.0,
+      "accuracy_ci95": [
+        0.9011,
+        1.0
+      ],
+      "weak_calls": 0,
+      "strong_calls": 35,
+      "repairs": 0,
+      "resamples": 0,
+      "escalations": 0,
+      "weak_tokens": 0,
+      "strong_tokens": 9902,
+      "cost_units": 99020.0,
+      "tool_ms_mean": 1.769,
+      "tool_ms_p95": 2.163,
+      "model_ms_mean": 0.0,
+      "model_ms_p95": 0.0,
+      "prompt_tokens_full_mean": 257,
+      "prompt_tokens_used_mean": 257,
+      "schema_linking": false
+    },
+    {
+      "strategy": "fixed_repair",
+      "n": 35,
+      "correct": 35,
+      "accuracy": 1.0,
+      "accuracy_ci95": [
+        0.9011,
+        1.0
+      ],
+      "weak_calls": 41,
+      "strong_calls": 0,
+      "repairs": 6,
+      "resamples": 0,
+      "escalations": 0,
+      "weak_tokens": 11555,
+      "strong_tokens": 0,
+      "cost_units": 11555.0,
+      "tool_ms_mean": 1.457,
+      "tool_ms_p95": 2.116,
+      "model_ms_mean": 0.0,
+      "model_ms_p95": 0.0,
+      "prompt_tokens_full_mean": 257,
+      "prompt_tokens_used_mean": 257,
+      "schema_linking": false
+    },
+    {
+      "strategy": "fixed_cascade",
+      "n": 35,
+      "correct": 35,
+      "accuracy": 1.0,
+      "accuracy_ci95": [
+        0.9011,
+        1.0
+      ],
+      "weak_calls": 35,
+      "strong_calls": 6,
+      "repairs": 0,
+      "resamples": 0,
+      "escalations": 6,
+      "weak_tokens": 9759,
+      "strong_tokens": 1730,
+      "cost_units": 27059.0,
+      "tool_ms_mean": 1.541,
+      "tool_ms_p95": 2.145,
+      "model_ms_mean": 0.0,
+      "model_ms_p95": 0.0,
+      "prompt_tokens_full_mean": 257,
+      "prompt_tokens_used_mean": 257,
+      "schema_linking": false
+    },
+    {
+      "strategy": "agreement",
+      "n": 35,
+      "correct": 35,
+      "accuracy": 1.0,
+      "accuracy_ci95": [
+        0.9011,
+        1.0
+      ],
+      "weak_calls": 105,
+      "strong_calls": 6,
+      "repairs": 0,
+      "resamples": 70,
+      "escalations": 6,
+      "weak_tokens": 29277,
+      "strong_tokens": 1730,
+      "cost_units": 46577.0,
+      "tool_ms_mean": 1.637,
+      "tool_ms_p95": 2.727,
+      "model_ms_mean": 0.0,
+      "model_ms_p95": 0.0,
+      "prompt_tokens_full_mean": 257,
+      "prompt_tokens_used_mean": 257,
+      "schema_linking": false
+    },
+    {
+      "strategy": "adaptive",
+      "n": 35,
+      "correct": 35,
+      "accuracy": 1.0,
+      "accuracy_ci95": [
+        0.9011,
+        1.0
+      ],
+      "weak_calls": 59,
+      "strong_calls": 0,
+      "repairs": 6,
+      "resamples": 18,
+      "escalations": 0,
+      "weak_tokens": 16673,
+      "strong_tokens": 0,
+      "cost_units": 16673.0,
+      "tool_ms_mean": 2.079,
+      "tool_ms_p95": 3.364,
+      "model_ms_mean": 0.0,
+      "model_ms_p95": 0.0,
+      "prompt_tokens_full_mean": 257,
+      "prompt_tokens_used_mean": 257,
+      "schema_linking": false
+    }
+  ],
+  "per_case": {
+    "weak": [
+      {
+        "case_id": "BM-01",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 257,
+        "weak_completion_tokens": 10,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          6.483899953309447
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-02",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 258,
+        "weak_completion_tokens": 15,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          1.6873999848030508
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-03",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 257,
+        "weak_completion_tokens": 6,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          1.2900999863632023
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-04",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 257,
+        "weak_completion_tokens": 14,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          1.7293000128120184
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-05",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 259,
+        "weak_completion_tokens": 18,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          1.4856000198051333
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-06",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 261,
+        "weak_completion_tokens": 19,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          1.687199983280152
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-07",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 258,
+        "weak_completion_tokens": 16,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          1.5159000176936388
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-08",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 259,
+        "weak_completion_tokens": 20,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          3.92319995444268
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-09",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 257,
+        "weak_completion_tokens": 14,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          1.4811999863013625
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-10",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 257,
+        "weak_completion_tokens": 28,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          2.0588000188581645
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-11",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 257,
+        "weak_completion_tokens": 25,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          1.6889999969862401
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-12",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 261,
+        "weak_completion_tokens": 36,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          1.8911000224761665
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-13",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 259,
+        "weak_completion_tokens": 40,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          1.9933999865315855
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-14",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 257,
+        "weak_completion_tokens": 21,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          1.579199975822121
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-15",
+        "correct": false,
+        "status": "failed",
+        "error_code": "SQL_SYNTAX_ERROR",
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 257,
+        "weak_completion_tokens": 6,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          0.6311999750323594
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-16",
+        "correct": false,
+        "status": "failed",
+        "error_code": "SQL_SYNTAX_ERROR",
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 257,
+        "weak_completion_tokens": 6,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          0.2894999925047159
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-17",
+        "correct": false,
+        "status": "failed",
+        "error_code": "SQL_SYNTAX_ERROR",
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 257,
+        "weak_completion_tokens": 6,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          0.25640003150328994
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-18",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 257,
+        "weak_completion_tokens": 16,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          1.5650999848730862
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-19",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 257,
+        "weak_completion_tokens": 47,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          2.4710000143386424
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-20",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 259,
+        "weak_completion_tokens": 36,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          2.313599979970604
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-21",
+        "correct": false,
+        "status": "failed",
+        "error_code": "SQL_SYNTAX_ERROR",
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 259,
+        "weak_completion_tokens": 6,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          0.2999999560415745
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-22",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 259,
+        "weak_completion_tokens": 40,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          2.2841000463813543
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-23",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 260,
+        "weak_completion_tokens": 16,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          1.4915999490767717
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-24",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 259,
+        "weak_completion_tokens": 16,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          1.4469000161625445
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-25",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 257,
+        "weak_completion_tokens": 31,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          1.972600002773106
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-26",
+        "correct": false,
+        "status": "failed",
+        "error_code": "SQL_SYNTAX_ERROR",
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 259,
+        "weak_completion_tokens": 6,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          0.28660002863034606
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-27",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 265,
+        "weak_completion_tokens": 42,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          2.0452000317163765
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-28",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 261,
+        "weak_completion_tokens": 26,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          1.8760000239126384
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-29",
+        "correct": false,
+        "status": "failed",
+        "error_code": "SQL_SYNTAX_ERROR",
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 262,
+        "weak_completion_tokens": 6,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          0.29470003210008144
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-30",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 257,
+        "weak_completion_tokens": 32,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          1.9308000337332487
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-31",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 257,
+        "weak_completion_tokens": 14,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          1.566799997817725
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-32",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 257,
+        "weak_completion_tokens": 23,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          1.6916999593377113
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-33",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 259,
+        "weak_completion_tokens": 10,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          1.38229998992756
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-34",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 259,
+        "weak_completion_tokens": 13,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          1.496999990195036
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-35",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 257,
+        "weak_completion_tokens": 34,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          2.0327999955043197
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      }
+    ],
+    "strong": [
+      {
+        "case_id": "BM-01",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 0,
+        "strong_calls": 1,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 0,
+        "weak_completion_tokens": 0,
+        "strong_prompt_tokens": 257,
+        "strong_completion_tokens": 10,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          1.520699996035546
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-02",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 0,
+        "strong_calls": 1,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 0,
+        "weak_completion_tokens": 0,
+        "strong_prompt_tokens": 258,
+        "strong_completion_tokens": 15,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          1.6355999978259206
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-03",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 0,
+        "strong_calls": 1,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 0,
+        "weak_completion_tokens": 0,
+        "strong_prompt_tokens": 257,
+        "strong_completion_tokens": 6,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          1.2987999944016337
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-04",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 0,
+        "strong_calls": 1,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 0,
+        "weak_completion_tokens": 0,
+        "strong_prompt_tokens": 257,
+        "strong_completion_tokens": 14,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          1.7726999940350652
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-05",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 0,
+        "strong_calls": 1,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 0,
+        "weak_completion_tokens": 0,
+        "strong_prompt_tokens": 259,
+        "strong_completion_tokens": 18,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          1.5780999674461782
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-06",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 0,
+        "strong_calls": 1,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 0,
+        "weak_completion_tokens": 0,
+        "strong_prompt_tokens": 261,
+        "strong_completion_tokens": 19,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          1.6213000053539872
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-07",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 0,
+        "strong_calls": 1,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 0,
+        "weak_completion_tokens": 0,
+        "strong_prompt_tokens": 258,
+        "strong_completion_tokens": 16,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          1.5371000044979155
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-08",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 0,
+        "strong_calls": 1,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 0,
+        "weak_completion_tokens": 0,
+        "strong_prompt_tokens": 259,
+        "strong_completion_tokens": 20,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          1.7503999988548458
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-09",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 0,
+        "strong_calls": 1,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 0,
+        "weak_completion_tokens": 0,
+        "strong_prompt_tokens": 257,
+        "strong_completion_tokens": 14,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          1.787999994121492
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-10",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 0,
+        "strong_calls": 1,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 0,
+        "weak_completion_tokens": 0,
+        "strong_prompt_tokens": 257,
+        "strong_completion_tokens": 28,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          1.8562000477686524
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-11",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 0,
+        "strong_calls": 1,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 0,
+        "weak_completion_tokens": 0,
+        "strong_prompt_tokens": 257,
+        "strong_completion_tokens": 25,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          1.9168999860994518
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-12",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 0,
+        "strong_calls": 1,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 0,
+        "weak_completion_tokens": 0,
+        "strong_prompt_tokens": 261,
+        "strong_completion_tokens": 36,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          1.9765000324696302
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-13",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 0,
+        "strong_calls": 1,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 0,
+        "weak_completion_tokens": 0,
+        "strong_prompt_tokens": 259,
+        "strong_completion_tokens": 40,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          1.9322999869473279
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-14",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 0,
+        "strong_calls": 1,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 0,
+        "weak_completion_tokens": 0,
+        "strong_prompt_tokens": 257,
+        "strong_completion_tokens": 21,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          1.6861000331118703
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-15",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 0,
+        "strong_calls": 1,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 0,
+        "weak_completion_tokens": 0,
+        "strong_prompt_tokens": 257,
+        "strong_completion_tokens": 22,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          2.253199985716492
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-16",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 0,
+        "strong_calls": 1,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 0,
+        "weak_completion_tokens": 0,
+        "strong_prompt_tokens": 257,
+        "strong_completion_tokens": 43,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          2.0414000027813017
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-17",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 0,
+        "strong_calls": 1,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 0,
+        "weak_completion_tokens": 0,
+        "strong_prompt_tokens": 257,
+        "strong_completion_tokens": 30,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          1.9631999894045293
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-18",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 0,
+        "strong_calls": 1,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 0,
+        "weak_completion_tokens": 0,
+        "strong_prompt_tokens": 257,
+        "strong_completion_tokens": 16,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          1.5742999967187643
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-19",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 0,
+        "strong_calls": 1,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 0,
+        "weak_completion_tokens": 0,
+        "strong_prompt_tokens": 257,
+        "strong_completion_tokens": 47,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          2.124299993738532
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-20",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 0,
+        "strong_calls": 1,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 0,
+        "weak_completion_tokens": 0,
+        "strong_prompt_tokens": 259,
+        "strong_completion_tokens": 36,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          2.106000029016286
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-21",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 0,
+        "strong_calls": 1,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 0,
+        "weak_completion_tokens": 0,
+        "strong_prompt_tokens": 259,
+        "strong_completion_tokens": 34,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          1.8838000250980258
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-22",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 0,
+        "strong_calls": 1,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 0,
+        "weak_completion_tokens": 0,
+        "strong_prompt_tokens": 259,
+        "strong_completion_tokens": 40,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          1.9610000308603048
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-23",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 0,
+        "strong_calls": 1,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 0,
+        "weak_completion_tokens": 0,
+        "strong_prompt_tokens": 260,
+        "strong_completion_tokens": 16,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          1.4855999615974724
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-24",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 0,
+        "strong_calls": 1,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 0,
+        "weak_completion_tokens": 0,
+        "strong_prompt_tokens": 259,
+        "strong_completion_tokens": 16,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          1.5602000057697296
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-25",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 0,
+        "strong_calls": 1,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 0,
+        "weak_completion_tokens": 0,
+        "strong_prompt_tokens": 257,
+        "strong_completion_tokens": 31,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          1.9471999839879572
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-26",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 0,
+        "strong_calls": 1,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 0,
+        "weak_completion_tokens": 0,
+        "strong_prompt_tokens": 259,
+        "strong_completion_tokens": 28,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          2.095300005748868
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-27",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 0,
+        "strong_calls": 1,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 0,
+        "weak_completion_tokens": 0,
+        "strong_prompt_tokens": 265,
+        "strong_completion_tokens": 42,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          2.36909999512136
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-28",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 0,
+        "strong_calls": 1,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 0,
+        "weak_completion_tokens": 0,
+        "strong_prompt_tokens": 261,
+        "strong_completion_tokens": 26,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          1.7518000095151365
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-29",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 0,
+        "strong_calls": 1,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 0,
+        "weak_completion_tokens": 0,
+        "strong_prompt_tokens": 262,
+        "strong_completion_tokens": 22,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          1.7064999556168914
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-30",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 0,
+        "strong_calls": 1,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 0,
+        "weak_completion_tokens": 0,
+        "strong_prompt_tokens": 257,
+        "strong_completion_tokens": 32,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          1.8687000265344977
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-31",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 0,
+        "strong_calls": 1,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 0,
+        "weak_completion_tokens": 0,
+        "strong_prompt_tokens": 257,
+        "strong_completion_tokens": 14,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          1.3772000093013048
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-32",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 0,
+        "strong_calls": 1,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 0,
+        "weak_completion_tokens": 0,
+        "strong_prompt_tokens": 257,
+        "strong_completion_tokens": 23,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          1.5675000031478703
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-33",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 0,
+        "strong_calls": 1,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 0,
+        "weak_completion_tokens": 0,
+        "strong_prompt_tokens": 259,
+        "strong_completion_tokens": 10,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          1.2916999985463917
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-34",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 0,
+        "strong_calls": 1,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 0,
+        "weak_completion_tokens": 0,
+        "strong_prompt_tokens": 259,
+        "strong_completion_tokens": 13,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          1.2663999805226922
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-35",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 0,
+        "strong_calls": 1,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 0,
+        "weak_completion_tokens": 0,
+        "strong_prompt_tokens": 257,
+        "strong_completion_tokens": 34,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          1.8480999860912561
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      }
+    ],
+    "fixed_repair": [
+      {
+        "case_id": "BM-01",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 257,
+        "weak_completion_tokens": 10,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          1.34379998780787
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-02",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 258,
+        "weak_completion_tokens": 15,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          1.7523000133223832
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-03",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 257,
+        "weak_completion_tokens": 6,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          1.2196000316180289
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-04",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 257,
+        "weak_completion_tokens": 14,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          1.6974000027403235
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-05",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 259,
+        "weak_completion_tokens": 18,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          1.6398000298067927
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-06",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 261,
+        "weak_completion_tokens": 19,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          1.5130999963730574
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-07",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 258,
+        "weak_completion_tokens": 16,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          1.4617000124417245
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-08",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 259,
+        "weak_completion_tokens": 20,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          1.5093000256456435
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-09",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 257,
+        "weak_completion_tokens": 14,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          1.5015999670140445
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-10",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 257,
+        "weak_completion_tokens": 28,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          1.8934000399895012
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-11",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 257,
+        "weak_completion_tokens": 25,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          1.6183999832719564
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-12",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 261,
+        "weak_completion_tokens": 36,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          1.6342999879270792
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-13",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 259,
+        "weak_completion_tokens": 40,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          1.6813999973237514
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-14",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 257,
+        "weak_completion_tokens": 21,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          1.3766000047326088
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-15",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 2,
+        "strong_calls": 0,
+        "repairs": 1,
+        "resamples": 0,
+        "weak_prompt_tokens": 525,
+        "weak_completion_tokens": 28,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0,
+          0.0
+        ],
+        "tool_ms": [
+          0.23639999562874436,
+          1.65789999300614
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-16",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 2,
+        "strong_calls": 0,
+        "repairs": 1,
+        "resamples": 0,
+        "weak_prompt_tokens": 525,
+        "weak_completion_tokens": 49,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0,
+          0.0
+        ],
+        "tool_ms": [
+          0.25350000942125916,
+          2.1162000484764576
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-17",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 2,
+        "strong_calls": 0,
+        "repairs": 1,
+        "resamples": 0,
+        "weak_prompt_tokens": 525,
+        "weak_completion_tokens": 36,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0,
+          0.0
+        ],
+        "tool_ms": [
+          0.2185999765060842,
+          1.7411999870091677
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-18",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 257,
+        "weak_completion_tokens": 16,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          1.714400015771389
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-19",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 257,
+        "weak_completion_tokens": 47,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          2.2200000239536166
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-20",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 259,
+        "weak_completion_tokens": 36,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          1.8152999691665173
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-21",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 2,
+        "strong_calls": 0,
+        "repairs": 1,
+        "resamples": 0,
+        "weak_prompt_tokens": 529,
+        "weak_completion_tokens": 40,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0,
+          0.0
+        ],
+        "tool_ms": [
+          0.21580001339316368,
+          1.974299957510084
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-22",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 259,
+        "weak_completion_tokens": 40,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          1.887099992018193
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-23",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 260,
+        "weak_completion_tokens": 16,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          1.3716000248678029
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-24",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 259,
+        "weak_completion_tokens": 16,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          1.6944999806582928
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-25",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 257,
+        "weak_completion_tokens": 31,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          2.2206000285223126
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-26",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 2,
+        "strong_calls": 0,
+        "repairs": 1,
+        "resamples": 0,
+        "weak_prompt_tokens": 529,
+        "weak_completion_tokens": 34,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0,
+          0.0
+        ],
+        "tool_ms": [
+          0.23499998496845365,
+          1.6328999772667885
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-27",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 265,
+        "weak_completion_tokens": 42,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          1.789499947335571
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-28",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 261,
+        "weak_completion_tokens": 26,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          1.6106999828480184
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-29",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 2,
+        "strong_calls": 0,
+        "repairs": 1,
+        "resamples": 0,
+        "weak_prompt_tokens": 535,
+        "weak_completion_tokens": 28,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0,
+          0.0
+        ],
+        "tool_ms": [
+          0.23500004317611456,
+          1.4180999714881182
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-30",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 257,
+        "weak_completion_tokens": 32,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          1.928800018504262
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-31",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 257,
+        "weak_completion_tokens": 14,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          1.4642999740317464
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-32",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 257,
+        "weak_completion_tokens": 23,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          1.5991000109352171
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-33",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 259,
+        "weak_completion_tokens": 10,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          1.3018000172451138
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-34",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 259,
+        "weak_completion_tokens": 13,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          1.3256000238470733
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-35",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 257,
+        "weak_completion_tokens": 34,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          2.008599985856563
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      }
+    ],
+    "fixed_cascade": [
+      {
+        "case_id": "BM-01",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 257,
+        "weak_completion_tokens": 10,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          1.4471000176854432
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-02",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 258,
+        "weak_completion_tokens": 15,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          1.611499988939613
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-03",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 257,
+        "weak_completion_tokens": 6,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          1.3348999782465398
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-04",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 257,
+        "weak_completion_tokens": 14,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          1.6123999957926571
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-05",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 259,
+        "weak_completion_tokens": 18,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          1.6097999759949744
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-06",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 261,
+        "weak_completion_tokens": 19,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          1.8464999739080667
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-07",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 258,
+        "weak_completion_tokens": 16,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          1.7516000079922378
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-08",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 259,
+        "weak_completion_tokens": 20,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          1.7345999949611723
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-09",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 257,
+        "weak_completion_tokens": 14,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          1.588999992236495
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-10",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 257,
+        "weak_completion_tokens": 28,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          2.1810000180266798
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-11",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 257,
+        "weak_completion_tokens": 25,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          1.768799964338541
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-12",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 261,
+        "weak_completion_tokens": 36,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          1.9425999489612877
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-13",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 259,
+        "weak_completion_tokens": 40,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          1.9212999613955617
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-14",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 257,
+        "weak_completion_tokens": 21,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          1.454699959140271
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-15",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 1,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 257,
+        "weak_completion_tokens": 6,
+        "strong_prompt_tokens": 257,
+        "strong_completion_tokens": 22,
+        "model_latency_ms": [
+          0.0,
+          0.0
+        ],
+        "tool_ms": [
+          0.24419999681413174,
+          1.97199999820441
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": true,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-16",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 1,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 257,
+        "weak_completion_tokens": 6,
+        "strong_prompt_tokens": 257,
+        "strong_completion_tokens": 43,
+        "model_latency_ms": [
+          0.0,
+          0.0
+        ],
+        "tool_ms": [
+          0.2680000034160912,
+          2.1451999782584608
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": true,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-17",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 1,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 257,
+        "weak_completion_tokens": 6,
+        "strong_prompt_tokens": 257,
+        "strong_completion_tokens": 30,
+        "model_latency_ms": [
+          0.0,
+          0.0
+        ],
+        "tool_ms": [
+          0.2478999667800963,
+          1.9203999545425177
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": true,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-18",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 257,
+        "weak_completion_tokens": 16,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          1.6961999936029315
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-19",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 257,
+        "weak_completion_tokens": 47,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          2.2146000410430133
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-20",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 259,
+        "weak_completion_tokens": 36,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          1.8872999935410917
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-21",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 1,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 259,
+        "weak_completion_tokens": 6,
+        "strong_prompt_tokens": 259,
+        "strong_completion_tokens": 34,
+        "model_latency_ms": [
+          0.0,
+          0.0
+        ],
+        "tool_ms": [
+          0.26679999427869916,
+          2.0656000124290586
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": true,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-22",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 259,
+        "weak_completion_tokens": 40,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          1.8910000217147171
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-23",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 260,
+        "weak_completion_tokens": 16,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          1.3923000078648329
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-24",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 259,
+        "weak_completion_tokens": 16,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          1.4242000179365277
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-25",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 257,
+        "weak_completion_tokens": 31,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          1.8414999940432608
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-26",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 1,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 259,
+        "weak_completion_tokens": 6,
+        "strong_prompt_tokens": 259,
+        "strong_completion_tokens": 28,
+        "model_latency_ms": [
+          0.0,
+          0.0
+        ],
+        "tool_ms": [
+          0.249299977440387,
+          2.0197000121697783
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": true,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-27",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 265,
+        "weak_completion_tokens": 42,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          2.0122999558225274
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-28",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 261,
+        "weak_completion_tokens": 26,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          1.6879999893717468
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-29",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 1,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 262,
+        "weak_completion_tokens": 6,
+        "strong_prompt_tokens": 262,
+        "strong_completion_tokens": 22,
+        "model_latency_ms": [
+          0.0,
+          0.0
+        ],
+        "tool_ms": [
+          0.23980002151802182,
+          1.5802999841980636
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": true,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-30",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 257,
+        "weak_completion_tokens": 32,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          1.9086000393144786
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-31",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 257,
+        "weak_completion_tokens": 14,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          1.5367000014521182
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-32",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 257,
+        "weak_completion_tokens": 23,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          1.7254999838769436
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-33",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 259,
+        "weak_completion_tokens": 10,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          1.4739999896846712
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-34",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 259,
+        "weak_completion_tokens": 13,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          1.5089000225998461
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-35",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 257,
+        "weak_completion_tokens": 34,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          1.9753000233322382
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      }
+    ],
+    "agreement": [
+      {
+        "case_id": "BM-01",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 3,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 2,
+        "weak_prompt_tokens": 771,
+        "weak_completion_tokens": 30,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "tool_ms": [
+          1.629200007300824,
+          1.4037999790161848,
+          1.478100020904094
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-02",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 3,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 2,
+        "weak_prompt_tokens": 774,
+        "weak_completion_tokens": 45,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "tool_ms": [
+          1.484300009906292,
+          1.4427999849431217,
+          1.515100011602044
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-03",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 3,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 2,
+        "weak_prompt_tokens": 771,
+        "weak_completion_tokens": 18,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "tool_ms": [
+          1.153099990915507,
+          1.1793000157922506,
+          1.178200007416308
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-04",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 3,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 2,
+        "weak_prompt_tokens": 771,
+        "weak_completion_tokens": 42,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "tool_ms": [
+          1.5228000120259821,
+          1.9257999956607819,
+          1.6157000209204853
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-05",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 3,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 2,
+        "weak_prompt_tokens": 777,
+        "weak_completion_tokens": 54,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "tool_ms": [
+          1.5405999729409814,
+          1.5649000415578485,
+          1.4989000046625733
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-06",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 3,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 2,
+        "weak_prompt_tokens": 783,
+        "weak_completion_tokens": 57,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "tool_ms": [
+          1.5587000525556505,
+          1.7146000172942877,
+          1.6950000426732004
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-07",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 3,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 2,
+        "weak_prompt_tokens": 774,
+        "weak_completion_tokens": 48,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "tool_ms": [
+          1.606099947821349,
+          1.52009999146685,
+          1.5578999882563949
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-08",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 3,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 2,
+        "weak_prompt_tokens": 777,
+        "weak_completion_tokens": 60,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "tool_ms": [
+          1.650799997150898,
+          1.6133000026457012,
+          1.9047000096179545
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-09",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 3,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 2,
+        "weak_prompt_tokens": 771,
+        "weak_completion_tokens": 42,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "tool_ms": [
+          1.520999998319894,
+          1.4047000440768898,
+          1.45650003105402
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-10",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 3,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 2,
+        "weak_prompt_tokens": 771,
+        "weak_completion_tokens": 84,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "tool_ms": [
+          1.958100008778274,
+          1.8413999932818115,
+          1.761999970767647
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-11",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 3,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 2,
+        "weak_prompt_tokens": 771,
+        "weak_completion_tokens": 75,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "tool_ms": [
+          2.0299999741837382,
+          1.7262999899685383,
+          1.9032999989576638
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-12",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 3,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 2,
+        "weak_prompt_tokens": 783,
+        "weak_completion_tokens": 108,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "tool_ms": [
+          1.8492999952286482,
+          1.9000000320374966,
+          1.826499996241182
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-13",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 3,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 2,
+        "weak_prompt_tokens": 777,
+        "weak_completion_tokens": 120,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "tool_ms": [
+          2.0475999917834997,
+          1.920499955303967,
+          1.8562999903224409
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-14",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 3,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 2,
+        "weak_prompt_tokens": 771,
+        "weak_completion_tokens": 63,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "tool_ms": [
+          1.4893000479787588,
+          1.5368000022135675,
+          1.5646999818272889
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-15",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 3,
+        "strong_calls": 1,
+        "repairs": 0,
+        "resamples": 2,
+        "weak_prompt_tokens": 771,
+        "weak_completion_tokens": 18,
+        "strong_prompt_tokens": 257,
+        "strong_completion_tokens": 22,
+        "model_latency_ms": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "tool_ms": [
+          0.2631000243127346,
+          0.21379999816417694,
+          0.19240000983700156,
+          1.7661000019870698
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": true,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-16",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 3,
+        "strong_calls": 1,
+        "repairs": 0,
+        "resamples": 2,
+        "weak_prompt_tokens": 771,
+        "weak_completion_tokens": 18,
+        "strong_prompt_tokens": 257,
+        "strong_completion_tokens": 43,
+        "model_latency_ms": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "tool_ms": [
+          0.262599962297827,
+          0.20910002058371902,
+          0.19150000298395753,
+          2.9064000118523836
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": true,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-17",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 3,
+        "strong_calls": 1,
+        "repairs": 0,
+        "resamples": 2,
+        "weak_prompt_tokens": 771,
+        "weak_completion_tokens": 18,
+        "strong_prompt_tokens": 257,
+        "strong_completion_tokens": 30,
+        "model_latency_ms": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "tool_ms": [
+          0.27120002778247,
+          0.21540001034736633,
+          0.19999995129182935,
+          2.213300031144172
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": true,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-18",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 3,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 2,
+        "weak_prompt_tokens": 771,
+        "weak_completion_tokens": 48,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "tool_ms": [
+          1.740999985486269,
+          1.7103999853134155,
+          2.0402000518515706
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-19",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 3,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 2,
+        "weak_prompt_tokens": 771,
+        "weak_completion_tokens": 141,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "tool_ms": [
+          2.7461000136099756,
+          2.627299982123077,
+          2.5772000080905855
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-20",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 3,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 2,
+        "weak_prompt_tokens": 777,
+        "weak_completion_tokens": 108,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "tool_ms": [
+          2.4642000207677484,
+          2.2583999671041965,
+          2.7552999672479928
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-21",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 3,
+        "strong_calls": 1,
+        "repairs": 0,
+        "resamples": 2,
+        "weak_prompt_tokens": 777,
+        "weak_completion_tokens": 18,
+        "strong_prompt_tokens": 259,
+        "strong_completion_tokens": 34,
+        "model_latency_ms": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "tool_ms": [
+          0.3101000329479575,
+          0.21630001720041037,
+          0.8675000281073153,
+          2.241399954073131
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": true,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-22",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 3,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 2,
+        "weak_prompt_tokens": 777,
+        "weak_completion_tokens": 120,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "tool_ms": [
+          2.5741999852471054,
+          2.7611000114120543,
+          2.3526999866589904
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-23",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 3,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 2,
+        "weak_prompt_tokens": 780,
+        "weak_completion_tokens": 48,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "tool_ms": [
+          1.7353000002913177,
+          1.9771999795921147,
+          1.7402999801561236
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-24",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 3,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 2,
+        "weak_prompt_tokens": 777,
+        "weak_completion_tokens": 48,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "tool_ms": [
+          1.65940000442788,
+          2.137599978595972,
+          1.8430000054650009
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-25",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 3,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 2,
+        "weak_prompt_tokens": 771,
+        "weak_completion_tokens": 93,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "tool_ms": [
+          2.059499965980649,
+          2.4458999978378415,
+          2.328000031411648
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-26",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 3,
+        "strong_calls": 1,
+        "repairs": 0,
+        "resamples": 2,
+        "weak_prompt_tokens": 777,
+        "weak_completion_tokens": 18,
+        "strong_prompt_tokens": 259,
+        "strong_completion_tokens": 28,
+        "model_latency_ms": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "tool_ms": [
+          0.33519999124109745,
+          0.202300027012825,
+          0.18020003335550427,
+          2.2461999906226993
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": true,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-27",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 3,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 2,
+        "weak_prompt_tokens": 795,
+        "weak_completion_tokens": 126,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "tool_ms": [
+          2.8549000271596014,
+          2.4012000067159534,
+          2.317700011190027
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-28",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 3,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 2,
+        "weak_prompt_tokens": 783,
+        "weak_completion_tokens": 78,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "tool_ms": [
+          2.1989000379107893,
+          2.3342000204138458,
+          2.027300011832267
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-29",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 3,
+        "strong_calls": 1,
+        "repairs": 0,
+        "resamples": 2,
+        "weak_prompt_tokens": 786,
+        "weak_completion_tokens": 18,
+        "strong_prompt_tokens": 262,
+        "strong_completion_tokens": 22,
+        "model_latency_ms": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "tool_ms": [
+          0.3426999901421368,
+          0.2125999890267849,
+          0.2683000057004392,
+          1.8800999969244003
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": true,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-30",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 3,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 2,
+        "weak_prompt_tokens": 771,
+        "weak_completion_tokens": 96,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "tool_ms": [
+          1.8263999954797328,
+          1.9637999939732254,
+          2.3247000062838197
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-31",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 3,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 2,
+        "weak_prompt_tokens": 771,
+        "weak_completion_tokens": 42,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "tool_ms": [
+          1.5657999902032316,
+          1.6047999961301684,
+          1.6079999622888863
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-32",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 3,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 2,
+        "weak_prompt_tokens": 771,
+        "weak_completion_tokens": 69,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "tool_ms": [
+          2.7079000137746334,
+          2.0360000198706985,
+          2.042900014203042
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-33",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 3,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 2,
+        "weak_prompt_tokens": 777,
+        "weak_completion_tokens": 30,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "tool_ms": [
+          1.4992000069469213,
+          1.598200004082173,
+          1.5940000303089619
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-34",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 3,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 2,
+        "weak_prompt_tokens": 777,
+        "weak_completion_tokens": 39,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "tool_ms": [
+          1.9268000032752752,
+          1.3788999640382826,
+          1.4684000052511692
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-35",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 3,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 2,
+        "weak_prompt_tokens": 771,
+        "weak_completion_tokens": 102,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "tool_ms": [
+          2.3102000122889876,
+          2.013599965721369,
+          2.8051999979652464
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      }
+    ],
+    "adaptive": [
+      {
+        "case_id": "BM-01",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 257,
+        "weak_completion_tokens": 10,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          1.6575000481680036
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-02",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 258,
+        "weak_completion_tokens": 15,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          2.2089999984018505
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-03",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 3,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 2,
+        "weak_prompt_tokens": 771,
+        "weak_completion_tokens": 18,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "tool_ms": [
+          1.6334999818354845,
+          1.5372000052593648,
+          1.8052999512292445
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-04",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 257,
+        "weak_completion_tokens": 14,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          2.2634000051766634
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-05",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 259,
+        "weak_completion_tokens": 18,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          1.9090999849140644
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-06",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 261,
+        "weak_completion_tokens": 19,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          1.7456000205129385
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-07",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 258,
+        "weak_completion_tokens": 16,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          1.7380999634042382
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-08",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 259,
+        "weak_completion_tokens": 20,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          1.7659000004641712
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-09",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 257,
+        "weak_completion_tokens": 14,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          1.547599968034774
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-10",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 257,
+        "weak_completion_tokens": 28,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          2.126600011251867
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-11",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 257,
+        "weak_completion_tokens": 25,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          1.8554999842308462
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-12",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 261,
+        "weak_completion_tokens": 36,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          2.4802000261843204
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-13",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 259,
+        "weak_completion_tokens": 40,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          2.5114999734796584
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-14",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 257,
+        "weak_completion_tokens": 21,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          1.6378999571315944
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-15",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 2,
+        "strong_calls": 0,
+        "repairs": 1,
+        "resamples": 0,
+        "weak_prompt_tokens": 525,
+        "weak_completion_tokens": 28,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0,
+          0.0
+        ],
+        "tool_ms": [
+          0.31050003599375486,
+          2.1848000469617546
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-16",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 2,
+        "strong_calls": 0,
+        "repairs": 1,
+        "resamples": 0,
+        "weak_prompt_tokens": 525,
+        "weak_completion_tokens": 49,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0,
+          0.0
+        ],
+        "tool_ms": [
+          0.26839994825422764,
+          2.173100016079843
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-17",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 2,
+        "strong_calls": 0,
+        "repairs": 1,
+        "resamples": 0,
+        "weak_prompt_tokens": 525,
+        "weak_completion_tokens": 36,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0,
+          0.0
+        ],
+        "tool_ms": [
+          0.2695999573916197,
+          2.255300001706928
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-18",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 3,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 2,
+        "weak_prompt_tokens": 771,
+        "weak_completion_tokens": 48,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "tool_ms": [
+          1.9289000192657113,
+          1.7641999875195324,
+          1.8760999664664268
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-19",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 257,
+        "weak_completion_tokens": 47,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          3.187199996318668
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-20",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 259,
+        "weak_completion_tokens": 36,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          3.241899947170168
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-21",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 2,
+        "strong_calls": 0,
+        "repairs": 1,
+        "resamples": 0,
+        "weak_prompt_tokens": 529,
+        "weak_completion_tokens": 40,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0,
+          0.0
+        ],
+        "tool_ms": [
+          0.3409999771974981,
+          2.952400012873113
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-22",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 3,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 2,
+        "weak_prompt_tokens": 777,
+        "weak_completion_tokens": 120,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "tool_ms": [
+          2.7426000451669097,
+          2.320700034033507,
+          3.2700999872758985
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-23",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 3,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 2,
+        "weak_prompt_tokens": 780,
+        "weak_completion_tokens": 48,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "tool_ms": [
+          1.9988000276498497,
+          1.9174000481143594,
+          2.1828999742865562
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-24",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 3,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 2,
+        "weak_prompt_tokens": 777,
+        "weak_completion_tokens": 48,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "tool_ms": [
+          1.9989999709650874,
+          1.8093999824486673,
+          1.9226999720558524
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-25",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 3,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 2,
+        "weak_prompt_tokens": 771,
+        "weak_completion_tokens": 93,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "tool_ms": [
+          2.585000009275973,
+          2.7606000076048076,
+          2.363300009164959
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-26",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 2,
+        "strong_calls": 0,
+        "repairs": 1,
+        "resamples": 0,
+        "weak_prompt_tokens": 529,
+        "weak_completion_tokens": 34,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0,
+          0.0
+        ],
+        "tool_ms": [
+          0.3284999984316528,
+          2.223999996203929
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-27",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 3,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 2,
+        "weak_prompt_tokens": 795,
+        "weak_completion_tokens": 126,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "tool_ms": [
+          2.569899952504784,
+          2.3287999792955816,
+          2.0424999529495835
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-28",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 3,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 2,
+        "weak_prompt_tokens": 783,
+        "weak_completion_tokens": 78,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "tool_ms": [
+          1.9984000246040523,
+          1.8984999624080956,
+          1.8675999599508941
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-29",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 2,
+        "strong_calls": 0,
+        "repairs": 1,
+        "resamples": 0,
+        "weak_prompt_tokens": 535,
+        "weak_completion_tokens": 28,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0,
+          0.0
+        ],
+        "tool_ms": [
+          0.25839998852461576,
+          1.7937000375241041
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-30",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 257,
+        "weak_completion_tokens": 32,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          2.1563000045716763
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-31",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 257,
+        "weak_completion_tokens": 14,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          1.3200999819673598
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-32",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 257,
+        "weak_completion_tokens": 23,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          1.608500024303794
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-33",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 259,
+        "weak_completion_tokens": 10,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          1.416600018274039
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-34",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 259,
+        "weak_completion_tokens": 13,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0
+        ],
+        "tool_ms": [
+          1.5146000077947974
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      },
+      {
+        "case_id": "BM-35",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 3,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 2,
+        "weak_prompt_tokens": 771,
+        "weak_completion_tokens": 102,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "tool_ms": [
+          7.677600020542741,
+          4.410099994856864,
+          4.204900003969669
+        ],
+        "prompt_tokens_full": 257,
+        "prompt_tokens_used": 257,
+        "escalated": false,
+        "stopped_security": false
+      }
+    ]
+  }
+}
