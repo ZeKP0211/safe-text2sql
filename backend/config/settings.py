@@ -4,10 +4,13 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
-from typing import Optional
+from typing import Literal, Optional
 
 import yaml
 from pydantic import BaseModel, Field
+
+ThinkingEffort = Literal["minimal", "low", "medium", "high"]
+VALID_THINKING_EFFORTS: frozenset[str] = frozenset({"minimal", "low", "medium", "high"})
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_POLICY_PATH = Path(__file__).resolve().parent / "schema_policy.yaml"
@@ -62,6 +65,8 @@ class AppSettings(BaseModel):
     db_path: str = str(DEFAULT_DEV_FIXTURE_DB)
     llm_provider: str = "openai"
     llm_model: str = "gpt-4o-mini"
+    llm_enable_thinking: Optional[bool] = None
+    llm_thinking_effort: Optional[ThinkingEffort] = None
     schema_policy_path: str = str(DEFAULT_POLICY_PATH)
     max_repair_attempts: int = 2
     max_rows: int = 100
@@ -80,6 +85,29 @@ def _parse_bool(raw: Optional[str], default: bool) -> bool:
     return raw.strip().lower() in {"1", "true", "yes", "on"}
 
 
+def _parse_optional_bool(raw: Optional[str]) -> Optional[bool]:
+    if raw is None or not raw.strip():
+        return None
+    normalized = raw.strip().lower()
+    if normalized in {"1", "true", "yes", "on"}:
+        return True
+    if normalized in {"0", "false", "no", "off"}:
+        return False
+    raise ValueError(f"Invalid boolean value '{raw}'. Expected true/false.")
+
+
+def _parse_thinking_effort(raw: Optional[str]) -> Optional[ThinkingEffort]:
+    if raw is None or not raw.strip():
+        return None
+    normalized = raw.strip().lower()
+    if normalized not in VALID_THINKING_EFFORTS:
+        raise ValueError(
+            f"Invalid LLM_THINKING_EFFORT '{raw}'. "
+            f"Expected one of: {', '.join(sorted(VALID_THINKING_EFFORTS))}."
+        )
+    return normalized  # type: ignore[return-value]
+
+
 def _parse_csv(raw: Optional[str], default: list[str]) -> list[str]:
     if raw is None or not raw.strip():
         return list(default)
@@ -95,6 +123,8 @@ def get_settings() -> AppSettings:
         db_path=os.getenv("DB_PATH", str(DEFAULT_DEV_FIXTURE_DB)),
         llm_provider=os.getenv("LLM_PROVIDER", "openai"),
         llm_model=os.getenv("LLM_MODEL", "gpt-4o-mini"),
+        llm_enable_thinking=_parse_optional_bool(os.getenv("LLM_ENABLE_THINKING")),
+        llm_thinking_effort=_parse_thinking_effort(os.getenv("LLM_THINKING_EFFORT")),
         schema_policy_path=os.getenv("SCHEMA_POLICY_PATH", str(DEFAULT_POLICY_PATH)),
         max_repair_attempts=int(os.getenv("MAX_REPAIR_ATTEMPTS", "2")),
         max_rows=int(os.getenv("MAX_ROWS", "100")),

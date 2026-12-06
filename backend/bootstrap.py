@@ -77,6 +77,8 @@ def create_llm_adapter(settings: Optional[AppSettings] = None) -> BaseLLMAdapter
         return OpenAILLMAdapter(
             model=resolved.llm_model,
             provider=provider,
+            enable_thinking=resolved.llm_enable_thinking,
+            thinking_effort=resolved.llm_thinking_effort,
         )
 
     raise ValueError(
