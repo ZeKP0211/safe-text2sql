@@ -6,6 +6,7 @@
 |---|---|
 | [contract-mapping.md](contract-mapping.md) | 响应契约逐字段核对表：字段 → UI 展示点 → 可空性 → 合流风险，合流当天按表验收 |
 | [c24-api-smoke.ps1](c24-api-smoke.ps1) | C24 API 冒烟脚本：按契约断言 4 类请求（普通 / JOIN / 聚合 / 安全拦截），支持 Mock 自检与真实管道核对 |
+| [c33-repair-smoke.ps1](c33-repair-smoke.ps1) | C33 有界修复冒烟脚本：断言「首次成功不修复 / 一轮修复后强制重检 / 未知列修复 / 安全拦截不修复」共 33 项 |
 | [c20-presenter-spec.md](c20-presenter-spec.md) | C20 `ResultPresenter` 设计清单与实现记录（已实施：`backend/stages/presenter.py`） |
 
 ## 使用顺序
@@ -25,6 +26,16 @@
    ```
 
    已安装 PowerShell 7 时也可用 `pwsh -File ...`。
+
+4. 第二次合流（C33，有界修复回路）需在真实管道 + 确定性 StubLLM 下验证：
+
+   ```powershell
+   $env:USE_MOCK_PIPELINE="false"; $env:LLM_PROVIDER="stub"
+   python -m uvicorn backend.api.main:app --port 8000
+   powershell -ExecutionPolicy Bypass -File docs/demo/c33-repair-smoke.ps1
+   ```
+
+   `LLM_PROVIDER=stub` 时，StubLLMAdapter 会把带「语法错误」的问题路由到坏 SQL、把修复 Prompt 路由到合法 SQL，因此一轮修复路径可离线复现；换成真实模型后脚本断言不变。
 
 脚本保存为 UTF-8 with BOM，兼容 Windows PowerShell 5.1；若提示「未数字签名」，按上面的 `-ExecutionPolicy Bypass` 运行，或先 `Unblock-File docs/demo/c24-api-smoke.ps1`。
 

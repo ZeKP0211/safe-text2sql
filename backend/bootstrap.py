@@ -5,9 +5,14 @@ All concrete adapter, stage, and orchestrator wiring is centralized here so:
 - backend/orchestrator/ and backend/stages/ stay completely decoupled from concrete SDKs.
 - Switching between Mock mode and real providers requires configuration changes only.
 
-Integration Point 1 (C24): ``USE_MOCK_PIPELINE=false`` now assembles the real
-5-stage pipeline (SchemaProvider -> SQLGenerator -> SQLValidator -> QueryExecutor
--> ResultPresenter). Repair loop and TraceRecorder are wired at Integration Point 2.
+Integration Point 1 (C24): ``USE_MOCK_PIPELINE=false`` assembles the real 5-stage
+pipeline (SchemaProvider -> SQLGenerator -> SQLValidator -> QueryExecutor ->
+ResultPresenter).
+
+Integration Point 2 (C33): the same composition root now also wires ``SQLRepairer``
+and passes ``MAX_REPAIR_ATTEMPTS`` through, so the bounded validate -> repair ->
+re-validate loop is active in real mode. The orchestrator keeps the hard cap of 2
+and creates one ``TraceRecorder`` per request unless a factory is injected.
 """
 
 from __future__ import annotations
@@ -21,11 +26,13 @@ from backend.contracts import (
     BaseDatabaseAdapter,
     BaseLLMAdapter,
     BasePipelineOrchestrator,
+    BaseStage,
 )
 from backend.orchestrator import PipelineOrchestrator
 from backend.stages.executor import QueryExecutor
 from backend.stages.generator import SQLGenerator
 from backend.stages.presenter import ResultPresenter
+from backend.stages.repairer import SQLRepairer
 from backend.stages.schema_provider import SchemaProvider
 from backend.stages.validator import SQLValidator
 from backend.stubs import (
@@ -90,6 +97,7 @@ def create_orchestrator(
     db_adapter: Optional[BaseDatabaseAdapter] = None,
     llm_adapter: Optional[BaseLLMAdapter] = None,
     policy: Optional[SchemaPolicy] = None,
+    sql_repairer: Optional[BaseStage] = None,
 ) -> BasePipelineOrchestrator:
     """Resolve the active pipeline orchestrator (Mock stub vs real A+B+C pipeline)."""
     resolved = settings or get_settings()
@@ -99,6 +107,7 @@ def create_orchestrator(
     resolved_policy = policy or _load_policy(resolved)
     resolved_db = db_adapter or create_database_adapter(resolved, policy=resolved_policy)
     resolved_llm = llm_adapter or create_llm_adapter(resolved)
+    resolved_repairer = sql_repairer if sql_repairer is not None else SQLRepairer(resolved_llm)
 
     return PipelineOrchestrator(
         schema_provider=SchemaProvider(resolved_db, resolved_policy),
@@ -110,7 +119,8 @@ def create_orchestrator(
             default_timeout_seconds=resolved.query_timeout_seconds,
         ),
         result_presenter=ResultPresenter(),
-        max_repair_attempts=0,
+        sql_repairer=resolved_repairer,
+        max_repair_attempts=resolved.max_repair_attempts,
     )
 
 
