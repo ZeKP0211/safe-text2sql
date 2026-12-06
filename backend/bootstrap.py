@@ -20,10 +20,12 @@ from __future__ import annotations
 from typing import Optional
 
 from backend.adapters.database import SQLiteAdapter
+from backend.adapters.history import SqliteHistoryStore
 from backend.adapters.llm import OpenAILLMAdapter
 from backend.config import AppSettings, SchemaPolicy, get_settings, load_schema_policy
 from backend.contracts import (
     BaseDatabaseAdapter,
+    BaseHistoryStore,
     BaseLLMAdapter,
     BasePipelineOrchestrator,
     BaseStage,
@@ -90,6 +92,21 @@ def create_llm_adapter(settings: Optional[AppSettings] = None) -> BaseLLMAdapter
 
     raise ValueError(
         f"Unsupported llm_provider '{resolved.llm_provider}'. Expected 'openai' or 'stub'."
+    )
+
+
+def create_history_store(
+    settings: Optional[AppSettings] = None,
+) -> BaseHistoryStore:
+    """Create the query history store (C30).
+
+    Construction performs no I/O; the SQLite file (and ``data/runtime/``) is created on
+    the first write, so importing the app or running pytest never leaves artefacts.
+    """
+    resolved = settings or get_settings()
+    return SqliteHistoryStore(
+        db_path=resolved.history_db_path,
+        max_records=resolved.history_max_records,
     )
 
 

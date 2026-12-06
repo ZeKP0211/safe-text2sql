@@ -8,6 +8,12 @@ from backend.contracts.errors import (
     ErrorCode,
     StructuredError,
 )
+from backend.contracts.history import (
+    BaseHistoryStore,
+    HistoryDetail,
+    HistoryListItem,
+    HistoryListResponse,
+)
 from backend.contracts.interfaces import (
     BaseDatabaseAdapter,
     BaseLLMAdapter,
@@ -41,6 +47,7 @@ from backend.contracts.models import (
 __all__ = [
     "AdapterError",
     "BaseDatabaseAdapter",
+    "BaseHistoryStore",
     "BaseLLMAdapter",
     "BasePipelineOrchestrator",
     "BaseStage",
@@ -54,6 +61,9 @@ __all__ = [
     "ErrorCode",
     "ExecutionResult",
     "ForeignKeySchema",
+    "HistoryDetail",
+    "HistoryListItem",
+    "HistoryListResponse",
     "LLMResponse",
     "PipelineStatus",
     "PresentationResult",
