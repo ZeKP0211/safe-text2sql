@@ -6,7 +6,7 @@
 |---|---|
 | [contract-mapping.md](contract-mapping.md) | 响应契约逐字段核对表：字段 → UI 展示点 → 可空性 → 合流风险，合流当天按表验收 |
 | [c24-api-smoke.ps1](c24-api-smoke.ps1) | C24 API 冒烟脚本：按契约断言 4 类请求（普通 / JOIN / 聚合 / 安全拦截），支持 Mock 自检与真实管道核对 |
-| [c20-presenter-spec.md](c20-presenter-spec.md) | C20 `ResultPresenter` 实施清单：职责、算法、边界用例与测试建议（待 C 后端实施） |
+| [c20-presenter-spec.md](c20-presenter-spec.md) | C20 `ResultPresenter` 设计清单与实现记录（已实施：`backend/stages/presenter.py`） |
 
 ## 使用顺序
 

@@ -20,5 +20,5 @@
 
 ## C · 后端扩展
 
-- 现状：C10/C11 完成（`/api/query`、`/health`、`/api/mock-scenarios`，`bootstrap.py` 装配 Mock/真实切换）
-- 下一步：C20 ResultPresenter（第 2 周，含表头规范化与图表推荐）
+- 现状：C10/C11、C20 完成（`backend/stages/presenter.py`：归一化 + 图表推荐 + ECharts option，17 条单测）
+- 下一步：C24 装配真实管道（需 A 的编排器与 B 的生成器就绪）

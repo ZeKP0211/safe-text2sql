@@ -1,7 +1,8 @@
 # C20 ResultPresenter 实施清单
 
-> 状态：**未实施**。本目录归 C 前端；`backend/` 改动按 AGENTS §2 归 C 后端，或由负责人明确授权后再实施。
-> 本清单的目标是让实施者不需要再做设计决策。
+> 状态：**已实施**。实现见 `backend/stages/presenter.py`，单测见 `backend/tests/test_presenter_and_ext.py`（17 条）。
+> 本清单保留为设计依据；实现与本文的差异见第 9 节。
+> 本目录归 C 前端；`backend/` 改动按 AGENTS §2 归 C 后端，本次由负责人明确授权后实施。
 
 依据：《分工计划》C20 行、[models.py](../../backend/contracts/models.py)、[interfaces.py](../../backend/contracts/interfaces.py)、[test_architecture.py](../../backend/tests/test_architecture.py)。
 
@@ -29,7 +30,7 @@
 | `columns` | `columns` | 保持原顺序，不改名、不转小写 |
 | `column_types` | `column_types` | 原样透传（SQLite 下为 `TEXT/INTEGER/REAL/BLOB`） |
 | `rows` | `rows` | 每行只保留 `columns` 中的键；缺键补 `None`；不要新增 `__row_key` 之类的内部键 |
-| `row_count` | `row_count` | 与 `len(rows)` 语义需一致：若执行器在截断后仍返回总数，C24 会暴露给前端（前端 Tag 按 `row_count` 显示） |
+| `row_count` | `row_count` | 实现取 `len(rows)`；若 A 的执行器在截断时另有总数语义，C24 再对齐 |
 | `truncated` | `truncated` | 原样透传 |
 | — | `recommended_chart` | 见第 3 节 |
 | — | `chart_config` | 见第 4 节 |
@@ -45,7 +46,7 @@
 | 1 | `context.request.preferred_chart` 存在且与数据形状兼容（分类列 + 数值列） | 使用该类型 |
 | 2 | `rows` 为空 | `table` |
 | 3 | 没有数值列 | `table` |
-| 4 | 存在 1 个分类列 + 1 个数值列，分类数在 2..12 | 分类列像时间（列名含 `date/time/month/quarter/year`，或值匹配 `\d{4}-Q\d`、`\d{4}-\d{2}`、`\d{4}-\d{2}-\d{2}`）→ `line`；否则 `bar` |
+| 4 | 存在 1 个分类列 + 1 个数值列，分类数在 1..12 | 分类列像时间（列名含 `date/time/month/quarter/year/day`，或值匹配 `\d{4}-Q\d`、`\d{4}-\d{2}`、`\d{4}-\d{2}-\d{2}`）→ `line`；否则 `bar` |
 | 5 | 只有 1 个数值列、没有分类列 | `table`（单值不适合饼图） |
 | 6 | 分类数 > 12 或多个数值列 | `table`（避免拥挤与歧义） |
 
@@ -123,7 +124,17 @@
 - 装配在 `backend/bootstrap.py`（C 后端）：真实编排器由 A 提供，bootstrap 负责把 presenter 注入 orchestrator；当前 `create_orchestrator` 在非 Mock 分支仍抛 `NotImplementedError`（[bootstrap.py](../../backend/bootstrap.py#L51-L61)）。
 - 前端契约不变：`chart_config.echarts_option` 原样消费，`chart_type` 与 option 必须一致（`table` 时 option 为 null）。
 
-## 8. 风险与待确认
+## 8. 实现与本文的差异（已落地）
+
+1. 可图表判定为「1 个分类列 + 1 个数值列，分类数 **1..12**」：单行单柱也可以出图；分类数取 `columns` 中分类列去重后的非空值个数。
+2. `row_count` 取 `len(rows)`（返回行数），`truncated` 原样透传；若 A 的执行器在截断时另有总数语义，C24 再对齐。
+3. `pie` 只在请求指定 `preferred_chart=pie` 时使用，默认推荐不会给 pie。
+4. 数值列判定优先看 `column_types`（`INTEGER/REAL/FLOAT/DOUBLE/DECIMAL/NUMERIC` 等），类型缺失时退回「所有非空值均为 int/float」。
+5. 时间型分类列判定：列名含 `date/time/month/quarter/year/day`，或所有非空值匹配 `2025-Q1` / `2025-01` / `2025-01-01` / ISO 时间。
+6. 列名顺序、`column_types` 与 `columns` 对齐；行只保留 `columns` 中的键，缺键补 `None`。
+7. `execution_result` 为空时 `run` 返回 `StageStatus.FAILED` + `INTERNAL_ERROR`，不写 `context.presentation`。
+
+## 9. 风险与待确认
 
 1. `row_count` 在截断时的语义：等于返回行数还是命中总数——C24 前与 A 确认；前端 Tag 目前按字面显示。
 2. SQLite 的 `column_types` 命名与实际值需对齐（`TEXT/INTEGER/REAL`），否则推荐算法会误判。

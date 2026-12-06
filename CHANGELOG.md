@@ -55,3 +55,11 @@
 - 新增：`docs/demo/c24-api-smoke.ps1` 契约冒烟脚本，支持 Mock 自检与真实管道核对，用退出码区分契约违约 / 未就绪 / 不可达
 - 新增：`docs/demo/c20-presenter-spec.md` C20 实施清单（接口、推荐决策表、ECharts option 模板、边界用例、测试清单）
 - 验收：`-UseMock` 下 61 项断言全过；`USE_MOCK_PIPELINE=false` 时退出码 2（501），后端不可达时退出码 3
+
+## 2026-12-06 · C20 ResultPresenter
+
+- 新增：`backend/stages/presenter.py`（`BaseStage` 实现：列/行归一化、图表推荐、ECharts option 生成、缺失执行结果返回 FAILED）
+- 新增：`backend/stages/__init__.py`（空包声明，后续 A 的阶段模块共用）
+- 新增：`backend/tests/test_presenter_and_ext.py` 17 条单测（bar/line/pie/table、空数据、单行、多数值列、13 分类、preferred 回退、截断、行裁剪、无执行结果）
+- 变更：`docs/demo/c20-presenter-spec.md` 标记为已实施并补充实现差异
+- 验收：`python -m pytest -q` 31 passed（含架构守护 5 条）；前端无改动
