@@ -9,6 +9,7 @@
 | [c33-repair-smoke.ps1](c33-repair-smoke.ps1) | C33 有界修复冒烟脚本：断言「首次成功不修复 / 一轮修复后强制重检 / 未知列修复 / 安全拦截不修复」共 33 项 |
 | [c20-presenter-spec.md](c20-presenter-spec.md) | C20 `ResultPresenter` 设计清单与实现记录（已实施：`backend/stages/presenter.py`） |
 | [llm_check.py](llm_check.py) | LLM 连通性自检：打印「实际生效」的 provider/model/endpoint/key 指纹，真实发一次最小请求，并把 401/403/402/429/代理错误翻译成可执行结论 |
+| [extension-evidence.md](extension-evidence.md) | C31/C32 扩展实证页：配置级替换（换端点+模型，核心 0 行改动）的统计、实测记录与复现步骤，供 C40 与答辩引用 |
 
 ## 使用顺序
 
