@@ -15,19 +15,9 @@ from typing import Optional
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
+from backend.bootstrap import create_orchestrator, get_mock_scenario_prompts
 from backend.config import AppSettings, get_settings
 from backend.contracts import BasePipelineOrchestrator, QueryRequest, QueryResponse
-from backend.stubs import MOCK_SCENARIO_PROMPTS, StubPipelineOrchestrator
-
-
-def create_orchestrator(settings: AppSettings) -> BasePipelineOrchestrator:
-    """Resolve the active pipeline orchestrator from runtime settings."""
-    if settings.use_mock_pipeline:
-        return StubPipelineOrchestrator()
-    raise NotImplementedError(
-        "Real PipelineOrchestrator is wired at Integration Point 1 (end of Phase 2). "
-        "Set USE_MOCK_PIPELINE=true for mock development mode."
-    )
 
 
 def create_app(
@@ -47,10 +37,11 @@ def create_app(
         ),
     )
 
+    allow_wildcard = "*" in resolved_settings.cors_origins
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=["*"],
-        allow_credentials=True,
+        allow_origins=resolved_settings.cors_origins,
+        allow_credentials=not allow_wildcard,
         allow_methods=["*"],
         allow_headers=["*"],
     )
@@ -68,7 +59,7 @@ def create_app(
     def list_mock_scenarios() -> dict[str, object]:
         return {
             "use_mock_pipeline": resolved_settings.use_mock_pipeline,
-            "scenarios": MOCK_SCENARIO_PROMPTS,
+            "scenarios": get_mock_scenario_prompts(),
         }
 
     @app.post("/api/query", response_model=QueryResponse)

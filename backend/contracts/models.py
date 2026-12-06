@@ -145,6 +145,7 @@ class ExecutionResult(BaseModel):
     """Read-only SQL execution payload returned by QueryExecutor / BaseDatabaseAdapter."""
 
     columns: list[str] = Field(default_factory=list)
+    column_types: dict[str, str] = Field(default_factory=dict)
     rows: list[dict[str, Any]] = Field(default_factory=list)
     row_count: int = 0
     truncated: bool = False
@@ -165,6 +166,7 @@ class PresentationResult(BaseModel):
     """Frontend-ready normalized table + optional chart configuration."""
 
     columns: list[str] = Field(default_factory=list)
+    column_types: dict[str, str] = Field(default_factory=dict)
     rows: list[dict[str, Any]] = Field(default_factory=list)
     row_count: int = 0
     truncated: bool = False

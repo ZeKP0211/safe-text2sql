@@ -66,6 +66,12 @@ class AppSettings(BaseModel):
     max_repair_attempts: int = 2
     max_rows: int = 100
     query_timeout_seconds: float = 5.0
+    cors_origins: list[str] = Field(
+        default_factory=lambda: [
+            "http://localhost:5173",
+            "http://127.0.0.1:5173",
+        ]
+    )
 
 
 def _parse_bool(raw: Optional[str], default: bool) -> bool:
@@ -74,8 +80,15 @@ def _parse_bool(raw: Optional[str], default: bool) -> bool:
     return raw.strip().lower() in {"1", "true", "yes", "on"}
 
 
+def _parse_csv(raw: Optional[str], default: list[str]) -> list[str]:
+    if raw is None or not raw.strip():
+        return list(default)
+    return [item.strip() for item in raw.split(",") if item.strip()]
+
+
 def get_settings() -> AppSettings:
     """Load runtime settings from environment variables."""
+    default_cors = ["http://localhost:5173", "http://127.0.0.1:5173"]
     return AppSettings(
         use_mock_pipeline=_parse_bool(os.getenv("USE_MOCK_PIPELINE"), default=True),
         db_provider=os.getenv("DB_PROVIDER", "sqlite"),
@@ -86,6 +99,7 @@ def get_settings() -> AppSettings:
         max_repair_attempts=int(os.getenv("MAX_REPAIR_ATTEMPTS", "2")),
         max_rows=int(os.getenv("MAX_ROWS", "100")),
         query_timeout_seconds=float(os.getenv("QUERY_TIMEOUT_SECONDS", "5.0")),
+        cors_origins=_parse_csv(os.getenv("CORS_ORIGINS"), default=default_cors),
     )
 
 

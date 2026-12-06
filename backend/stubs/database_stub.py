@@ -27,6 +27,7 @@ class StubDatabaseAdapter(BaseDatabaseAdapter):
             self._memory_conn = sqlite3.connect(":memory:", check_same_thread=False)
             self._memory_conn.row_factory = sqlite3.Row
             seed_connection(self._memory_conn)
+            self._memory_conn.execute("PRAGMA query_only = ON;")
 
     @property
     def dialect(self) -> str:
@@ -61,14 +62,16 @@ class StubDatabaseAdapter(BaseDatabaseAdapter):
             else:
                 selected_tables = all_tables
 
+            allowed_cols_by_table = (
+                {tbl.lower(): {c.lower() for c in cols} for tbl, cols in allowed_columns.items()}
+                if allowed_columns
+                else {}
+            )
+
             tables: list[TableSchema] = []
             resolved_columns: dict[str, list[str]] = {}
             for table_name in selected_tables:
-                col_allow = (
-                    {c.lower() for c in allowed_columns[table_name]}
-                    if allowed_columns and table_name in allowed_columns
-                    else None
-                )
+                col_allow = allowed_cols_by_table.get(table_name.lower())
                 cursor.execute(f"PRAGMA table_info('{table_name}');")
                 cols: list[ColumnSchema] = []
                 for row in cursor.fetchall():
@@ -128,6 +131,29 @@ class StubDatabaseAdapter(BaseDatabaseAdapter):
             if should_close:
                 conn.close()
 
+    @staticmethod
+    def _infer_column_types(
+        columns: list[str], rows: list[dict[str, object]]
+    ) -> dict[str, str]:
+        inferred: dict[str, str] = {}
+        for col in columns:
+            col_type = "UNKNOWN"
+            for row in rows:
+                val = row.get(col)
+                if val is None:
+                    continue
+                if isinstance(val, bool):
+                    col_type = "BOOLEAN"
+                elif isinstance(val, int):
+                    col_type = "INTEGER"
+                elif isinstance(val, float):
+                    col_type = "REAL"
+                else:
+                    col_type = "TEXT"
+                break
+            inferred[col] = col_type
+        return inferred
+
     def execute_readonly(
         self,
         sql: str,
@@ -137,8 +163,10 @@ class StubDatabaseAdapter(BaseDatabaseAdapter):
     ) -> ExecutionResult:
         conn, should_close = self._get_connection()
         try:
-            explain_plan = self.explain(sql)
             cursor = conn.cursor()
+            cursor.execute(f"EXPLAIN QUERY PLAN {sql}")
+            explain_plan = [str(row[3]) for row in cursor.fetchall()]
+
             cursor.execute(sql)
             fetched = cursor.fetchmany(max_rows + 1)
             truncated = len(fetched) > max_rows
@@ -147,6 +175,7 @@ class StubDatabaseAdapter(BaseDatabaseAdapter):
             rows = [dict(zip(columns, tuple(r))) for r in sliced]
             return ExecutionResult(
                 columns=columns,
+                column_types=self._infer_column_types(columns, rows),
                 rows=rows,
                 row_count=len(rows),
                 truncated=truncated,

@@ -11,6 +11,7 @@ from backend.contracts.interfaces import (
     BaseLLMAdapter,
     BasePipelineOrchestrator,
     BaseStage,
+    BaseTraceRecorder,
 )
 from backend.contracts.models import (
     ChartConfig,
@@ -40,6 +41,7 @@ __all__ = [
     "BaseLLMAdapter",
     "BasePipelineOrchestrator",
     "BaseStage",
+    "BaseTraceRecorder",
     "ChartConfig",
     "ChartType",
     "ColumnSchema",

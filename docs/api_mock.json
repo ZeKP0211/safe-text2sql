@@ -119,6 +119,17 @@
           "title": "ChartType",
           "type": "string"
         },
+        "ErrorCategory": {
+          "description": "High-level error taxonomy used by PipelineOrchestrator for control flow.",
+          "enum": [
+            "repairable",
+            "security_violation",
+            "execution_limit",
+            "system_error"
+          ],
+          "title": "ErrorCategory",
+          "type": "string"
+        },
         "ErrorCode": {
           "description": "Frozen error codes shared across all pipeline stages, API, and frontend.",
           "enum": [
@@ -163,6 +174,13 @@
               },
               "title": "Columns",
               "type": "array"
+            },
+            "column_types": {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "title": "Column Types",
+              "type": "object"
             },
             "rows": {
               "items": {
@@ -320,12 +338,27 @@
             "details": {
               "title": "Details",
               "type": "object"
+            },
+            "category": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/ErrorCategory"
+                }
+              ],
+              "readOnly": true
+            },
+            "is_repairable": {
+              "readOnly": true,
+              "title": "Is Repairable",
+              "type": "boolean"
             }
           },
           "required": [
             "code",
             "message",
-            "stage"
+            "stage",
+            "category",
+            "is_repairable"
           ],
           "title": "StructuredError",
           "type": "object"
@@ -539,6 +572,11 @@
             "title",
             "hire_date"
           ],
+          "column_types": {
+            "name": "TEXT",
+            "title": "TEXT",
+            "hire_date": "TEXT"
+          },
           "rows": [
             {
               "name": "孙芳",
@@ -664,6 +702,10 @@
             "department_name",
             "total_sales"
           ],
+          "column_types": {
+            "department_name": "TEXT",
+            "total_sales": "REAL"
+          },
           "rows": [
             {
               "department_name": "销售部",
@@ -927,6 +969,10 @@
             "quarter",
             "total_sales"
           ],
+          "column_types": {
+            "quarter": "TEXT",
+            "total_sales": "REAL"
+          },
           "rows": [
             {
               "quarter": "2025-Q1",

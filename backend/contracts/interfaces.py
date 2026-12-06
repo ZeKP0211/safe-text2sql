@@ -8,8 +8,9 @@ Phase 0 frozen contract:
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from typing import Optional
+from typing import Any, Optional
 
+from backend.contracts.errors import StructuredError
 from backend.contracts.models import (
     ExecutionResult,
     LLMResponse,
@@ -19,6 +20,8 @@ from backend.contracts.models import (
     SchemaMetadata,
     StageName,
     StageResult,
+    StageStatus,
+    TraceEvent,
 )
 
 
@@ -97,3 +100,34 @@ class BasePipelineOrchestrator(ABC):
     @abstractmethod
     def run(self, request: QueryRequest) -> QueryResponse:
         """Execute the full Text-to-SQL pipeline and return QueryResponse with Trace."""
+
+
+class BaseTraceRecorder(ABC):
+    """Abstract contract for recording per-stage execution traces."""
+
+    @abstractmethod
+    def start_stage(
+        self,
+        trace_id: str,
+        stage: StageName,
+        *,
+        attempt: int = 0,
+        input_summary: str = "",
+    ) -> int:
+        """Mark stage start and return its 1-based step_index handle."""
+
+    @abstractmethod
+    def end_stage(
+        self,
+        step_index: int,
+        *,
+        status: StageStatus,
+        output_summary: str = "",
+        error: Optional[StructuredError] = None,
+        metadata: Optional[dict[str, Any]] = None,
+    ) -> TraceEvent:
+        """Finalize the stage span, record status/error/duration_ms, and return TraceEvent."""
+
+    @abstractmethod
+    def get_events(self) -> list[TraceEvent]:
+        """Return all recorded TraceEvent entries in execution order."""

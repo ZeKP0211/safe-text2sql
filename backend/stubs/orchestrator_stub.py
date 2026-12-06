@@ -114,6 +114,7 @@ class StubPipelineOrchestrator(BasePipelineOrchestrator):
             sql=sql,
             data=PresentationResult(
                 columns=["name", "title", "hire_date"],
+                column_types={"name": "TEXT", "title": "TEXT", "hire_date": "TEXT"},
                 rows=rows,
                 row_count=len(rows),
                 truncated=False,
@@ -235,6 +236,7 @@ class StubPipelineOrchestrator(BasePipelineOrchestrator):
             sql=sql,
             data=PresentationResult(
                 columns=["department_name", "total_sales"],
+                column_types={"department_name": "TEXT", "total_sales": "REAL"},
                 rows=rows,
                 row_count=len(rows),
                 truncated=False,
@@ -459,6 +461,7 @@ class StubPipelineOrchestrator(BasePipelineOrchestrator):
             sql=sql_final,
             data=PresentationResult(
                 columns=["quarter", "total_sales"],
+                column_types={"quarter": "TEXT", "total_sales": "REAL"},
                 rows=rows,
                 row_count=len(rows),
                 truncated=False,

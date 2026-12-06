@@ -2,15 +2,31 @@
 
 from __future__ import annotations
 
+import ast
 import json
+import sqlite3
 from pathlib import Path
 
-from backend.config import DEFAULT_DEV_FIXTURE_DB, PROJECT_ROOT, load_schema_policy
+import pytest
+
+from backend.bootstrap import (
+    create_database_adapter,
+    create_llm_adapter,
+    create_orchestrator,
+    get_mock_scenario_prompts,
+)
+from backend.config import (
+    DEFAULT_DEV_FIXTURE_DB,
+    PROJECT_ROOT,
+    AppSettings,
+    load_schema_policy,
+)
 from backend.contracts import (
     BaseDatabaseAdapter,
     BaseLLMAdapter,
     BasePipelineOrchestrator,
     BaseStage,
+    BaseTraceRecorder,
     ChartType,
     ErrorCategory,
     ErrorCode,
@@ -24,6 +40,7 @@ from backend.contracts import (
 )
 from backend.stubs import (
     MOCK_SCENARIO_PROMPTS,
+    PRESET_SQL_RESPONSES,
     StubDatabaseAdapter,
     StubLLMAdapter,
     StubPipelineOrchestrator,
@@ -111,9 +128,18 @@ def test_dev_fixture_database_and_stub_database_adapter() -> None:
         "GROUP BY d.name ORDER BY total_sales DESC;"
     )
     assert dept_sales.row_count == 3
+    assert dept_sales.column_types == {"department_name": "TEXT", "total_sales": "REAL"}
     assert dept_sales.rows[0] == {"department_name": "销售部", "total_sales": 3210000.0}
     assert dept_sales.rows[1] == {"department_name": "研发部", "total_sales": 800000.0}
     assert dept_sales.rows[2] == {"department_name": "市场部", "total_sales": 710000.0}
+
+    # Case-insensitive allowed_columns filtering must still hide sensitive columns.
+    case_schema = db.get_schema(
+        allowed_tables=["EMPLOYEES"],
+        allowed_columns={"EMPLOYEES": ["ID", "NAME"]},
+    )
+    assert case_schema.allowed_columns == {"employees": ["id", "name"]}
+    assert "id_card" not in case_schema.allowed_columns["employees"]
 
 
 def test_in_memory_stub_database_llm_and_stage() -> None:
@@ -121,6 +147,9 @@ def test_in_memory_stub_database_llm_and_stage() -> None:
     try:
         res = mem_db.execute_readonly("SELECT COUNT(*) AS cnt FROM employees;")
         assert res.rows == [{"cnt": 8}]
+        assert res.column_types == {"cnt": "INTEGER"}
+        with pytest.raises(sqlite3.OperationalError):
+            mem_db.execute_readonly("DELETE FROM employees;")
     finally:
         mem_db.close()
 
@@ -132,12 +161,31 @@ def test_in_memory_stub_database_llm_and_stage() -> None:
     assert r2.content == "SELECT 2;"
     assert r1.usage.total_tokens > 0
 
+    # Verify B00 preset responses cover valid, chart, syntax error, unknown column, malicious, repaired.
+    assert {
+        "valid_sql",
+        "chart_sql",
+        "syntax_error_sql",
+        "unknown_column_sql",
+        "malicious_sql",
+        "repaired_sql",
+    }.issubset(PRESET_SQL_RESPONSES.keys())
+    default_llm = StubLLMAdapter()
+    assert default_llm.generate("sys", "触发语法错测试").content == PRESET_SQL_RESPONSES["syntax_error_sql"]
+    assert (
+        default_llm.generate("sys", "触发列名错测试").content
+        == PRESET_SQL_RESPONSES["unknown_column_sql"]
+    )
+    assert default_llm.generate("sys", "查询 salary_secrets").content == PRESET_SQL_RESPONSES["malicious_sql"]
+    assert default_llm.generate("sys", "请修复此 SQL").content == PRESET_SQL_RESPONSES["repaired_sql"]
+
     stage = StubStage(StageName.SQL_VALIDATOR)
     assert isinstance(stage, BaseStage)
     ctx = QueryContext(request=QueryRequest(question="test"))
     stage_res = stage.run(ctx)
     assert stage_res.status == StageStatus.SUCCESS
     assert stage.call_count == 1
+    assert {"start_stage", "end_stage", "get_events"}.issubset(BaseTraceRecorder.__abstractmethods__)
 
 
 def test_stub_orchestrator_covers_all_four_phase0_scenarios() -> None:
@@ -207,6 +255,11 @@ def test_docs_api_mock_json_matches_frozen_pydantic_contracts() -> None:
     assert payload["endpoint"]["path"] == "/api/query"
     assert payload["endpoint"]["mock_switch_env"] == "USE_MOCK_PIPELINE"
 
+    # Serialization schema must expose computed fields on StructuredError and column_types on PresentationResult.
+    resp_defs = payload["endpoint"]["response_schema"]["$defs"]
+    assert {"category", "is_repairable"}.issubset(resp_defs["StructuredError"]["properties"].keys())
+    assert "column_types" in resp_defs["PresentationResult"]["properties"]
+
     scenarios = payload["scenarios"]
     assert set(scenarios.keys()) == {
         "normal_query",
@@ -214,7 +267,61 @@ def test_docs_api_mock_json_matches_frozen_pydantic_contracts() -> None:
         "security_blocked",
         "repaired_success",
     }
+    assert scenarios == StubPipelineOrchestrator().get_all_scenario_samples()
     for name, pair in scenarios.items():
         req = QueryRequest.model_validate(pair["request"])
         resp = QueryResponse.model_validate(pair["response"])
         assert req.question == resp.question, f"Question mismatch in scenario {name}"
+
+
+def test_bootstrap_composition_root_and_env_example() -> None:
+    mock_settings = AppSettings(use_mock_pipeline=True)
+    assert isinstance(create_orchestrator(mock_settings), StubPipelineOrchestrator)
+    assert isinstance(create_database_adapter(mock_settings), StubDatabaseAdapter)
+    assert isinstance(create_llm_adapter(mock_settings), StubLLMAdapter)
+    assert set(get_mock_scenario_prompts().keys()) == set(MOCK_SCENARIO_PROMPTS.keys())
+
+    real_settings = AppSettings(use_mock_pipeline=False)
+    with pytest.raises(NotImplementedError):
+        create_orchestrator(real_settings)
+
+    env_example = Path(PROJECT_ROOT) / ".env.example"
+    assert env_example.exists(), ".env.example must exist in Phase 0"
+    env_text = env_example.read_text(encoding="utf-8")
+    for required_var in ("USE_MOCK_PIPELINE=", "DB_PATH=", "SCHEMA_POLICY_PATH=", "OPENAI_API_KEY="):
+        assert required_var in env_text
+
+    # Verify backend/api/main.py parses cleanly even when fastapi is not yet installed.
+    api_main = Path(PROJECT_ROOT) / "backend" / "api" / "main.py"
+    ast.parse(api_main.read_text(encoding="utf-8"), filename=str(api_main))
+
+
+def test_b01_benchmark_schema_policy_draft_is_valid_and_safe() -> None:
+    draft_policy_path = Path(PROJECT_ROOT) / "data" / "benchmark_db" / "schema_policy.draft.yaml"
+    draft_doc_path = Path(PROJECT_ROOT) / "data" / "benchmark_db" / "schema_draft.md"
+    assert draft_policy_path.exists(), "B01 schema_policy.draft.yaml must exist"
+    assert draft_doc_path.exists(), "B01 schema_draft.md must exist"
+
+    policy = load_schema_policy(draft_policy_path)
+    assert 5 <= len(policy.allowed_tables) <= 8
+    assert not policy.is_table_allowed("payment_credentials")
+    assert not policy.is_table_allowed("sqlite_master")
+    assert policy.is_column_allowed("customers", "name")
+    assert not policy.is_column_allowed("customers", "phone_number")
+    assert not policy.is_column_allowed("customers", "id_card")
+    assert policy.limits.max_repair_attempts == 2
+
+
+def test_frontend_phase0_skeleton_files_exist() -> None:
+    frontend_root = Path(PROJECT_ROOT) / "frontend"
+    for rel_path in (
+        "package.json",
+        "tsconfig.json",
+        "vite.config.ts",
+        "index.html",
+        "src/main.tsx",
+        "src/App.tsx",
+        "src/types/api.ts",
+        "src/api/client.ts",
+    ):
+        assert (frontend_root / rel_path).exists(), f"Missing frontend skeleton file: {rel_path}"

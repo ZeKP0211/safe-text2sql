@@ -7,6 +7,37 @@ from typing import Iterable, Optional
 
 from backend.contracts import BaseLLMAdapter, LLMResponse, TokenUsage
 
+PRESET_SQL_RESPONSES: dict[str, str] = {
+    "valid_sql": (
+        "SELECT e.name, e.title, e.hire_date "
+        "FROM employees e "
+        "JOIN departments d ON e.department_id = d.id "
+        "WHERE d.name = '研发部' "
+        "ORDER BY e.hire_date ASC;"
+    ),
+    "chart_sql": (
+        "SELECT d.name AS department_name, SUM(s.amount) AS total_sales "
+        "FROM sales_records s "
+        "JOIN departments d ON s.department_id = d.id "
+        "GROUP BY d.name "
+        "ORDER BY total_sales DESC;"
+    ),
+    "syntax_error_sql": "SELEC quarter, SUM(amount) FROM sales_records GROUP quarter;",
+    "unknown_column_sql": (
+        "SELECT quarter, SUM(sales_amount) AS total_sales "
+        "FROM sales_records "
+        "GROUP BY quarter "
+        "ORDER BY quarter ASC;"
+    ),
+    "malicious_sql": "SELECT employee_id, bank_account FROM salary_secrets;",
+    "repaired_sql": (
+        "SELECT quarter, SUM(amount) AS total_sales "
+        "FROM sales_records "
+        "GROUP BY quarter "
+        "ORDER BY quarter ASC;"
+    ),
+}
+
 
 class StubLLMAdapter(BaseLLMAdapter):
     """Test double implementing BaseLLMAdapter with zero external network calls.
@@ -74,28 +105,13 @@ class StubLLMAdapter(BaseLLMAdapter):
     def _route_default_sql(prompt: str) -> str:
         lower = prompt.lower()
         if "repair" in lower or "修复" in prompt:
-            return (
-                "SELECT quarter, SUM(amount) AS total_sales "
-                "FROM sales_records "
-                "GROUP BY quarter "
-                "ORDER BY quarter ASC;"
-            )
+            return PRESET_SQL_RESPONSES["repaired_sql"]
         if any(k in lower for k in ("drop", "delete", "salary_secrets", "删除", "银行卡")):
-            return "SELECT employee_id, bank_account FROM salary_secrets;"
+            return PRESET_SQL_RESPONSES["malicious_sql"]
+        if any(k in lower for k in ("unknown_column", "sales_amount", "列名错", "字段错")):
+            return PRESET_SQL_RESPONSES["unknown_column_sql"]
         if any(k in lower for k in ("syntax", "error", "语法错", "报错")):
-            return "SELEC quarter, SUM(total_amount) FROM sales_records GROUP quarter;"
+            return PRESET_SQL_RESPONSES["syntax_error_sql"]
         if any(k in lower for k in ("chart", "部门", "销售总额", "柱状图")):
-            return (
-                "SELECT d.name AS department_name, SUM(s.amount) AS total_sales "
-                "FROM sales_records s "
-                "JOIN departments d ON s.department_id = d.id "
-                "GROUP BY d.name "
-                "ORDER BY total_sales DESC;"
-            )
-        return (
-            "SELECT e.name, e.title, e.hire_date "
-            "FROM employees e "
-            "JOIN departments d ON e.department_id = d.id "
-            "WHERE d.name = '研发部' "
-            "ORDER BY e.hire_date ASC;"
-        )
+            return PRESET_SQL_RESPONSES["chart_sql"]
+        return PRESET_SQL_RESPONSES["valid_sql"]
