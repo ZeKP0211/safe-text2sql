@@ -29,3 +29,9 @@ Thumbs.db
 /AGENTS.md
 /CHANGELOG.md
 /PROGRESS.md
+
+# BIRD benchmark download (large; not committed)
+data/bird/
+
+# Generated BIRD trace datasets (large / benchmark-derived; reproduce with trace_policy collect)
+docs/evaluation/policy/*.jsonl

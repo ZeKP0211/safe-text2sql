@@ -1,0 +1,5 @@
+﻿profile,strategy,n,correct,accuracy,ci_low,ci_high,weak_calls,strong_calls,weak_tokens,strong_tokens,cost_units,tool_ms_mean
+semantic,weak,35,29,0.8286,0.6732,0.919,35,0,18061,0,18061.0,3.336
+semantic,strong,35,35,1.0,0.9011,1.0,0,35,0,18103,181030.0,3.343
+semantic,cascade,35,29,0.8286,0.6732,0.919,35,0,18061,0,18061.0,3.764
+semantic,agreement,35,35,1.0,0.9011,1.0,105,6,54281,3176,86041.0,10.832

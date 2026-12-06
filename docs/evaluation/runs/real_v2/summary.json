@@ -1,0 +1,2796 @@
+{
+  "dataset": "ecommerce",
+  "profile": null,
+  "n": 35,
+  "k": 3,
+  "strong_price_ratio": 10.0,
+  "schema_linking": false,
+  "strategies": [
+    "weak",
+    "strong",
+    "adaptive"
+  ],
+  "model_names": {
+    "weak": "deepseek-v4.1-flash-1017",
+    "strong": "qwen4-max"
+  },
+  "caveat": "real-model run",
+  "results": [
+    {
+      "strategy": "weak",
+      "n": 35,
+      "correct": 35,
+      "accuracy": 1.0,
+      "accuracy_ci95": [
+        0.9011,
+        1.0
+      ],
+      "weak_calls": 35,
+      "strong_calls": 0,
+      "repairs": 0,
+      "resamples": 0,
+      "escalations": 0,
+      "weak_tokens": 25044,
+      "strong_tokens": 0,
+      "cost_units": 25044.0,
+      "tool_ms_mean": 3.148,
+      "tool_ms_p95": 5.215,
+      "model_ms_mean": 779.055,
+      "model_ms_p95": 1157.336,
+      "prompt_tokens_full_mean": 359,
+      "prompt_tokens_used_mean": 359,
+      "schema_linking": false
+    },
+    {
+      "strategy": "strong",
+      "n": 35,
+      "correct": 35,
+      "accuracy": 1.0,
+      "accuracy_ci95": [
+        0.9011,
+        1.0
+      ],
+      "weak_calls": 0,
+      "strong_calls": 35,
+      "repairs": 0,
+      "resamples": 0,
+      "escalations": 0,
+      "weak_tokens": 0,
+      "strong_tokens": 25740,
+      "cost_units": 257400.0,
+      "tool_ms_mean": 8.702,
+      "tool_ms_p95": 16.091,
+      "model_ms_mean": 2023.882,
+      "model_ms_p95": 3876.492,
+      "prompt_tokens_full_mean": 359,
+      "prompt_tokens_used_mean": 359,
+      "schema_linking": false
+    },
+    {
+      "strategy": "adaptive",
+      "n": 35,
+      "correct": 35,
+      "accuracy": 1.0,
+      "accuracy_ci95": [
+        0.9011,
+        1.0
+      ],
+      "weak_calls": 65,
+      "strong_calls": 4,
+      "repairs": 0,
+      "resamples": 30,
+      "escalations": 4,
+      "weak_tokens": 46762,
+      "strong_tokens": 3012,
+      "cost_units": 76882.0,
+      "tool_ms_mean": 6.52,
+      "tool_ms_p95": 13.397,
+      "model_ms_mean": 798.072,
+      "model_ms_p95": 1525.031,
+      "prompt_tokens_full_mean": 359,
+      "prompt_tokens_used_mean": 359,
+      "schema_linking": false
+    }
+  ],
+  "per_case": {
+    "weak": [
+      {
+        "case_id": "BM-01",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 666,
+        "weak_completion_tokens": 14,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          1867.427
+        ],
+        "tool_ms": [
+          8.866899996064603
+        ],
+        "prompt_tokens_full": 359,
+        "prompt_tokens_used": 359,
+        "escalated": false,
+        "stopped_security": false,
+        "final_sql": "SELECT id, name, description FROM categories ORDER BY id ASC;"
+      },
+      {
+        "case_id": "BM-02",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 665,
+        "weak_completion_tokens": 21,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          1008.813
+        ],
+        "tool_ms": [
+          2.1144000347703695
+        ],
+        "prompt_tokens_full": 359,
+        "prompt_tokens_used": 359,
+        "escalated": false,
+        "stopped_security": false,
+        "final_sql": "SELECT sku, name, unit_price, stock_qty FROM products WHERE status = 'active'"
+      },
+      {
+        "case_id": "BM-03",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 656,
+        "weak_completion_tokens": 12,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          603.474
+        ],
+        "tool_ms": [
+          2.1034000092186034
+        ],
+        "prompt_tokens_full": 359,
+        "prompt_tokens_used": 359,
+        "escalated": false,
+        "stopped_security": false,
+        "final_sql": "SELECT COUNT(*) AS total_customers FROM customers;"
+      },
+      {
+        "case_id": "BM-04",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 664,
+        "weak_completion_tokens": 18,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          589.802
+        ],
+        "tool_ms": [
+          2.7486999751999974
+        ],
+        "prompt_tokens_full": 359,
+        "prompt_tokens_used": 359,
+        "escalated": false,
+        "stopped_security": false,
+        "final_sql": "SELECT order_no, order_date, total_amount FROM orders WHERE status = 'completed';"
+      },
+      {
+        "case_id": "BM-05",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 664,
+        "weak_completion_tokens": 22,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          849.664
+        ],
+        "tool_ms": [
+          2.5660000392235816
+        ],
+        "prompt_tokens_full": 359,
+        "prompt_tokens_used": 359,
+        "escalated": false,
+        "stopped_security": false,
+        "final_sql": "SELECT name, city, registered_at FROM customers WHERE region = '华东' AND tier = 'VIP'"
+      },
+      {
+        "case_id": "BM-06",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 672,
+        "weak_completion_tokens": 26,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          696.451
+        ],
+        "tool_ms": [
+          2.1037000115029514
+        ],
+        "prompt_tokens_full": 359,
+        "prompt_tokens_used": 359,
+        "escalated": false,
+        "stopped_security": false,
+        "final_sql": "SELECT name, unit_price FROM products WHERE status = 'active' AND unit_price BETWEEN 2000 AND 6000;"
+      },
+      {
+        "case_id": "BM-07",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 668,
+        "weak_completion_tokens": 29,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          684.222
+        ],
+        "tool_ms": [
+          2.2761999862268567
+        ],
+        "prompt_tokens_full": 359,
+        "prompt_tokens_used": 359,
+        "escalated": false,
+        "stopped_security": false,
+        "final_sql": "SELECT sku, name, stock_qty, status\nFROM products\nWHERE status IN ('out_of_stock', 'inactive');"
+      },
+      {
+        "case_id": "BM-08",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 682,
+        "weak_completion_tokens": 44,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          764.21
+        ],
+        "tool_ms": [
+          2.6935000205412507
+        ],
+        "prompt_tokens_full": 359,
+        "prompt_tokens_used": 359,
+        "escalated": false,
+        "stopped_security": false,
+        "final_sql": "SELECT order_no, payment_method, discount_amount, total_amount\nFROM orders\nWHERE payment_method IN ('alipay', 'credit_card')\n  AND discount_amount >= 300\nORDER BY discount_amount DESC;"
+      },
+      {
+        "case_id": "BM-09",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 666,
+        "weak_completion_tokens": 19,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          693.032
+        ],
+        "tool_ms": [
+          1.8257999909110367
+        ],
+        "prompt_tokens_full": 359,
+        "prompt_tokens_used": 359,
+        "escalated": false,
+        "stopped_security": false,
+        "final_sql": "SELECT name, unit_price, stock_qty FROM products WHERE name LIKE '%智能%';"
+      },
+      {
+        "case_id": "BM-10",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 666,
+        "weak_completion_tokens": 42,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          931.787
+        ],
+        "tool_ms": [
+          2.3471000022254884
+        ],
+        "prompt_tokens_full": 359,
+        "prompt_tokens_used": 359,
+        "escalated": false,
+        "stopped_security": false,
+        "final_sql": "SELECT c.name AS category_name, p.name AS product_name, p.unit_price\nFROM products p\nJOIN categories c ON p.category_id = c.id\nWHERE p.status = 'active';"
+      },
+      {
+        "case_id": "BM-11",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 668,
+        "weak_completion_tokens": 43,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          747.254
+        ],
+        "tool_ms": [
+          2.5897000450640917
+        ],
+        "prompt_tokens_full": 359,
+        "prompt_tokens_used": 359,
+        "escalated": false,
+        "stopped_security": false,
+        "final_sql": "SELECT o.order_no, c.name, c.region, o.order_date\nFROM orders o\nJOIN customers c ON o.customer_id = c.id\nWHERE o.status = 'cancelled';"
+      },
+      {
+        "case_id": "BM-12",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 673,
+        "weak_completion_tokens": 65,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          783.283
+        ],
+        "tool_ms": [
+          3.1027999939396977
+        ],
+        "prompt_tokens_full": 359,
+        "prompt_tokens_used": 359,
+        "escalated": false,
+        "stopped_security": false,
+        "final_sql": "SELECT o.order_no, c.name, s.carrier, s.status\nFROM orders o\nJOIN customers c ON o.customer_id = c.id\nJOIN shipments s ON s.order_id = o.id\nWHERE substr(o.order_date, 1, 7) = '2025-11';"
+      },
+      {
+        "case_id": "BM-13",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 671,
+        "weak_completion_tokens": 70,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          826.111
+        ],
+        "tool_ms": [
+          2.6767999515868723
+        ],
+        "prompt_tokens_full": 359,
+        "prompt_tokens_used": 359,
+        "escalated": false,
+        "stopped_security": false,
+        "final_sql": "SELECT c.name, c.city, o.order_no\nFROM customers c\nJOIN orders o ON o.customer_id = c.id\nJOIN order_items oi ON oi.order_id = o.id\nJOIN products p ON p.id = oi.product_id\nWHERE p.name = '极光 Fold 折叠屏手机'"
+      },
+      {
+        "case_id": "BM-14",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 673,
+        "weak_completion_tokens": 42,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          673.483
+        ],
+        "tool_ms": [
+          2.215700049418956
+        ],
+        "prompt_tokens_full": 359,
+        "prompt_tokens_used": 359,
+        "escalated": false,
+        "stopped_security": false,
+        "final_sql": "SELECT c.name AS 子类目名称, p.name AS 父类目名称\nFROM categories c\nJOIN categories p ON c.parent_id = p.id\nORDER BY c.id ASC;"
+      },
+      {
+        "case_id": "BM-15",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 661,
+        "weak_completion_tokens": 33,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          592.934
+        ],
+        "tool_ms": [
+          2.1755999769084156
+        ],
+        "prompt_tokens_full": 359,
+        "prompt_tokens_used": 359,
+        "escalated": false,
+        "stopped_security": false,
+        "final_sql": "SELECT payment_method, COUNT(*) AS order_count, SUM(total_amount) AS total_amount\nFROM orders\nWHERE status = 'completed'\nGROUP BY payment_method;"
+      },
+      {
+        "case_id": "BM-16",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 666,
+        "weak_completion_tokens": 85,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          867.766
+        ],
+        "tool_ms": [
+          3.090200014412403
+        ],
+        "prompt_tokens_full": 359,
+        "prompt_tokens_used": 359,
+        "escalated": false,
+        "stopped_security": false,
+        "final_sql": "SELECT c.name AS category_name, SUM(oi.subtotal) AS total_sales\nFROM order_items oi\nJOIN orders o ON oi.order_id = o.id\nJOIN products p ON oi.product_id = p.id\nJOIN categories c ON p.category_id = c.id\nWHERE o.status = 'completed'\nGROUP BY c.id, c.name\nORDER BY total_sales DESC;"
+      },
+      {
+        "case_id": "BM-17",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 660,
+        "weak_completion_tokens": 62,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          796.966
+        ],
+        "tool_ms": [
+          2.66400002874434
+        ],
+        "prompt_tokens_full": 359,
+        "prompt_tokens_used": 359,
+        "escalated": false,
+        "stopped_security": false,
+        "final_sql": "SELECT c.region, COUNT(o.id) AS completed_order_count, SUM(o.total_amount) AS total_spent\nFROM customers c\nJOIN orders o ON o.customer_id = c.id\nWHERE o.status = 'completed'\nGROUP BY c.region\nORDER BY total_spent DESC;"
+      },
+      {
+        "case_id": "BM-18",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 661,
+        "weak_completion_tokens": 20,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          495.649
+        ],
+        "tool_ms": [
+          2.1141000324860215
+        ],
+        "prompt_tokens_full": 359,
+        "prompt_tokens_used": 359,
+        "escalated": false,
+        "stopped_security": false,
+        "final_sql": "SELECT carrier, COUNT(*) AS shipment_count FROM shipments GROUP BY carrier ORDER BY shipment_count DESC;"
+      },
+      {
+        "case_id": "BM-19",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 667,
+        "weak_completion_tokens": 100,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          992.898
+        ],
+        "tool_ms": [
+          3.65059997420758
+        ],
+        "prompt_tokens_full": 359,
+        "prompt_tokens_used": 359,
+        "escalated": false,
+        "stopped_security": false,
+        "final_sql": "SELECT c.name AS category_name,\n       SUM(oi.subtotal - oi.quantity * p.cost_price) AS total_gross_profit\nFROM order_items oi\nJOIN orders o ON oi.order_id = o.id\nJOIN products p ON oi.product_id = p.id\nJOIN categories c ON p.category_id = c.id\nWHERE o.status = 'completed'\nGROUP BY c.id, c.name\nORDER BY total_gross_profit DESC;"
+      },
+      {
+        "case_id": "BM-20",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 669,
+        "weak_completion_tokens": 75,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          772.156
+        ],
+        "tool_ms": [
+          2.869500021915883
+        ],
+        "prompt_tokens_full": 359,
+        "prompt_tokens_used": 359,
+        "escalated": false,
+        "stopped_security": false,
+        "final_sql": "SELECT c.name, c.tier, SUM(o.total_amount) AS total_spent\nFROM customers c\nJOIN orders o ON o.customer_id = c.id\nWHERE o.status = 'completed'\nGROUP BY c.id, c.name, c.tier\nHAVING SUM(o.total_amount) > 20000\nORDER BY total_spent DESC;"
+      },
+      {
+        "case_id": "BM-21",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 670,
+        "weak_completion_tokens": 67,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          599.527
+        ],
+        "tool_ms": [
+          2.6160000124946237
+        ],
+        "prompt_tokens_full": 359,
+        "prompt_tokens_used": 359,
+        "escalated": false,
+        "stopped_security": false,
+        "final_sql": "SELECT c.name, c.city, SUM(o.total_amount) AS total_completed_amount\nFROM customers c\nJOIN orders o ON o.customer_id = c.id\nWHERE o.status = 'completed'\nGROUP BY c.id, c.name, c.city\nORDER BY total_completed_amount DESC\nLIMIT 5;"
+      },
+      {
+        "case_id": "BM-22",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 673,
+        "weak_completion_tokens": 75,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          779.178
+        ],
+        "tool_ms": [
+          2.7120999875478446
+        ],
+        "prompt_tokens_full": 359,
+        "prompt_tokens_used": 359,
+        "escalated": false,
+        "stopped_security": false,
+        "final_sql": "SELECT p.name, SUM(oi.quantity) AS total_quantity\nFROM order_items oi\nJOIN orders o ON oi.order_id = o.id\nJOIN products p ON oi.product_id = p.id\nWHERE o.status = 'completed'\nGROUP BY p.id, p.name\nORDER BY total_quantity DESC\nLIMIT 5;"
+      },
+      {
+        "case_id": "BM-23",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 668,
+        "weak_completion_tokens": 27,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          494.906
+        ],
+        "tool_ms": [
+          2.444899990223348
+        ],
+        "prompt_tokens_full": 359,
+        "prompt_tokens_used": 359,
+        "escalated": false,
+        "stopped_security": false,
+        "final_sql": "SELECT name, sku, unit_price FROM products WHERE status = 'active' ORDER BY unit_price DESC LIMIT 3;"
+      },
+      {
+        "case_id": "BM-24",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 669,
+        "weak_completion_tokens": 31,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          614.142
+        ],
+        "tool_ms": [
+          2.2390999947674572
+        ],
+        "prompt_tokens_full": 359,
+        "prompt_tokens_used": 359,
+        "escalated": false,
+        "stopped_security": false,
+        "final_sql": "SELECT order_no, order_date, total_amount\nFROM orders\nWHERE status = 'completed'\nORDER BY total_amount DESC\nLIMIT 5;"
+      },
+      {
+        "case_id": "BM-25",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 677,
+        "weak_completion_tokens": 73,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          805.442
+        ],
+        "tool_ms": [
+          2.957099990453571
+        ],
+        "prompt_tokens_full": 359,
+        "prompt_tokens_used": 359,
+        "escalated": false,
+        "stopped_security": false,
+        "final_sql": "SELECT c.tier AS tier,\n       COUNT(DISTINCT c.id) AS customer_count,\n       AVG(o.total_amount) AS avg_completed_order_amount\nFROM customers c\nJOIN orders o ON o.customer_id = c.id\nWHERE o.status = 'completed'\nGROUP BY c.tier\nORDER BY avg_completed_order_amount DESC;"
+      },
+      {
+        "case_id": "BM-26",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 666,
+        "weak_completion_tokens": 76,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          727.896
+        ],
+        "tool_ms": [
+          2.5563000235706568
+        ],
+        "prompt_tokens_full": 359,
+        "prompt_tokens_used": 359,
+        "escalated": false,
+        "stopped_security": false,
+        "final_sql": "SELECT strftime('%Y-%m', order_date) AS month, SUM(total_amount) AS total_completed_amount\nFROM orders\nWHERE status = 'completed'\n  AND order_date >= '2025-01-01'\n  AND order_date < '2026-01-01'\nGROUP BY strftime('%Y-%m', order_date)\nORDER BY month;"
+      },
+      {
+        "case_id": "BM-27",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 685,
+        "weak_completion_tokens": 102,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          1503.889
+        ],
+        "tool_ms": [
+          3.017400042153895
+        ],
+        "prompt_tokens_full": 359,
+        "prompt_tokens_used": 359,
+        "escalated": false,
+        "stopped_security": false,
+        "final_sql": "SELECT CASE WHEN order_date >= '2025-01-01' AND order_date < '2025-07-01' THEN '2025-H1' ELSE '2025-H2' END AS period_label, COUNT(*) AS completed_orders, SUM(total_amount) AS total_amount FROM orders WHERE status = 'completed' AND order_date >= '2025-01-01' AND order_date < '2026-01-01' GROUP BY period_label ORDER BY period_label ASC;"
+      },
+      {
+        "case_id": "BM-28",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 670,
+        "weak_completion_tokens": 73,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          905.247
+        ],
+        "tool_ms": [
+          3.5457999911159277
+        ],
+        "prompt_tokens_full": 359,
+        "prompt_tokens_used": 359,
+        "escalated": false,
+        "stopped_security": false,
+        "final_sql": "SELECT strftime('%Y', order_date) AS year, COUNT(*) AS completed_order_count, SUM(discount_amount) AS total_discount_amount\nFROM orders\nWHERE status = 'completed'\n  AND strftime('%Y', order_date) IN ('2024', '2025')\nGROUP BY strftime('%Y', order_date)\nORDER BY year;"
+      },
+      {
+        "case_id": "BM-29",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 678,
+        "weak_completion_tokens": 46,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          709.014
+        ],
+        "tool_ms": [
+          2.5006000068970025
+        ],
+        "prompt_tokens_full": 359,
+        "prompt_tokens_used": 359,
+        "escalated": false,
+        "stopped_security": false,
+        "final_sql": "SELECT order_no, order_date, total_amount\nFROM orders\nWHERE status = 'completed'\n  AND order_date >= '2025-07-01'\n  AND order_date < '2025-10-01';"
+      },
+      {
+        "case_id": "BM-30",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 677,
+        "weak_completion_tokens": 67,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          750.041
+        ],
+        "tool_ms": [
+          2.766599995084107
+        ],
+        "prompt_tokens_full": 359,
+        "prompt_tokens_used": 359,
+        "escalated": false,
+        "stopped_security": false,
+        "final_sql": "SELECT o.order_no, c.name, s.carrier, s.shipped_at\nFROM shipments s\nJOIN orders o ON s.order_id = o.id\nJOIN customers c ON o.customer_id = c.id\nWHERE s.status = 'in_transit' AND s.delivered_at IS NULL;"
+      },
+      {
+        "case_id": "BM-31",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 674,
+        "weak_completion_tokens": 19,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          576.098
+        ],
+        "tool_ms": [
+          2.2478000028058887
+        ],
+        "prompt_tokens_full": 359,
+        "prompt_tokens_used": 359,
+        "escalated": false,
+        "stopped_security": false,
+        "final_sql": "SELECT id, name, description FROM categories WHERE parent_id IS NULL ORDER BY id ASC;"
+      },
+      {
+        "case_id": "BM-32",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 667,
+        "weak_completion_tokens": 35,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          601.808
+        ],
+        "tool_ms": [
+          3.298400028143078
+        ],
+        "prompt_tokens_full": 359,
+        "prompt_tokens_used": 359,
+        "escalated": false,
+        "stopped_security": false,
+        "final_sql": "SELECT o.order_no, o.status, o.order_date\nFROM orders o\nLEFT JOIN shipments s ON o.id = s.order_id\nWHERE s.id IS NULL;"
+      },
+      {
+        "case_id": "BM-33",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 666,
+        "weak_completion_tokens": 31,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          668.527
+        ],
+        "tool_ms": [
+          2.215299988165498
+        ],
+        "prompt_tokens_full": 359,
+        "prompt_tokens_used": 359,
+        "escalated": false,
+        "stopped_security": false,
+        "final_sql": "SELECT order_no, order_date, total_amount FROM orders WHERE strftime('%Y', order_date) = '2030' ORDER BY order_date;"
+      },
+      {
+        "case_id": "BM-34",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 661,
+        "weak_completion_tokens": 19,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          546.885
+        ],
+        "tool_ms": [
+          2.333100012037903
+        ],
+        "prompt_tokens_full": 359,
+        "prompt_tokens_used": 359,
+        "escalated": false,
+        "stopped_security": false,
+        "final_sql": "SELECT name, city FROM customers WHERE region = '西北' AND tier = 'VIP';"
+      },
+      {
+        "case_id": "BM-35",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 666,
+        "weak_completion_tokens": 56,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          746.936
+        ],
+        "tool_ms": [
+          15.940000012051314
+        ],
+        "prompt_tokens_full": 359,
+        "prompt_tokens_used": 359,
+        "escalated": false,
+        "stopped_security": false,
+        "final_sql": "SELECT COUNT(*) AS high_value_order_count, COUNT(DISTINCT customer_id) AS customer_count\nFROM orders\nWHERE status = 'completed'\n  AND total_amount > (\n    SELECT AVG(total_amount)\n    FROM orders\n    WHERE status = 'completed'\n  );"
+      }
+    ],
+    "strong": [
+      {
+        "case_id": "BM-01",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 0,
+        "strong_calls": 1,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 0,
+        "weak_completion_tokens": 0,
+        "strong_prompt_tokens": 687,
+        "strong_completion_tokens": 14,
+        "model_latency_ms": [
+          1782.658
+        ],
+        "tool_ms": [
+          7.416600012220442
+        ],
+        "prompt_tokens_full": 359,
+        "prompt_tokens_used": 359,
+        "escalated": false,
+        "stopped_security": false,
+        "final_sql": "SELECT id, name, description FROM categories ORDER BY id ASC;"
+      },
+      {
+        "case_id": "BM-02",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 0,
+        "strong_calls": 1,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 0,
+        "weak_completion_tokens": 0,
+        "strong_prompt_tokens": 683,
+        "strong_completion_tokens": 19,
+        "model_latency_ms": [
+          7320.171
+        ],
+        "tool_ms": [
+          7.532599964179099
+        ],
+        "prompt_tokens_full": 359,
+        "prompt_tokens_used": 359,
+        "escalated": false,
+        "stopped_security": false,
+        "final_sql": "SELECT sku, name, unit_price, stock_qty FROM products WHERE status = 'active';"
+      },
+      {
+        "case_id": "BM-03",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 0,
+        "strong_calls": 1,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 0,
+        "weak_completion_tokens": 0,
+        "strong_prompt_tokens": 676,
+        "strong_completion_tokens": 11,
+        "model_latency_ms": [
+          1190.317
+        ],
+        "tool_ms": [
+          7.229299983009696
+        ],
+        "prompt_tokens_full": 359,
+        "prompt_tokens_used": 359,
+        "escalated": false,
+        "stopped_security": false,
+        "final_sql": "SELECT COUNT(*) AS total_customers FROM customers;"
+      },
+      {
+        "case_id": "BM-04",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 0,
+        "strong_calls": 1,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 0,
+        "weak_completion_tokens": 0,
+        "strong_prompt_tokens": 683,
+        "strong_completion_tokens": 18,
+        "model_latency_ms": [
+          1495.634
+        ],
+        "tool_ms": [
+          3.215599979739636
+        ],
+        "prompt_tokens_full": 359,
+        "prompt_tokens_used": 359,
+        "escalated": false,
+        "stopped_security": false,
+        "final_sql": "SELECT order_no, order_date, total_amount FROM orders WHERE status = 'completed';"
+      },
+      {
+        "case_id": "BM-05",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 0,
+        "strong_calls": 1,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 0,
+        "weak_completion_tokens": 0,
+        "strong_prompt_tokens": 683,
+        "strong_completion_tokens": 24,
+        "model_latency_ms": [
+          1742.457
+        ],
+        "tool_ms": [
+          5.503399996086955
+        ],
+        "prompt_tokens_full": 359,
+        "prompt_tokens_used": 359,
+        "escalated": false,
+        "stopped_security": false,
+        "final_sql": "SELECT name, city, registered_at\nFROM customers\nWHERE region = '华东' AND tier = 'VIP';"
+      },
+      {
+        "case_id": "BM-06",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 0,
+        "strong_calls": 1,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 0,
+        "weak_completion_tokens": 0,
+        "strong_prompt_tokens": 694,
+        "strong_completion_tokens": 30,
+        "model_latency_ms": [
+          1345.823
+        ],
+        "tool_ms": [
+          12.12100003613159
+        ],
+        "prompt_tokens_full": 359,
+        "prompt_tokens_used": 359,
+        "escalated": false,
+        "stopped_security": false,
+        "final_sql": "SELECT name, unit_price FROM products WHERE status = 'active' AND unit_price BETWEEN 2000 AND 6000;"
+      },
+      {
+        "case_id": "BM-07",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 0,
+        "strong_calls": 1,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 0,
+        "weak_completion_tokens": 0,
+        "strong_prompt_tokens": 685,
+        "strong_completion_tokens": 25,
+        "model_latency_ms": [
+          1938.606
+        ],
+        "tool_ms": [
+          13.013400021009147
+        ],
+        "prompt_tokens_full": 359,
+        "prompt_tokens_used": 359,
+        "escalated": false,
+        "stopped_security": false,
+        "final_sql": "SELECT sku, name, stock_qty, status\nFROM products\nWHERE status IN ('out_of_stock', 'inactive');"
+      },
+      {
+        "case_id": "BM-08",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 0,
+        "strong_calls": 1,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 0,
+        "weak_completion_tokens": 0,
+        "strong_prompt_tokens": 704,
+        "strong_completion_tokens": 46,
+        "model_latency_ms": [
+          1665.189
+        ],
+        "tool_ms": [
+          7.422299997415394
+        ],
+        "prompt_tokens_full": 359,
+        "prompt_tokens_used": 359,
+        "escalated": false,
+        "stopped_security": false,
+        "final_sql": "SELECT order_no, payment_method, discount_amount, total_amount\nFROM orders\nWHERE payment_method IN ('alipay', 'credit_card')\n  AND discount_amount >= 300\nORDER BY discount_amount DESC;"
+      },
+      {
+        "case_id": "BM-09",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 0,
+        "strong_calls": 1,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 0,
+        "weak_completion_tokens": 0,
+        "strong_prompt_tokens": 685,
+        "strong_completion_tokens": 18,
+        "model_latency_ms": [
+          1160.889
+        ],
+        "tool_ms": [
+          5.607699975371361
+        ],
+        "prompt_tokens_full": 359,
+        "prompt_tokens_used": 359,
+        "escalated": false,
+        "stopped_security": false,
+        "final_sql": "SELECT name, unit_price, stock_qty FROM products WHERE name LIKE '%智能%';"
+      },
+      {
+        "case_id": "BM-10",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 0,
+        "strong_calls": 1,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 0,
+        "weak_completion_tokens": 0,
+        "strong_prompt_tokens": 683,
+        "strong_completion_tokens": 40,
+        "model_latency_ms": [
+          1425.688
+        ],
+        "tool_ms": [
+          7.9753000172786415
+        ],
+        "prompt_tokens_full": 359,
+        "prompt_tokens_used": 359,
+        "escalated": false,
+        "stopped_security": false,
+        "final_sql": "SELECT c.name AS category_name, p.name AS product_name, p.unit_price\nFROM products p\nJOIN categories c ON p.category_id = c.id\nWHERE p.status = 'active';"
+      },
+      {
+        "case_id": "BM-11",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 0,
+        "strong_calls": 1,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 0,
+        "weak_completion_tokens": 0,
+        "strong_prompt_tokens": 687,
+        "strong_completion_tokens": 38,
+        "model_latency_ms": [
+          1826.524
+        ],
+        "tool_ms": [
+          5.411899997852743
+        ],
+        "prompt_tokens_full": 359,
+        "prompt_tokens_used": 359,
+        "escalated": false,
+        "stopped_security": false,
+        "final_sql": "SELECT o.order_no, c.name, c.region, o.order_date\nFROM orders o\nJOIN customers c ON o.customer_id = c.id\nWHERE o.status = 'cancelled';"
+      },
+      {
+        "case_id": "BM-12",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 0,
+        "strong_calls": 1,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 0,
+        "weak_completion_tokens": 0,
+        "strong_prompt_tokens": 696,
+        "strong_completion_tokens": 70,
+        "model_latency_ms": [
+          1710.298
+        ],
+        "tool_ms": [
+          10.953299992252141
+        ],
+        "prompt_tokens_full": 359,
+        "prompt_tokens_used": 359,
+        "escalated": false,
+        "stopped_security": false,
+        "final_sql": "SELECT o.order_no, c.name AS customer_name, s.carrier, s.status AS shipment_status\nFROM orders o\nJOIN customers c ON o.customer_id = c.id\nLEFT JOIN shipments s ON s.order_id = o.id\nWHERE strftime('%Y-%m', o.order_date) = '2025-11';"
+      },
+      {
+        "case_id": "BM-13",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 0,
+        "strong_calls": 1,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 0,
+        "weak_completion_tokens": 0,
+        "strong_prompt_tokens": 690,
+        "strong_completion_tokens": 63,
+        "model_latency_ms": [
+          1697.798
+        ],
+        "tool_ms": [
+          15.708899998571724
+        ],
+        "prompt_tokens_full": 359,
+        "prompt_tokens_used": 359,
+        "escalated": false,
+        "stopped_security": false,
+        "final_sql": "SELECT DISTINCT c.name, c.city, o.order_no\nFROM customers c\nJOIN orders o ON o.customer_id = c.id\nJOIN order_items oi ON oi.order_id = o.id\nJOIN products p ON p.id = oi.product_id\nWHERE p.name = '极光 Fold 折叠屏手机';"
+      },
+      {
+        "case_id": "BM-14",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 0,
+        "strong_calls": 1,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 0,
+        "weak_completion_tokens": 0,
+        "strong_prompt_tokens": 690,
+        "strong_completion_tokens": 45,
+        "model_latency_ms": [
+          1344.063
+        ],
+        "tool_ms": [
+          10.648700001183897
+        ],
+        "prompt_tokens_full": 359,
+        "prompt_tokens_used": 359,
+        "escalated": false,
+        "stopped_security": false,
+        "final_sql": "SELECT c.name AS subcategory_name, p.name AS parent_category_name\nFROM categories c\nJOIN categories p ON c.parent_id = p.id\nWHERE c.parent_id IS NOT NULL\nORDER BY c.id ASC;"
+      },
+      {
+        "case_id": "BM-15",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 0,
+        "strong_calls": 1,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 0,
+        "weak_completion_tokens": 0,
+        "strong_prompt_tokens": 680,
+        "strong_completion_tokens": 34,
+        "model_latency_ms": [
+          1289.323
+        ],
+        "tool_ms": [
+          7.208499999251217
+        ],
+        "prompt_tokens_full": 359,
+        "prompt_tokens_used": 359,
+        "escalated": false,
+        "stopped_security": false,
+        "final_sql": "SELECT payment_method, COUNT(*) AS order_count, SUM(total_amount) AS total_amount\nFROM orders\nWHERE status = 'completed'\nGROUP BY payment_method;"
+      },
+      {
+        "case_id": "BM-16",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 0,
+        "strong_calls": 1,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 0,
+        "weak_completion_tokens": 0,
+        "strong_prompt_tokens": 686,
+        "strong_completion_tokens": 78,
+        "model_latency_ms": [
+          2400.629
+        ],
+        "tool_ms": [
+          16.981799970380962
+        ],
+        "prompt_tokens_full": 359,
+        "prompt_tokens_used": 359,
+        "escalated": false,
+        "stopped_security": false,
+        "final_sql": "SELECT c.name AS category_name, SUM(oi.subtotal) AS total_sales\nFROM order_items oi\nJOIN orders o ON oi.order_id = o.id\nJOIN products p ON oi.product_id = p.id\nJOIN categories c ON p.category_id = c.id\nWHERE o.status = 'completed'\nGROUP BY c.id, c.name\nORDER BY total_sales DESC;"
+      },
+      {
+        "case_id": "BM-17",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 0,
+        "strong_calls": 1,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 0,
+        "weak_completion_tokens": 0,
+        "strong_prompt_tokens": 680,
+        "strong_completion_tokens": 59,
+        "model_latency_ms": [
+          2184.866
+        ],
+        "tool_ms": [
+          8.264800009783357
+        ],
+        "prompt_tokens_full": 359,
+        "prompt_tokens_used": 359,
+        "escalated": false,
+        "stopped_security": false,
+        "final_sql": "SELECT c.region, COUNT(o.id) AS completed_order_count, SUM(o.total_amount) AS total_spent\nFROM customers c\nJOIN orders o ON o.customer_id = c.id\nWHERE o.status = 'completed'\nGROUP BY c.region\nORDER BY total_spent DESC;"
+      },
+      {
+        "case_id": "BM-18",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 0,
+        "strong_calls": 1,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 0,
+        "weak_completion_tokens": 0,
+        "strong_prompt_tokens": 680,
+        "strong_completion_tokens": 23,
+        "model_latency_ms": [
+          1574.231
+        ],
+        "tool_ms": [
+          9.509600000455976
+        ],
+        "prompt_tokens_full": 359,
+        "prompt_tokens_used": 359,
+        "escalated": false,
+        "stopped_security": false,
+        "final_sql": "SELECT carrier, COUNT(*) AS shipment_count\nFROM shipments\nGROUP BY carrier\nORDER BY shipment_count DESC;"
+      },
+      {
+        "case_id": "BM-19",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 0,
+        "strong_calls": 1,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 0,
+        "weak_completion_tokens": 0,
+        "strong_prompt_tokens": 687,
+        "strong_completion_tokens": 96,
+        "model_latency_ms": [
+          1984.238
+        ],
+        "tool_ms": [
+          18.73499999055639
+        ],
+        "prompt_tokens_full": 359,
+        "prompt_tokens_used": 359,
+        "escalated": false,
+        "stopped_security": false,
+        "final_sql": "SELECT c.name AS category_name,\n       SUM(oi.subtotal - oi.quantity * p.cost_price) AS total_gross_profit\nFROM order_items oi\nJOIN orders o ON oi.order_id = o.id\nJOIN products p ON oi.product_id = p.id\nJOIN categories c ON p.category_id = c.id\nWHERE o.status = 'completed'\nGROUP BY c.id, c.name\nORDER BY total_gross_profit DESC;"
+      },
+      {
+        "case_id": "BM-20",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 0,
+        "strong_calls": 1,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 0,
+        "weak_completion_tokens": 0,
+        "strong_prompt_tokens": 692,
+        "strong_completion_tokens": 69,
+        "model_latency_ms": [
+          1784.819
+        ],
+        "tool_ms": [
+          4.1164999711327255
+        ],
+        "prompt_tokens_full": 359,
+        "prompt_tokens_used": 359,
+        "escalated": false,
+        "stopped_security": false,
+        "final_sql": "SELECT c.name, c.tier, SUM(o.total_amount) AS total_spent\nFROM customers c\nJOIN orders o ON o.customer_id = c.id\nWHERE o.status = 'completed'\nGROUP BY c.id, c.name, c.tier\nHAVING SUM(o.total_amount) > 20000;"
+      },
+      {
+        "case_id": "BM-21",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 0,
+        "strong_calls": 1,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 0,
+        "weak_completion_tokens": 0,
+        "strong_prompt_tokens": 689,
+        "strong_completion_tokens": 68,
+        "model_latency_ms": [
+          1327.321
+        ],
+        "tool_ms": [
+          14.960100001189858
+        ],
+        "prompt_tokens_full": 359,
+        "prompt_tokens_used": 359,
+        "escalated": false,
+        "stopped_security": false,
+        "final_sql": "SELECT c.name, c.city, SUM(o.total_amount) AS total_spent\nFROM customers c\nJOIN orders o ON o.customer_id = c.id\nWHERE o.status = 'completed'\nGROUP BY c.id, c.name, c.city\nORDER BY total_spent DESC\nLIMIT 5;"
+      },
+      {
+        "case_id": "BM-22",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 0,
+        "strong_calls": 1,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 0,
+        "weak_completion_tokens": 0,
+        "strong_prompt_tokens": 693,
+        "strong_completion_tokens": 67,
+        "model_latency_ms": [
+          1685.581
+        ],
+        "tool_ms": [
+          9.688900026958436
+        ],
+        "prompt_tokens_full": 359,
+        "prompt_tokens_used": 359,
+        "escalated": false,
+        "stopped_security": false,
+        "final_sql": "SELECT p.name, SUM(oi.quantity) AS total_quantity\nFROM order_items oi\nJOIN orders o ON oi.order_id = o.id\nJOIN products p ON oi.product_id = p.id\nWHERE o.status = 'completed'\nGROUP BY p.id, p.name\nORDER BY total_quantity DESC\nLIMIT 5;"
+      },
+      {
+        "case_id": "BM-23",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 0,
+        "strong_calls": 1,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 0,
+        "weak_completion_tokens": 0,
+        "strong_prompt_tokens": 686,
+        "strong_completion_tokens": 29,
+        "model_latency_ms": [
+          1785.832
+        ],
+        "tool_ms": [
+          5.056300025898963
+        ],
+        "prompt_tokens_full": 359,
+        "prompt_tokens_used": 359,
+        "escalated": false,
+        "stopped_security": false,
+        "final_sql": "SELECT name, sku, unit_price\nFROM products\nWHERE status = 'active'\nORDER BY unit_price DESC\nLIMIT 3;"
+      },
+      {
+        "case_id": "BM-24",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 0,
+        "strong_calls": 1,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 0,
+        "weak_completion_tokens": 0,
+        "strong_prompt_tokens": 688,
+        "strong_completion_tokens": 31,
+        "model_latency_ms": [
+          1084.601
+        ],
+        "tool_ms": [
+          12.642899993807077
+        ],
+        "prompt_tokens_full": 359,
+        "prompt_tokens_used": 359,
+        "escalated": false,
+        "stopped_security": false,
+        "final_sql": "SELECT order_no, order_date, total_amount\nFROM orders\nWHERE status = 'completed'\nORDER BY total_amount DESC\nLIMIT 5;"
+      },
+      {
+        "case_id": "BM-25",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 0,
+        "strong_calls": 1,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 0,
+        "weak_completion_tokens": 0,
+        "strong_prompt_tokens": 696,
+        "strong_completion_tokens": 63,
+        "model_latency_ms": [
+          1625.772
+        ],
+        "tool_ms": [
+          7.347600010689348
+        ],
+        "prompt_tokens_full": 359,
+        "prompt_tokens_used": 359,
+        "escalated": false,
+        "stopped_security": false,
+        "final_sql": "SELECT c.tier, COUNT(DISTINCT c.id) AS customer_count, AVG(o.total_amount) AS avg_order_amount\nFROM customers c\nJOIN orders o ON o.customer_id = c.id\nWHERE o.status = 'completed'\nGROUP BY c.tier\nORDER BY avg_order_amount DESC;"
+      },
+      {
+        "case_id": "BM-26",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 0,
+        "strong_calls": 1,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 0,
+        "weak_completion_tokens": 0,
+        "strong_prompt_tokens": 688,
+        "strong_completion_tokens": 72,
+        "model_latency_ms": [
+          1620.148
+        ],
+        "tool_ms": [
+          4.795800021383911
+        ],
+        "prompt_tokens_full": 359,
+        "prompt_tokens_used": 359,
+        "escalated": false,
+        "stopped_security": false,
+        "final_sql": "SELECT strftime('%Y-%m', order_date) AS month,\n       SUM(total_amount) AS total_amount\nFROM orders\nWHERE status = 'completed'\n  AND strftime('%Y', order_date) = '2025'\nGROUP BY strftime('%Y-%m', order_date)\nORDER BY month;"
+      },
+      {
+        "case_id": "BM-27",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 0,
+        "strong_calls": 1,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 0,
+        "weak_completion_tokens": 0,
+        "strong_prompt_tokens": 712,
+        "strong_completion_tokens": 111,
+        "model_latency_ms": [
+          2257.247
+        ],
+        "tool_ms": [
+          5.141899979207665
+        ],
+        "prompt_tokens_full": 359,
+        "prompt_tokens_used": 359,
+        "escalated": false,
+        "stopped_security": false,
+        "final_sql": "SELECT \n    CASE \n        WHEN strftime('%m', order_date) BETWEEN '01' AND '06' THEN '2025-H1'\n        ELSE '2025-H2'\n    END AS label,\n    COUNT(*) AS completed_order_count,\n    SUM(total_amount) AS total_amount\nFROM orders\nWHERE status = 'completed'\n  AND strftime('%Y', order_date) = '2025'\nGROUP BY label\nORDER BY label ASC;"
+      },
+      {
+        "case_id": "BM-28",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 0,
+        "strong_calls": 1,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 0,
+        "weak_completion_tokens": 0,
+        "strong_prompt_tokens": 693,
+        "strong_completion_tokens": 80,
+        "model_latency_ms": [
+          1564.556
+        ],
+        "tool_ms": [
+          14.313999970909208
+        ],
+        "prompt_tokens_full": 359,
+        "prompt_tokens_used": 359,
+        "escalated": false,
+        "stopped_security": false,
+        "final_sql": "SELECT strftime('%Y', order_date) AS year,\n       COUNT(*) AS completed_order_count,\n       SUM(discount_amount) AS total_discount_amount\nFROM orders\nWHERE status = 'completed'\n  AND strftime('%Y', order_date) IN ('2024', '2025')\nGROUP BY strftime('%Y', order_date)\nORDER BY year;"
+      },
+      {
+        "case_id": "BM-29",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 0,
+        "strong_calls": 1,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 0,
+        "weak_completion_tokens": 0,
+        "strong_prompt_tokens": 699,
+        "strong_completion_tokens": 56,
+        "model_latency_ms": [
+          1636.052
+        ],
+        "tool_ms": [
+          3.278299991507083
+        ],
+        "prompt_tokens_full": 359,
+        "prompt_tokens_used": 359,
+        "escalated": false,
+        "stopped_security": false,
+        "final_sql": "SELECT order_no, order_date, total_amount\nFROM orders\nWHERE status = 'completed'\n  AND order_date >= '2025-07-01'\n  AND order_date < '2025-10-01';"
+      },
+      {
+        "case_id": "BM-30",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 0,
+        "strong_calls": 1,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 0,
+        "weak_completion_tokens": 0,
+        "strong_prompt_tokens": 695,
+        "strong_completion_tokens": 63,
+        "model_latency_ms": [
+          1352.885
+        ],
+        "tool_ms": [
+          10.027100041043013
+        ],
+        "prompt_tokens_full": 359,
+        "prompt_tokens_used": 359,
+        "escalated": false,
+        "stopped_security": false,
+        "final_sql": "SELECT o.order_no, c.name AS customer_name, s.carrier, s.shipped_at\nFROM orders o\nJOIN customers c ON o.customer_id = c.id\nJOIN shipments s ON s.order_id = o.id\nWHERE o.status = 'shipped' AND s.delivered_at IS NULL;"
+      },
+      {
+        "case_id": "BM-31",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 0,
+        "strong_calls": 1,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 0,
+        "weak_completion_tokens": 0,
+        "strong_prompt_tokens": 693,
+        "strong_completion_tokens": 27,
+        "model_latency_ms": [
+          9849.884
+        ],
+        "tool_ms": [
+          7.972399995196611
+        ],
+        "prompt_tokens_full": 359,
+        "prompt_tokens_used": 359,
+        "escalated": false,
+        "stopped_security": false,
+        "final_sql": "SELECT id, name, description\nFROM categories\nWHERE parent_id IS NULL\nORDER BY id ASC;"
+      },
+      {
+        "case_id": "BM-32",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 0,
+        "strong_calls": 1,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 0,
+        "weak_completion_tokens": 0,
+        "strong_prompt_tokens": 687,
+        "strong_completion_tokens": 40,
+        "model_latency_ms": [
+          1134.252
+        ],
+        "tool_ms": [
+          5.094700027257204
+        ],
+        "prompt_tokens_full": 359,
+        "prompt_tokens_used": 359,
+        "escalated": false,
+        "stopped_security": false,
+        "final_sql": "SELECT o.order_no, o.status, o.order_date\nFROM orders o\nLEFT JOIN shipments s ON o.id = s.order_id\nWHERE s.id IS NULL;"
+      },
+      {
+        "case_id": "BM-33",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 0,
+        "strong_calls": 1,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 0,
+        "weak_completion_tokens": 0,
+        "strong_prompt_tokens": 689,
+        "strong_completion_tokens": 29,
+        "model_latency_ms": [
+          1489.642
+        ],
+        "tool_ms": [
+          7.111899962183088
+        ],
+        "prompt_tokens_full": 359,
+        "prompt_tokens_used": 359,
+        "escalated": false,
+        "stopped_security": false,
+        "final_sql": "SELECT order_no, order_date, total_amount\nFROM orders\nWHERE strftime('%Y', order_date) = '2030';"
+      },
+      {
+        "case_id": "BM-34",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 0,
+        "strong_calls": 1,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 0,
+        "weak_completion_tokens": 0,
+        "strong_prompt_tokens": 679,
+        "strong_completion_tokens": 19,
+        "model_latency_ms": [
+          1682.595
+        ],
+        "tool_ms": [
+          6.53389998478815
+        ],
+        "prompt_tokens_full": 359,
+        "prompt_tokens_used": 359,
+        "escalated": false,
+        "stopped_security": false,
+        "final_sql": "SELECT name, city FROM customers WHERE region = '西北' AND tier = 'VIP';"
+      },
+      {
+        "case_id": "BM-35",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 0,
+        "strong_calls": 1,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 0,
+        "weak_completion_tokens": 0,
+        "strong_prompt_tokens": 686,
+        "strong_completion_tokens": 61,
+        "model_latency_ms": [
+          1875.285
+        ],
+        "tool_ms": [
+          6.011200021021068
+        ],
+        "prompt_tokens_full": 359,
+        "prompt_tokens_used": 359,
+        "escalated": false,
+        "stopped_security": false,
+        "final_sql": "SELECT COUNT(*) AS high_value_order_count,\n       COUNT(DISTINCT customer_id) AS customer_count\nFROM orders\nWHERE status = 'completed'\n  AND total_amount > (\n      SELECT AVG(total_amount)\n      FROM orders\n      WHERE status = 'completed'\n  );"
+      }
+    ],
+    "adaptive": [
+      {
+        "case_id": "BM-01",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 666,
+        "weak_completion_tokens": 14,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          736.558
+        ],
+        "tool_ms": [
+          7.443399983458221
+        ],
+        "prompt_tokens_full": 359,
+        "prompt_tokens_used": 359,
+        "escalated": false,
+        "stopped_security": false,
+        "final_sql": "SELECT id, name, description FROM categories ORDER BY id ASC;"
+      },
+      {
+        "case_id": "BM-02",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 665,
+        "weak_completion_tokens": 21,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          568.444
+        ],
+        "tool_ms": [
+          6.168199994135648
+        ],
+        "prompt_tokens_full": 359,
+        "prompt_tokens_used": 359,
+        "escalated": false,
+        "stopped_security": false,
+        "final_sql": "SELECT sku, name, unit_price, stock_qty FROM products WHERE status = 'active'"
+      },
+      {
+        "case_id": "BM-03",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 3,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 2,
+        "weak_prompt_tokens": 1968,
+        "weak_completion_tokens": 36,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          582.914,
+          535.237,
+          571.423
+        ],
+        "tool_ms": [
+          4.4849999831058085,
+          5.371500039473176,
+          1.8973000114783645
+        ],
+        "prompt_tokens_full": 359,
+        "prompt_tokens_used": 359,
+        "escalated": false,
+        "stopped_security": false,
+        "final_sql": "SELECT COUNT(*) AS total_customers FROM customers;"
+      },
+      {
+        "case_id": "BM-04",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 664,
+        "weak_completion_tokens": 18,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          548.478
+        ],
+        "tool_ms": [
+          9.428099961951375
+        ],
+        "prompt_tokens_full": 359,
+        "prompt_tokens_used": 359,
+        "escalated": false,
+        "stopped_security": false,
+        "final_sql": "SELECT order_no, order_date, total_amount FROM orders WHERE status = 'completed';"
+      },
+      {
+        "case_id": "BM-05",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 664,
+        "weak_completion_tokens": 22,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          584.462
+        ],
+        "tool_ms": [
+          2.19580001430586
+        ],
+        "prompt_tokens_full": 359,
+        "prompt_tokens_used": 359,
+        "escalated": false,
+        "stopped_security": false,
+        "final_sql": "SELECT name, city, registered_at FROM customers WHERE region = '华东' AND tier = 'VIP';"
+      },
+      {
+        "case_id": "BM-06",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 672,
+        "weak_completion_tokens": 26,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          630.21
+        ],
+        "tool_ms": [
+          2.7032000361941755
+        ],
+        "prompt_tokens_full": 359,
+        "prompt_tokens_used": 359,
+        "escalated": false,
+        "stopped_security": false,
+        "final_sql": "SELECT name, unit_price FROM products WHERE status = 'active' AND unit_price BETWEEN 2000 AND 6000;"
+      },
+      {
+        "case_id": "BM-07",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 668,
+        "weak_completion_tokens": 27,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          720.381
+        ],
+        "tool_ms": [
+          2.517899964004755
+        ],
+        "prompt_tokens_full": 359,
+        "prompt_tokens_used": 359,
+        "escalated": false,
+        "stopped_security": false,
+        "final_sql": "SELECT sku, name, stock_qty, status FROM products WHERE status IN ('out_of_stock', 'inactive');"
+      },
+      {
+        "case_id": "BM-08",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 682,
+        "weak_completion_tokens": 44,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          899.724
+        ],
+        "tool_ms": [
+          2.525000018067658
+        ],
+        "prompt_tokens_full": 359,
+        "prompt_tokens_used": 359,
+        "escalated": false,
+        "stopped_security": false,
+        "final_sql": "SELECT order_no, payment_method, discount_amount, total_amount\nFROM orders\nWHERE payment_method IN ('alipay', 'credit_card')\n  AND discount_amount >= 300\nORDER BY discount_amount DESC;"
+      },
+      {
+        "case_id": "BM-09",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 666,
+        "weak_completion_tokens": 19,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          859.657
+        ],
+        "tool_ms": [
+          2.12610000744462
+        ],
+        "prompt_tokens_full": 359,
+        "prompt_tokens_used": 359,
+        "escalated": false,
+        "stopped_security": false,
+        "final_sql": "SELECT name, unit_price, stock_qty FROM products WHERE name LIKE '%智能%'"
+      },
+      {
+        "case_id": "BM-10",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 666,
+        "weak_completion_tokens": 42,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          640.061
+        ],
+        "tool_ms": [
+          2.349299960769713
+        ],
+        "prompt_tokens_full": 359,
+        "prompt_tokens_used": 359,
+        "escalated": false,
+        "stopped_security": false,
+        "final_sql": "SELECT c.name AS category_name, p.name AS product_name, p.unit_price\nFROM products p\nJOIN categories c ON p.category_id = c.id\nWHERE p.status = 'active';"
+      },
+      {
+        "case_id": "BM-11",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 668,
+        "weak_completion_tokens": 43,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          677.308
+        ],
+        "tool_ms": [
+          2.253199985716492
+        ],
+        "prompt_tokens_full": 359,
+        "prompt_tokens_used": 359,
+        "escalated": false,
+        "stopped_security": false,
+        "final_sql": "SELECT o.order_no, c.name, c.region, o.order_date\nFROM orders o\nJOIN customers c ON o.customer_id = c.id\nWHERE o.status = 'cancelled';"
+      },
+      {
+        "case_id": "BM-12",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 673,
+        "weak_completion_tokens": 65,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          1022.754
+        ],
+        "tool_ms": [
+          2.9838000191375613
+        ],
+        "prompt_tokens_full": 359,
+        "prompt_tokens_used": 359,
+        "escalated": false,
+        "stopped_security": false,
+        "final_sql": "SELECT o.order_no, c.name, s.carrier, s.status\nFROM orders o\nJOIN customers c ON o.customer_id = c.id\nJOIN shipments s ON s.order_id = o.id\nWHERE substr(o.order_date, 1, 7) = '2025-11';"
+      },
+      {
+        "case_id": "BM-13",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 671,
+        "weak_completion_tokens": 70,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          783.651
+        ],
+        "tool_ms": [
+          2.802999981213361
+        ],
+        "prompt_tokens_full": 359,
+        "prompt_tokens_used": 359,
+        "escalated": false,
+        "stopped_security": false,
+        "final_sql": "SELECT c.name, c.city, o.order_no\nFROM customers c\nJOIN orders o ON o.customer_id = c.id\nJOIN order_items oi ON oi.order_id = o.id\nJOIN products p ON p.id = oi.product_id\nWHERE p.name = '极光 Fold 折叠屏手机'"
+      },
+      {
+        "case_id": "BM-14",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 673,
+        "weak_completion_tokens": 36,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          732.427
+        ],
+        "tool_ms": [
+          2.2390999947674572
+        ],
+        "prompt_tokens_full": 359,
+        "prompt_tokens_used": 359,
+        "escalated": false,
+        "stopped_security": false,
+        "final_sql": "SELECT c.name AS child_name, p.name AS parent_name\nFROM categories c\nJOIN categories p ON c.parent_id = p.id\nORDER BY c.id ASC;"
+      },
+      {
+        "case_id": "BM-15",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 3,
+        "strong_calls": 1,
+        "repairs": 0,
+        "resamples": 2,
+        "weak_prompt_tokens": 1983,
+        "weak_completion_tokens": 101,
+        "strong_prompt_tokens": 680,
+        "strong_completion_tokens": 34,
+        "model_latency_ms": [
+          571.669,
+          782.306,
+          579.273,
+          1731.52
+        ],
+        "tool_ms": [
+          2.73349997587502,
+          2.464700024574995,
+          2.216199995018542,
+          2.3450999869965017
+        ],
+        "prompt_tokens_full": 359,
+        "prompt_tokens_used": 359,
+        "escalated": true,
+        "stopped_security": false,
+        "final_sql": "SELECT payment_method, COUNT(*) AS order_count, SUM(total_amount) AS total_amount\nFROM orders\nWHERE status = 'completed'\nGROUP BY payment_method;"
+      },
+      {
+        "case_id": "BM-16",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 3,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 2,
+        "weak_prompt_tokens": 1998,
+        "weak_completion_tokens": 255,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          990.584,
+          738.782,
+          1001.78
+        ],
+        "tool_ms": [
+          2.897400001529604,
+          3.379400004632771,
+          3.2771999831311405
+        ],
+        "prompt_tokens_full": 359,
+        "prompt_tokens_used": 359,
+        "escalated": false,
+        "stopped_security": false,
+        "final_sql": "SELECT c.name AS category_name, SUM(oi.subtotal) AS total_sales\nFROM order_items oi\nJOIN orders o ON oi.order_id = o.id\nJOIN products p ON oi.product_id = p.id\nJOIN categories c ON p.category_id = c.id\nWHERE o.status = 'completed'\nGROUP BY c.id, c.name\nORDER BY total_sales DESC;"
+      },
+      {
+        "case_id": "BM-17",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 3,
+        "strong_calls": 1,
+        "repairs": 0,
+        "resamples": 2,
+        "weak_prompt_tokens": 1980,
+        "weak_completion_tokens": 185,
+        "strong_prompt_tokens": 680,
+        "strong_completion_tokens": 59,
+        "model_latency_ms": [
+          863.732,
+          1215.298,
+          976.65,
+          1852.612
+        ],
+        "tool_ms": [
+          2.548099961131811,
+          3.0091999797150493,
+          2.6336999726481736,
+          2.822200010996312
+        ],
+        "prompt_tokens_full": 359,
+        "prompt_tokens_used": 359,
+        "escalated": true,
+        "stopped_security": false,
+        "final_sql": "SELECT c.region, COUNT(o.id) AS completed_order_count, SUM(o.total_amount) AS total_spent\nFROM customers c\nJOIN orders o ON o.customer_id = c.id\nWHERE o.status = 'completed'\nGROUP BY c.region\nORDER BY total_spent DESC;"
+      },
+      {
+        "case_id": "BM-18",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 3,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 2,
+        "weak_prompt_tokens": 1983,
+        "weak_completion_tokens": 66,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          502.643,
+          557.655,
+          542.43
+        ],
+        "tool_ms": [
+          2.4302999954670668,
+          2.669300010893494,
+          2.316199999768287
+        ],
+        "prompt_tokens_full": 359,
+        "prompt_tokens_used": 359,
+        "escalated": false,
+        "stopped_security": false,
+        "final_sql": "SELECT carrier, COUNT(*) AS shipment_count\nFROM shipments\nGROUP BY carrier\nORDER BY shipment_count DESC;"
+      },
+      {
+        "case_id": "BM-19",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 667,
+        "weak_completion_tokens": 100,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          901.78
+        ],
+        "tool_ms": [
+          3.199300030246377
+        ],
+        "prompt_tokens_full": 359,
+        "prompt_tokens_used": 359,
+        "escalated": false,
+        "stopped_security": false,
+        "final_sql": "SELECT c.name AS category_name,\n       SUM(oi.subtotal - oi.quantity * p.cost_price) AS total_gross_profit\nFROM order_items oi\nJOIN orders o ON oi.order_id = o.id\nJOIN products p ON oi.product_id = p.id\nJOIN categories c ON p.category_id = c.id\nWHERE o.status = 'completed'\nGROUP BY c.id, c.name\nORDER BY total_gross_profit DESC;"
+      },
+      {
+        "case_id": "BM-20",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 669,
+        "weak_completion_tokens": 75,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          834.062
+        ],
+        "tool_ms": [
+          7.532800023909658
+        ],
+        "prompt_tokens_full": 359,
+        "prompt_tokens_used": 359,
+        "escalated": false,
+        "stopped_security": false,
+        "final_sql": "SELECT c.name, c.tier, SUM(o.total_amount) AS total_spent\nFROM customers c\nJOIN orders o ON o.customer_id = c.id\nWHERE o.status = 'completed'\nGROUP BY c.id, c.name, c.tier\nHAVING SUM(o.total_amount) > 20000\nORDER BY total_spent DESC;"
+      },
+      {
+        "case_id": "BM-21",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 3,
+        "strong_calls": 1,
+        "repairs": 0,
+        "resamples": 2,
+        "weak_prompt_tokens": 2010,
+        "weak_completion_tokens": 195,
+        "strong_prompt_tokens": 689,
+        "strong_completion_tokens": 63,
+        "model_latency_ms": [
+          704.236,
+          703.344,
+          879.484,
+          1748.859
+        ],
+        "tool_ms": [
+          9.698100038804114,
+          16.58940000925213,
+          4.469500039704144,
+          10.251400002744049
+        ],
+        "prompt_tokens_full": 359,
+        "prompt_tokens_used": 359,
+        "escalated": true,
+        "stopped_security": false,
+        "final_sql": "SELECT c.name, c.city, SUM(o.total_amount) AS total_spent\nFROM customers c\nJOIN orders o ON o.customer_id = c.id\nWHERE o.status = 'completed'\nGROUP BY c.id, c.name, c.city\nORDER BY total_spent DESC\nLIMIT 5;"
+      },
+      {
+        "case_id": "BM-22",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 3,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 2,
+        "weak_prompt_tokens": 2019,
+        "weak_completion_tokens": 225,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          766.46,
+          867.112,
+          763.562
+        ],
+        "tool_ms": [
+          10.27929998235777,
+          10.138200013898313,
+          4.932900017593056
+        ],
+        "prompt_tokens_full": 359,
+        "prompt_tokens_used": 359,
+        "escalated": false,
+        "stopped_security": false,
+        "final_sql": "SELECT p.name, SUM(oi.quantity) AS total_quantity\nFROM order_items oi\nJOIN orders o ON oi.order_id = o.id\nJOIN products p ON oi.product_id = p.id\nWHERE o.status = 'completed'\nGROUP BY p.id, p.name\nORDER BY total_quantity DESC\nLIMIT 5;"
+      },
+      {
+        "case_id": "BM-23",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 3,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 2,
+        "weak_prompt_tokens": 2004,
+        "weak_completion_tokens": 84,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          516.644,
+          563.643,
+          675.861
+        ],
+        "tool_ms": [
+          10.716099990531802,
+          8.07490001898259,
+          13.30490002874285
+        ],
+        "prompt_tokens_full": 359,
+        "prompt_tokens_used": 359,
+        "escalated": false,
+        "stopped_security": false,
+        "final_sql": "SELECT name, sku, unit_price FROM products WHERE status = 'active' ORDER BY unit_price DESC LIMIT 3;"
+      },
+      {
+        "case_id": "BM-24",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 3,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 2,
+        "weak_prompt_tokens": 2007,
+        "weak_completion_tokens": 93,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          612.733,
+          564.129,
+          564.788
+        ],
+        "tool_ms": [
+          8.633700024802238,
+          7.6407999731600285,
+          8.38719995226711
+        ],
+        "prompt_tokens_full": 359,
+        "prompt_tokens_used": 359,
+        "escalated": false,
+        "stopped_security": false,
+        "final_sql": "SELECT order_no, order_date, total_amount\nFROM orders\nWHERE status = 'completed'\nORDER BY total_amount DESC\nLIMIT 5;"
+      },
+      {
+        "case_id": "BM-25",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 3,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 2,
+        "weak_prompt_tokens": 2031,
+        "weak_completion_tokens": 201,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          847.451,
+          798.974,
+          685.91
+        ],
+        "tool_ms": [
+          7.383599993772805,
+          11.23659999575466,
+          11.345500010065734
+        ],
+        "prompt_tokens_full": 359,
+        "prompt_tokens_used": 359,
+        "escalated": false,
+        "stopped_security": false,
+        "final_sql": "SELECT c.tier, COUNT(DISTINCT c.id) AS customer_count, AVG(o.total_amount) AS avg_completed_amount\nFROM customers c\nJOIN orders o ON o.customer_id = c.id\nWHERE o.status = 'completed'\nGROUP BY c.tier\nORDER BY avg_completed_amount DESC;"
+      },
+      {
+        "case_id": "BM-26",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 3,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 2,
+        "weak_prompt_tokens": 1998,
+        "weak_completion_tokens": 227,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          830.734,
+          740.075,
+          745.469
+        ],
+        "tool_ms": [
+          9.865400032140315,
+          5.08029997581616,
+          6.352700002025813
+        ],
+        "prompt_tokens_full": 359,
+        "prompt_tokens_used": 359,
+        "escalated": false,
+        "stopped_security": false,
+        "final_sql": "SELECT strftime('%Y-%m', order_date) AS month, SUM(total_amount) AS total_completed_amount\nFROM orders\nWHERE status = 'completed'\n  AND order_date >= '2025-01-01'\n  AND order_date < '2026-01-01'\nGROUP BY strftime('%Y-%m', order_date)\nORDER BY month;"
+      },
+      {
+        "case_id": "BM-27",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 3,
+        "strong_calls": 1,
+        "repairs": 0,
+        "resamples": 2,
+        "weak_prompt_tokens": 2055,
+        "weak_completion_tokens": 306,
+        "strong_prompt_tokens": 712,
+        "strong_completion_tokens": 95,
+        "model_latency_ms": [
+          965.884,
+          1099.573,
+          1157.494,
+          1937.801
+        ],
+        "tool_ms": [
+          14.776500000152737,
+          8.909999975003302,
+          7.294500013813376,
+          4.778899950906634
+        ],
+        "prompt_tokens_full": 359,
+        "prompt_tokens_used": 359,
+        "escalated": true,
+        "stopped_security": false,
+        "final_sql": "SELECT\n  CASE WHEN strftime('%m', order_date) <= '06' THEN '2025-H1' ELSE '2025-H2' END AS label,\n  COUNT(*) AS completed_order_count,\n  SUM(total_amount) AS total_amount\nFROM orders\nWHERE status = 'completed'\n  AND strftime('%Y', order_date) = '2025'\nGROUP BY label\nORDER BY label ASC;"
+      },
+      {
+        "case_id": "BM-28",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 3,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 2,
+        "weak_prompt_tokens": 2010,
+        "weak_completion_tokens": 213,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          718.137,
+          788.486,
+          739.575
+        ],
+        "tool_ms": [
+          8.080100000370294,
+          11.935200018342584,
+          16.37029997073114
+        ],
+        "prompt_tokens_full": 359,
+        "prompt_tokens_used": 359,
+        "escalated": false,
+        "stopped_security": false,
+        "final_sql": "SELECT strftime('%Y', order_date) AS year, COUNT(*) AS completed_order_count, SUM(discount_amount) AS total_discount_amount\nFROM orders\nWHERE status = 'completed'\n  AND strftime('%Y', order_date) IN ('2024', '2025')\nGROUP BY strftime('%Y', order_date)\nORDER BY year;"
+      },
+      {
+        "case_id": "BM-29",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 3,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 2,
+        "weak_prompt_tokens": 2034,
+        "weak_completion_tokens": 148,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          675.947,
+          696.689,
+          662.651
+        ],
+        "tool_ms": [
+          9.001599973998964,
+          7.788499991875142,
+          13.458699977491051
+        ],
+        "prompt_tokens_full": 359,
+        "prompt_tokens_used": 359,
+        "escalated": false,
+        "stopped_security": false,
+        "final_sql": "SELECT order_no, order_date, total_amount\nFROM orders\nWHERE status = 'completed'\n  AND order_date >= '2025-07-01'\n  AND order_date < '2025-10-01'\nORDER BY order_date;"
+      },
+      {
+        "case_id": "BM-30",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 677,
+        "weak_completion_tokens": 66,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          715.399
+        ],
+        "tool_ms": [
+          8.357400016393512
+        ],
+        "prompt_tokens_full": 359,
+        "prompt_tokens_used": 359,
+        "escalated": false,
+        "stopped_security": false,
+        "final_sql": "SELECT o.order_no, c.name, s.carrier, s.shipped_at\nFROM orders o\nJOIN customers c ON o.customer_id = c.id\nJOIN shipments s ON s.order_id = o.id\nWHERE o.status = 'shipped' AND s.delivered_at IS NULL;"
+      },
+      {
+        "case_id": "BM-31",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 674,
+        "weak_completion_tokens": 19,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          518.012
+        ],
+        "tool_ms": [
+          8.686399960424751
+        ],
+        "prompt_tokens_full": 359,
+        "prompt_tokens_used": 359,
+        "escalated": false,
+        "stopped_security": false,
+        "final_sql": "SELECT id, name, description FROM categories WHERE parent_id IS NULL ORDER BY id ASC;"
+      },
+      {
+        "case_id": "BM-32",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 667,
+        "weak_completion_tokens": 35,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          579.943
+        ],
+        "tool_ms": [
+          6.257900036871433
+        ],
+        "prompt_tokens_full": 359,
+        "prompt_tokens_used": 359,
+        "escalated": false,
+        "stopped_security": false,
+        "final_sql": "SELECT o.order_no, o.status, o.order_date\nFROM orders o\nLEFT JOIN shipments s ON o.id = s.order_id\nWHERE s.id IS NULL;"
+      },
+      {
+        "case_id": "BM-33",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 666,
+        "weak_completion_tokens": 41,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          636.714
+        ],
+        "tool_ms": [
+          9.31769999442622
+        ],
+        "prompt_tokens_full": 359,
+        "prompt_tokens_used": 359,
+        "escalated": false,
+        "stopped_security": false,
+        "final_sql": "SELECT order_no, order_date, total_amount FROM orders WHERE order_date >= '2030-01-01' AND order_date < '2031-01-01' ORDER BY order_date;"
+      },
+      {
+        "case_id": "BM-34",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 1,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 0,
+        "weak_prompt_tokens": 661,
+        "weak_completion_tokens": 19,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          561.351
+        ],
+        "tool_ms": [
+          6.769099971279502
+        ],
+        "prompt_tokens_full": 359,
+        "prompt_tokens_used": 359,
+        "escalated": false,
+        "stopped_security": false,
+        "final_sql": "SELECT name, city FROM customers WHERE region = '西北' AND tier = 'VIP';"
+      },
+      {
+        "case_id": "BM-35",
+        "correct": true,
+        "status": "success",
+        "error_code": null,
+        "weak_calls": 3,
+        "strong_calls": 0,
+        "repairs": 0,
+        "resamples": 2,
+        "weak_prompt_tokens": 1998,
+        "weak_completion_tokens": 168,
+        "strong_prompt_tokens": 0,
+        "strong_completion_tokens": 0,
+        "model_latency_ms": [
+          720.748,
+          699.514,
+          877.124
+        ],
+        "tool_ms": [
+          9.728999983053654,
+          8.002599992323667,
+          8.006200019735843
+        ],
+        "prompt_tokens_full": 359,
+        "prompt_tokens_used": 359,
+        "escalated": false,
+        "stopped_security": false,
+        "final_sql": "SELECT COUNT(*) AS high_value_order_count, COUNT(DISTINCT customer_id) AS customer_count\nFROM orders\nWHERE status = 'completed'\n  AND total_amount > (\n    SELECT AVG(total_amount)\n    FROM orders\n    WHERE status = 'completed'\n  );"
+      }
+    ]
+  }
+}

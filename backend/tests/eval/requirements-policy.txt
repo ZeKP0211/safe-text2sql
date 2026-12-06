@@ -1,0 +1,5 @@
+# Optional dependencies for the trace-policy experiment (B-track eval only).
+# Install into the evaluation venv:
+#   uv pip install --python .venv/Scripts/python.exe -r backend/tests/eval/requirements-policy.txt
+scikit-learn>=1.3
+numpy>=1.24

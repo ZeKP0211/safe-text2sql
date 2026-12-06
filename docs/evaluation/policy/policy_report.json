@@ -1,0 +1,139 @@
+{
+  "n": 55,
+  "folds": 5,
+  "cost_weight": 0.01,
+  "cost_scale_tokens": 878.33,
+  "router_features": [
+    "schema_tables",
+    "schema_columns",
+    "sql_tables",
+    "sql_joins",
+    "sql_group_by",
+    "sql_aggregates",
+    "agreement",
+    "initial_valid",
+    "row_count",
+    "contract_violations"
+  ],
+  "tree_max_depth": 2,
+  "thresholds_per_fold": [
+    0.1,
+    0.1,
+    0.1,
+    0.1,
+    0.1
+  ],
+  "db_count": 11,
+  "policy": {
+    "strategy": "policy",
+    "n": 55,
+    "correct": 33,
+    "accuracy": 0.6,
+    "accuracy_ci95": [
+      0.4681,
+      0.7188
+    ],
+    "avg_cost": 7220.16,
+    "cost_per_correct": 12033.61,
+    "action_counts": {
+      "accept": 23,
+      "escalate": 32
+    }
+  },
+  "baselines": {
+    "weak": {
+      "strategy": "weak",
+      "n": 55,
+      "correct": 29,
+      "accuracy": 0.5273,
+      "accuracy_ci95": [
+        0.3979,
+        0.6531
+      ],
+      "avg_cost": 878.33,
+      "cost_per_correct": 1665.79,
+      "action_counts": {
+        "accept": 55
+      }
+    },
+    "strong": {
+      "strategy": "strong",
+      "n": 55,
+      "correct": 33,
+      "accuracy": 0.6,
+      "accuracy_ci95": [
+        0.4681,
+        0.7188
+      ],
+      "avg_cost": 8768.05,
+      "cost_per_correct": 14613.42,
+      "action_counts": {
+        "escalate": 53,
+        "accept": 2
+      }
+    },
+    "fixed_repair": {
+      "strategy": "fixed_repair",
+      "n": 55,
+      "correct": 29,
+      "accuracy": 0.5273,
+      "accuracy_ci95": [
+        0.3979,
+        0.6531
+      ],
+      "avg_cost": 878.33,
+      "cost_per_correct": 1665.79,
+      "action_counts": {
+        "accept": 55
+      }
+    },
+    "resample": {
+      "strategy": "resample",
+      "n": 55,
+      "correct": 29,
+      "accuracy": 0.5273,
+      "accuracy_ci95": [
+        0.3979,
+        0.6531
+      ],
+      "avg_cost": 2585.53,
+      "cost_per_correct": 4903.59,
+      "action_counts": {
+        "resample": 53,
+        "accept": 2
+      }
+    },
+    "escalate": {
+      "strategy": "escalate",
+      "n": 55,
+      "correct": 33,
+      "accuracy": 0.6,
+      "accuracy_ci95": [
+        0.4681,
+        0.7188
+      ],
+      "avg_cost": 10473.07,
+      "cost_per_correct": 17455.12,
+      "action_counts": {
+        "escalate": 53,
+        "accept": 2
+      }
+    },
+    "oracle": {
+      "strategy": "oracle",
+      "n": 55,
+      "correct": 37,
+      "accuracy": 0.6727,
+      "accuracy_ci95": [
+        0.541,
+        0.7819
+      ],
+      "avg_cost": 3381.98,
+      "cost_per_correct": 5027.27,
+      "action_counts": {
+        "accept": 47,
+        "escalate": 8
+      }
+    }
+  }
+}

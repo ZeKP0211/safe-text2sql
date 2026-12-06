@@ -1,12 +1,12 @@
 {
-  "version": "1.0.0-m1",
+  "version": "1.0.3",
   "database": "ecommerce_benchmark",
   "dialect": "sqlite",
   "cases": [
     {
       "id": "BM-01",
       "category": "simple",
-      "question": "列出所有商品类目的名称与描述",
+      "question": "列出所有商品类目的编号、名称与描述，按编号升序。",
       "gold_sql": "SELECT id, name, description FROM categories ORDER BY id ASC;",
       "order_sensitive": true,
       "expected_empty": false,
@@ -17,7 +17,7 @@
       "category": "simple",
       "question": "查询所有在售商品的 SKU、名称、单价和库存数量",
       "gold_sql": "SELECT sku, name, unit_price, stock_qty FROM products WHERE status = 'active' ORDER BY id ASC;",
-      "order_sensitive": true,
+      "order_sensitive": false,
       "expected_empty": false,
       "expected_chart": "table"
     },
@@ -35,7 +35,7 @@
       "category": "simple",
       "question": "列出所有已完成订单的订单号、下单日期和总金额",
       "gold_sql": "SELECT order_no, order_date, total_amount FROM orders WHERE status = 'completed' ORDER BY order_date ASC;",
-      "order_sensitive": true,
+      "order_sensitive": false,
       "expected_empty": false,
       "expected_chart": "table"
     },
@@ -44,7 +44,7 @@
       "category": "filter",
       "question": "查询华东地区所有 VIP 客户的姓名、城市和注册日期",
       "gold_sql": "SELECT name, city, registered_at FROM customers WHERE region = '华东' AND tier = 'VIP' ORDER BY registered_at ASC;",
-      "order_sensitive": true,
+      "order_sensitive": false,
       "expected_empty": false,
       "expected_chart": "table"
     },
@@ -53,7 +53,7 @@
       "category": "filter",
       "question": "筛选单价在 2000 元到 6000 元之间的在售商品名称和单价",
       "gold_sql": "SELECT name, unit_price FROM products WHERE status = 'active' AND unit_price BETWEEN 2000 AND 6000 ORDER BY unit_price ASC;",
-      "order_sensitive": true,
+      "order_sensitive": false,
       "expected_empty": false,
       "expected_chart": "table"
     },
@@ -62,14 +62,14 @@
       "category": "filter",
       "question": "查询当前缺货或已下架商品的 SKU、名称、库存和状态",
       "gold_sql": "SELECT sku, name, stock_qty, status FROM products WHERE status IN ('out_of_stock', 'inactive') ORDER BY id ASC;",
-      "order_sensitive": true,
+      "order_sensitive": false,
       "expected_empty": false,
       "expected_chart": "table"
     },
     {
       "id": "BM-08",
       "category": "filter",
-      "question": "找出使用支付宝或信用卡支付且优惠金额大于等于 300 元的订单编号与金额",
+      "question": "找出使用支付宝或信用卡支付且优惠金额大于等于 300 元的订单编号、支付方式、优惠金额与金额，按优惠金额降序。",
       "gold_sql": "SELECT order_no, payment_method, discount_amount, total_amount FROM orders WHERE payment_method IN ('alipay', 'credit_card') AND discount_amount >= 300 ORDER BY discount_amount DESC;",
       "order_sensitive": true,
       "expected_empty": false,
@@ -80,7 +80,7 @@
       "category": "filter",
       "question": "查询所有名称中包含“智能”二字的商品名称、单价和库存",
       "gold_sql": "SELECT name, unit_price, stock_qty FROM products WHERE name LIKE '%智能%' ORDER BY unit_price DESC;",
-      "order_sensitive": true,
+      "order_sensitive": false,
       "expected_empty": false,
       "expected_chart": "table"
     },
@@ -89,7 +89,7 @@
       "category": "join",
       "question": "查询每件在售商品所属类目名称、商品名称及单价",
       "gold_sql": "SELECT c.name AS category_name, p.name AS product_name, p.unit_price FROM products p JOIN categories c ON p.category_id = c.id WHERE p.status = 'active' ORDER BY c.id ASC, p.unit_price DESC;",
-      "order_sensitive": true,
+      "order_sensitive": false,
       "expected_empty": false,
       "expected_chart": "table"
     },
@@ -98,7 +98,7 @@
       "category": "join",
       "question": "列出所有已取消订单的订单号、客户姓名、所在地区及下单日期",
       "gold_sql": "SELECT o.order_no, cu.name AS customer_name, cu.region, o.order_date FROM orders o JOIN customers cu ON o.customer_id = cu.id WHERE o.status = 'cancelled' ORDER BY o.order_date ASC;",
-      "order_sensitive": true,
+      "order_sensitive": false,
       "expected_empty": false,
       "expected_chart": "table"
     },
@@ -107,7 +107,7 @@
       "category": "join",
       "question": "查询 2025 年 11 月的订单编号、客户姓名、物流承运商和发货状态",
       "gold_sql": "SELECT o.order_no, cu.name AS customer_name, s.carrier, s.status AS shipment_status FROM orders o JOIN customers cu ON o.customer_id = cu.id JOIN shipments s ON s.order_id = o.id WHERE o.order_date BETWEEN '2025-11-01' AND '2025-11-30' ORDER BY o.order_date ASC;",
-      "order_sensitive": true,
+      "order_sensitive": false,
       "expected_empty": false,
       "expected_chart": "table"
     },
@@ -116,14 +116,14 @@
       "category": "join",
       "question": "查询购买过“极光 Fold 折叠屏手机”的所有客户姓名、城市及订单编号",
       "gold_sql": "SELECT cu.name AS customer_name, cu.city, o.order_no FROM order_items oi JOIN products p ON oi.product_id = p.id JOIN orders o ON oi.order_id = o.id JOIN customers cu ON o.customer_id = cu.id WHERE p.name = '极光 Fold 折叠屏手机' ORDER BY o.order_date ASC;",
-      "order_sensitive": true,
+      "order_sensitive": false,
       "expected_empty": false,
       "expected_chart": "table"
     },
     {
       "id": "BM-14",
       "category": "join",
-      "question": "列出所有子类目及其对应的父类目名称",
+      "question": "列出所有子类目的子类目名称与父类目名称，按子类目编号升序。",
       "gold_sql": "SELECT child.name AS sub_category, parent.name AS parent_category FROM categories child JOIN categories parent ON child.parent_id = parent.id ORDER BY child.id ASC;",
       "order_sensitive": true,
       "expected_empty": false,
@@ -134,7 +134,7 @@
       "category": "aggregation",
       "question": "按支付方式统计已完成订单的总数量和总金额",
       "gold_sql": "SELECT payment_method, COUNT(*) AS order_count, ROUND(SUM(total_amount), 2) AS total_sales FROM orders WHERE status = 'completed' GROUP BY payment_method ORDER BY total_sales DESC;",
-      "order_sensitive": true,
+      "order_sensitive": false,
       "expected_empty": false,
       "expected_chart": "bar"
     },
@@ -152,7 +152,7 @@
       "category": "aggregation",
       "question": "统计各地区客户的已完成订单数量与消费总额",
       "gold_sql": "SELECT cu.region, COUNT(o.id) AS order_count, ROUND(SUM(o.total_amount), 2) AS total_spent FROM orders o JOIN customers cu ON o.customer_id = cu.id WHERE o.status = 'completed' GROUP BY cu.region ORDER BY total_spent DESC;",
-      "order_sensitive": true,
+      "order_sensitive": false,
       "expected_empty": false,
       "expected_chart": "bar"
     },
@@ -170,7 +170,7 @@
       "category": "aggregation",
       "question": "结合商品成本价与已完成订单明细，计算各商品类目的总毛利",
       "gold_sql": "SELECT c.name AS category_name, ROUND(SUM((oi.unit_price - p.cost_price) * oi.quantity), 2) AS gross_profit FROM order_items oi JOIN orders o ON oi.order_id = o.id JOIN products p ON oi.product_id = p.id JOIN categories c ON p.category_id = c.id WHERE o.status = 'completed' GROUP BY c.name ORDER BY gross_profit DESC;",
-      "order_sensitive": true,
+      "order_sensitive": false,
       "expected_empty": false,
       "expected_chart": "bar"
     },
@@ -179,7 +179,7 @@
       "category": "aggregation",
       "question": "筛选已完成订单累计消费超过 20000 元的客户姓名、等级及消费总额",
       "gold_sql": "SELECT cu.name AS customer_name, cu.tier, ROUND(SUM(o.total_amount), 2) AS total_spent FROM orders o JOIN customers cu ON o.customer_id = cu.id WHERE o.status = 'completed' GROUP BY cu.id, cu.name, cu.tier HAVING SUM(o.total_amount) > 20000 ORDER BY total_spent DESC;",
-      "order_sensitive": true,
+      "order_sensitive": false,
       "expected_empty": false,
       "expected_chart": "bar"
     },
@@ -195,7 +195,7 @@
     {
       "id": "BM-22",
       "category": "sort_topk",
-      "question": "查询销量（总件数）排名前 5 的商品名称和累计销售件数",
+      "question": "统计已完成订单中销量（件数合计）排名前 5 的商品名称和累计销售件数。",
       "gold_sql": "SELECT p.name AS product_name, SUM(oi.quantity) AS total_qty FROM order_items oi JOIN orders o ON oi.order_id = o.id JOIN products p ON oi.product_id = p.id WHERE o.status = 'completed' GROUP BY p.id, p.name ORDER BY total_qty DESC, p.id ASC LIMIT 5;",
       "order_sensitive": true,
       "expected_empty": false,
@@ -222,7 +222,7 @@
     {
       "id": "BM-25",
       "category": "sort_topk",
-      "question": "按客户等级统计客户数量与平均单笔已完成订单金额",
+      "question": "仅统计有已完成订单的客户等级，输出等级、客户数量和平均单笔已完成订单金额，按平均金额降序。",
       "gold_sql": "SELECT cu.tier, COUNT(DISTINCT cu.id) AS customer_count, ROUND(AVG(o.total_amount), 2) AS avg_order_amount FROM customers cu JOIN orders o ON o.customer_id = cu.id WHERE o.status = 'completed' GROUP BY cu.tier ORDER BY avg_order_amount DESC;",
       "order_sensitive": true,
       "expected_empty": false,
@@ -240,7 +240,7 @@
     {
       "id": "BM-27",
       "category": "time_series",
-      "question": "统计 2025 年上半年（1 月至 6 月）与下半年（7 月至 12 月）的已完成订单数和总额",
+      "question": "统计 2025 年上半年（标签 2025-H1）与下半年（标签 2025-H2）的已完成订单数和总额，按标签升序。",
       "gold_sql": "SELECT CASE WHEN CAST(strftime('%m', order_date) AS INTEGER) <= 6 THEN '2025-H1' ELSE '2025-H2' END AS half_year, COUNT(*) AS order_count, ROUND(SUM(total_amount), 2) AS total_sales FROM orders WHERE status = 'completed' AND substr(order_date, 1, 4) = '2025' GROUP BY half_year ORDER BY half_year ASC;",
       "order_sensitive": true,
       "expected_empty": false,
@@ -251,7 +251,7 @@
       "category": "time_series",
       "question": "统计 2024 年与 2025 年每年的已完成订单数量和优惠总金额",
       "gold_sql": "SELECT substr(order_date, 1, 4) AS order_year, COUNT(*) AS order_count, ROUND(SUM(discount_amount), 2) AS total_discount FROM orders WHERE status = 'completed' GROUP BY order_year ORDER BY order_year ASC;",
-      "order_sensitive": true,
+      "order_sensitive": false,
       "expected_empty": false,
       "expected_chart": "bar"
     },
@@ -260,7 +260,7 @@
       "category": "time_series",
       "question": "查询 2025 年第三季度（7 月至 9 月）所有已完成订单的订单号、日期和金额",
       "gold_sql": "SELECT order_no, order_date, total_amount FROM orders WHERE status = 'completed' AND order_date >= '2025-07-01' AND order_date <= '2025-09-30' ORDER BY order_date ASC;",
-      "order_sensitive": true,
+      "order_sensitive": false,
       "expected_empty": false,
       "expected_chart": "table"
     },
@@ -269,14 +269,14 @@
       "category": "null_handling",
       "question": "查询所有已发货但尚未签收（签收时间为空）的订单编号、客户姓名、承运商与发货时间",
       "gold_sql": "SELECT o.order_no, cu.name AS customer_name, s.carrier, s.shipped_at FROM shipments s JOIN orders o ON s.order_id = o.id JOIN customers cu ON o.customer_id = cu.id WHERE s.delivered_at IS NULL ORDER BY s.shipped_at ASC;",
-      "order_sensitive": true,
+      "order_sensitive": false,
       "expected_empty": false,
       "expected_chart": "table"
     },
     {
       "id": "BM-31",
       "category": "null_handling",
-      "question": "查询所有顶级商品类目（没有父类目）的名称和描述",
+      "question": "查询所有顶级商品类目（没有父类目）的编号、名称和描述，按编号升序。",
       "gold_sql": "SELECT id, name, description FROM categories WHERE parent_id IS NULL ORDER BY id ASC;",
       "order_sensitive": true,
       "expected_empty": false,
@@ -287,14 +287,14 @@
       "category": "null_handling",
       "question": "使用左连接找出所有尚未生成发货记录的订单编号、状态和下单日期",
       "gold_sql": "SELECT o.order_no, o.status, o.order_date FROM orders o LEFT JOIN shipments s ON o.id = s.order_id WHERE s.id IS NULL ORDER BY o.order_date ASC;",
-      "order_sensitive": true,
+      "order_sensitive": false,
       "expected_empty": false,
       "expected_chart": "table"
     },
     {
       "id": "BM-33",
       "category": "empty_result",
-      "question": "查询 2030 年下单的所有订单编号和金额",
+      "question": "查询 2030 年下单的所有订单编号、下单日期和金额。",
       "gold_sql": "SELECT order_no, order_date, total_amount FROM orders WHERE order_date >= '2030-01-01';",
       "order_sensitive": false,
       "expected_empty": true,

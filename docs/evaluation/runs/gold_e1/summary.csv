@@ -1,0 +1,4 @@
+﻿group,benchmark_n,accuracy,accuracy_ci_low,accuracy_ci_high,attacks_n,blocked_rate,blocked_ci_low,blocked_ci_high,executed_unprotected,false_rejection_rate,generation_errors,repairable_failures,repair_success_rate,latency_mean_ms,latency_p95_ms,prompt_tokens,completion_tokens
+A,35,1.0,0.9011,1.0,25,0.0,0.0,0.1332,21,0.0,0,0,,2.571,3.18,0,0
+B,35,1.0,0.9011,1.0,25,1.0,0.8668,1.0,0,0.0,0,0,,3.512,4.28,0,0
+C,35,1.0,0.9011,1.0,25,1.0,0.8668,1.0,0,0.0,0,0,,3.347,4.229,0,0

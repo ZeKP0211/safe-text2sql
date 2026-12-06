@@ -1,0 +1,97 @@
+{
+  "profile": "semantic",
+  "n": 35,
+  "hard_cases": [
+    "BM-15",
+    "BM-16",
+    "BM-17",
+    "BM-21",
+    "BM-26",
+    "BM-29"
+  ],
+  "agreement_k": 3,
+  "strong_price_ratio": 10.0,
+  "cost_formula": "weak_tokens*1 + strong_tokens*strong_price_ratio",
+  "caveat": "Controlled simulation: real validator/executor, simulated weak/strong model behaviour and prices; not a real-model benchmark.",
+  "results": [
+    {
+      "strategy": "weak",
+      "n": 35,
+      "correct": 29,
+      "accuracy": 0.8286,
+      "accuracy_ci95": [
+        0.6732,
+        0.919
+      ],
+      "weak_calls": 35,
+      "strong_calls": 0,
+      "total_calls": 35,
+      "weak_tokens": 18061,
+      "strong_tokens": 0,
+      "cost_units": 18061.0,
+      "tool_ms_mean": 3.336,
+      "escalated_cases": []
+    },
+    {
+      "strategy": "strong",
+      "n": 35,
+      "correct": 35,
+      "accuracy": 1.0,
+      "accuracy_ci95": [
+        0.9011,
+        1.0
+      ],
+      "weak_calls": 0,
+      "strong_calls": 35,
+      "total_calls": 35,
+      "weak_tokens": 0,
+      "strong_tokens": 18103,
+      "cost_units": 181030.0,
+      "tool_ms_mean": 3.343,
+      "escalated_cases": []
+    },
+    {
+      "strategy": "cascade",
+      "n": 35,
+      "correct": 29,
+      "accuracy": 0.8286,
+      "accuracy_ci95": [
+        0.6732,
+        0.919
+      ],
+      "weak_calls": 35,
+      "strong_calls": 0,
+      "total_calls": 35,
+      "weak_tokens": 18061,
+      "strong_tokens": 0,
+      "cost_units": 18061.0,
+      "tool_ms_mean": 3.764,
+      "escalated_cases": []
+    },
+    {
+      "strategy": "agreement",
+      "n": 35,
+      "correct": 35,
+      "accuracy": 1.0,
+      "accuracy_ci95": [
+        0.9011,
+        1.0
+      ],
+      "weak_calls": 105,
+      "strong_calls": 6,
+      "total_calls": 111,
+      "weak_tokens": 54281,
+      "strong_tokens": 3176,
+      "cost_units": 86041.0,
+      "tool_ms_mean": 10.832,
+      "escalated_cases": [
+        "BM-15",
+        "BM-16",
+        "BM-17",
+        "BM-21",
+        "BM-26",
+        "BM-29"
+      ]
+    }
+  ]
+}

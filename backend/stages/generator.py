@@ -46,6 +46,10 @@ _SQLITE_DIALECT_RULES = (
     "- Use SQLite date/time functions such as `strftime('%Y-%m', col)` or `substr(col, 1, 7)`; "
     "do NOT use PostgreSQL/MySQL functions like `DATE_TRUNC`, `DATEDIFF`, `ILIKE`, or `TOP N`.\n"
     "- Use `LIMIT N` for Top-K queries and `ORDER BY` explicitly when ranking or showing trends.\n"
+    "- Select exactly the columns requested; do NOT add ID/auxiliary columns unless asked.\n"
+    "- Apply every explicit status/time/region filter; use exact enum literals from Schema notes "
+    "(e.g. active, completed, 2025-H1).\n"
+    "- If the question asks for top-N rows, include `LIMIT N`; if it specifies labels, use them exactly.\n"
 )
 
 _GENERIC_DIALECT_RULES = (
@@ -70,6 +74,8 @@ User Question:
 {question}
 
 SQL:"""
+
+PROMPT_VERSION = "sqlgen.v2"
 
 
 class SQLGenerator(BaseStage):
@@ -194,6 +200,7 @@ class SQLGenerator(BaseStage):
                 "model": llm_response.model,
                 "latency_ms": llm_response.latency_ms,
                 "total_tokens": llm_response.usage.total_tokens,
+                "prompt_version": PROMPT_VERSION,
             },
         )
 

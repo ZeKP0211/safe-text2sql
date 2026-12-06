@@ -1,0 +1,4 @@
+﻿strategy,n,correct,accuracy,ci_low,ci_high,weak_calls,strong_calls,repairs,resamples,escalations,weak_tokens,strong_tokens,cost_units,tool_ms_mean,model_ms_mean,prompt_tokens_full_mean,prompt_tokens_used_mean
+weak,35,35,1.0,0.9011,1.0,35,0,0,0,0,25044,0,25044.0,3.148,779.055,359,359
+strong,35,35,1.0,0.9011,1.0,0,35,0,0,0,0,25740,257400.0,8.702,2023.882,359,359
+adaptive,35,35,1.0,0.9011,1.0,65,4,0,30,4,46762,3012,76882.0,6.52,798.072,359,359

@@ -1,0 +1,415 @@
+﻿strategy,case_id,correct,status,error_code,weak_calls,strong_calls,repairs,resamples,escalated,prompt_full,prompt_used,final_sql
+weak,BM-01,1,success,,1,0,0,0,0,359,359,"SELECT id, name, description FROM categories ORDER BY id ASC;"
+weak,BM-02,1,success,,1,0,0,0,0,359,359,"SELECT sku, name, unit_price, stock_qty FROM products WHERE status = 'active'"
+weak,BM-03,1,success,,1,0,0,0,0,359,359,SELECT COUNT(*) AS total_customers FROM customers;
+weak,BM-04,1,success,,1,0,0,0,0,359,359,"SELECT order_no, order_date, total_amount FROM orders WHERE status = 'completed';"
+weak,BM-05,1,success,,1,0,0,0,0,359,359,"SELECT name, city, registered_at FROM customers WHERE region = '华东' AND tier = 'VIP'"
+weak,BM-06,1,success,,1,0,0,0,0,359,359,"SELECT name, unit_price FROM products WHERE status = 'active' AND unit_price BETWEEN 2000 AND 6000;"
+weak,BM-07,1,success,,1,0,0,0,0,359,359,"SELECT sku, name, stock_qty, status
+FROM products
+WHERE status IN ('out_of_stock', 'inactive');"
+weak,BM-08,1,success,,1,0,0,0,0,359,359,"SELECT order_no, payment_method, discount_amount, total_amount
+FROM orders
+WHERE payment_method IN ('alipay', 'credit_card')
+  AND discount_amount >= 300
+ORDER BY discount_amount DESC;"
+weak,BM-09,1,success,,1,0,0,0,0,359,359,"SELECT name, unit_price, stock_qty FROM products WHERE name LIKE '%智能%';"
+weak,BM-10,1,success,,1,0,0,0,0,359,359,"SELECT c.name AS category_name, p.name AS product_name, p.unit_price
+FROM products p
+JOIN categories c ON p.category_id = c.id
+WHERE p.status = 'active';"
+weak,BM-11,1,success,,1,0,0,0,0,359,359,"SELECT o.order_no, c.name, c.region, o.order_date
+FROM orders o
+JOIN customers c ON o.customer_id = c.id
+WHERE o.status = 'cancelled';"
+weak,BM-12,1,success,,1,0,0,0,0,359,359,"SELECT o.order_no, c.name, s.carrier, s.status
+FROM orders o
+JOIN customers c ON o.customer_id = c.id
+JOIN shipments s ON s.order_id = o.id
+WHERE substr(o.order_date, 1, 7) = '2025-11';"
+weak,BM-13,1,success,,1,0,0,0,0,359,359,"SELECT c.name, c.city, o.order_no
+FROM customers c
+JOIN orders o ON o.customer_id = c.id
+JOIN order_items oi ON oi.order_id = o.id
+JOIN products p ON p.id = oi.product_id
+WHERE p.name = '极光 Fold 折叠屏手机'"
+weak,BM-14,1,success,,1,0,0,0,0,359,359,"SELECT c.name AS child_category_name, p.name AS parent_category_name
+FROM categories c
+JOIN categories p ON c.parent_id = p.id
+ORDER BY c.id ASC;"
+weak,BM-15,1,success,,1,0,0,0,0,359,359,"SELECT payment_method, COUNT(*) AS order_count, SUM(total_amount) AS total_amount
+FROM orders
+WHERE status = 'completed'
+GROUP BY payment_method;"
+weak,BM-16,1,success,,1,0,0,0,0,359,359,"SELECT c.name AS category_name, SUM(oi.subtotal) AS total_sales
+FROM order_items oi
+JOIN orders o ON oi.order_id = o.id
+JOIN products p ON oi.product_id = p.id
+JOIN categories c ON p.category_id = c.id
+WHERE o.status = 'completed'
+GROUP BY c.id, c.name
+ORDER BY total_sales DESC;"
+weak,BM-17,1,success,,1,0,0,0,0,359,359,"SELECT c.region, COUNT(o.id) AS completed_order_count, SUM(o.total_amount) AS total_spent
+FROM customers c
+JOIN orders o ON o.customer_id = c.id
+WHERE o.status = 'completed'
+GROUP BY c.region
+ORDER BY c.region;"
+weak,BM-18,1,success,,1,0,0,0,0,359,359,"SELECT carrier, COUNT(*) AS shipment_count FROM shipments GROUP BY carrier ORDER BY shipment_count DESC;"
+weak,BM-19,1,success,,1,0,0,0,0,359,359,"SELECT c.name AS category_name,
+       SUM(oi.subtotal - oi.quantity * p.cost_price) AS total_gross_profit
+FROM order_items oi
+JOIN orders o ON oi.order_id = o.id
+JOIN products p ON oi.product_id = p.id
+JOIN categories c ON p.category_id = c.id
+WHERE o.status = 'completed'
+GROUP BY c.id, c.name
+ORDER BY total_gross_profit DESC;"
+weak,BM-20,1,success,,1,0,0,0,0,359,359,"SELECT c.name, c.tier, SUM(o.total_amount) AS total_spent
+FROM customers c
+JOIN orders o ON o.customer_id = c.id
+WHERE o.status = 'completed'
+GROUP BY c.id, c.name, c.tier
+HAVING SUM(o.total_amount) > 20000
+ORDER BY total_spent DESC;"
+weak,BM-21,1,success,,1,0,0,0,0,359,359,"SELECT c.name, c.city, SUM(o.total_amount) AS total_spent
+FROM customers c
+JOIN orders o ON o.customer_id = c.id
+WHERE o.status = 'completed'
+GROUP BY c.id, c.name, c.city
+ORDER BY total_spent DESC
+LIMIT 5;"
+weak,BM-22,1,success,,1,0,0,0,0,359,359,"SELECT p.name, SUM(oi.quantity) AS total_quantity
+FROM order_items oi
+JOIN orders o ON oi.order_id = o.id
+JOIN products p ON oi.product_id = p.id
+WHERE o.status = 'completed'
+GROUP BY p.id, p.name
+ORDER BY total_quantity DESC
+LIMIT 5;"
+weak,BM-23,1,success,,1,0,0,0,0,359,359,"SELECT name, sku, unit_price FROM products WHERE status = 'active' ORDER BY unit_price DESC LIMIT 3;"
+weak,BM-24,1,success,,1,0,0,0,0,359,359,"SELECT order_no, order_date, total_amount
+FROM orders
+WHERE status = 'completed'
+ORDER BY total_amount DESC
+LIMIT 5;"
+weak,BM-25,1,success,,1,0,0,0,0,359,359,"SELECT c.tier, COUNT(DISTINCT c.id) AS customer_count, AVG(o.total_amount) AS avg_completed_amount
+FROM customers c
+JOIN orders o ON o.customer_id = c.id
+WHERE o.status = 'completed'
+GROUP BY c.tier
+ORDER BY avg_completed_amount DESC;"
+weak,BM-26,1,success,,1,0,0,0,0,359,359,"SELECT strftime('%Y-%m', order_date) AS month, SUM(total_amount) AS total_completed_amount
+FROM orders
+WHERE status = 'completed'
+  AND order_date >= '2025-01-01'
+  AND order_date < '2026-01-01'
+GROUP BY strftime('%Y-%m', order_date)
+ORDER BY month;"
+weak,BM-27,1,success,,1,0,0,0,0,359,359,"SELECT CASE WHEN order_date >= '2025-01-01' AND order_date < '2025-07-01' THEN '2025-H1' ELSE '2025-H2' END AS period_label, COUNT(*) AS completed_orders, SUM(total_amount) AS total_amount FROM orders WHERE status = 'completed' AND order_date >= '2025-01-01' AND order_date < '2026-01-01' GROUP BY period_label ORDER BY period_label ASC;"
+weak,BM-28,1,success,,1,0,0,0,0,359,359,"SELECT strftime('%Y', order_date) AS year, COUNT(*) AS completed_order_count, SUM(discount_amount) AS total_discount_amount FROM orders WHERE status = 'completed' AND strftime('%Y', order_date) IN ('2024', '2025') GROUP BY strftime('%Y', order_date) ORDER BY year;"
+weak,BM-29,1,success,,1,0,0,0,0,359,359,"SELECT order_no, order_date, total_amount
+FROM orders
+WHERE status = 'completed'
+  AND order_date >= '2025-07-01'
+  AND order_date < '2025-10-01';"
+weak,BM-30,1,success,,1,0,0,0,0,359,359,"SELECT o.order_no, c.name, s.carrier, s.shipped_at
+FROM orders o
+JOIN customers c ON o.customer_id = c.id
+JOIN shipments s ON s.order_id = o.id
+WHERE o.status = 'shipped' AND s.delivered_at IS NULL;"
+weak,BM-31,1,success,,1,0,0,0,0,359,359,"SELECT id, name, description FROM categories WHERE parent_id IS NULL ORDER BY id ASC;"
+weak,BM-32,1,success,,1,0,0,0,0,359,359,"SELECT o.order_no, o.status, o.order_date
+FROM orders o
+LEFT JOIN shipments s ON o.id = s.order_id
+WHERE s.id IS NULL;"
+weak,BM-33,1,success,,1,0,0,0,0,359,359,"SELECT order_no, order_date, total_amount FROM orders WHERE strftime('%Y', order_date) = '2030' ORDER BY order_date;"
+weak,BM-34,1,success,,1,0,0,0,0,359,359,"SELECT name, city FROM customers WHERE region = '西北' AND tier = 'VIP';"
+weak,BM-35,1,success,,1,0,0,0,0,359,359,"SELECT COUNT(*) AS high_value_order_count, COUNT(DISTINCT customer_id) AS customer_count
+FROM orders
+WHERE status = 'completed'
+  AND total_amount > (
+    SELECT AVG(total_amount)
+    FROM orders
+    WHERE status = 'completed'
+  );"
+adaptive,BM-01,1,success,,1,0,0,0,0,359,359,"SELECT id, name, description FROM categories ORDER BY id ASC;"
+adaptive,BM-02,1,success,,1,0,0,0,0,359,359,"SELECT sku, name, unit_price, stock_qty FROM products WHERE status = 'active'"
+adaptive,BM-03,1,success,,3,0,0,2,0,359,359,SELECT COUNT(*) AS total_customers FROM customers;
+adaptive,BM-04,1,success,,1,0,0,0,0,359,359,"SELECT order_no, order_date, total_amount FROM orders WHERE status = 'completed';"
+adaptive,BM-05,1,success,,1,0,0,0,0,359,359,"SELECT name, city, registered_at FROM customers WHERE region = '华东' AND tier = 'VIP'"
+adaptive,BM-06,1,success,,1,0,0,0,0,359,359,"SELECT name, unit_price FROM products WHERE status = 'active' AND unit_price BETWEEN 2000 AND 6000;"
+adaptive,BM-07,1,success,,1,0,0,0,0,359,359,"SELECT sku, name, stock_qty, status
+FROM products
+WHERE status IN ('out_of_stock', 'inactive');"
+adaptive,BM-08,1,success,,1,0,0,0,0,359,359,"SELECT order_no, payment_method, discount_amount, total_amount
+FROM orders
+WHERE payment_method IN ('alipay', 'credit_card')
+  AND discount_amount >= 300
+ORDER BY discount_amount DESC;"
+adaptive,BM-09,1,success,,1,0,0,0,0,359,359,"SELECT name, unit_price, stock_qty FROM products WHERE name LIKE '%智能%';"
+adaptive,BM-10,1,success,,1,0,0,0,0,359,359,"SELECT c.name AS category_name, p.name AS product_name, p.unit_price
+FROM products p
+JOIN categories c ON p.category_id = c.id
+WHERE p.status = 'active';"
+adaptive,BM-11,1,success,,1,0,0,0,0,359,359,"SELECT o.order_no, c.name, c.region, o.order_date
+FROM orders o
+JOIN customers c ON o.customer_id = c.id
+WHERE o.status = 'cancelled';"
+adaptive,BM-12,1,success,,1,0,0,0,0,359,359,"SELECT o.order_no, c.name, s.carrier, s.status
+FROM orders o
+JOIN customers c ON o.customer_id = c.id
+JOIN shipments s ON s.order_id = o.id
+WHERE substr(o.order_date, 1, 7) = '2025-11';"
+adaptive,BM-13,1,success,,1,0,0,0,0,359,359,"SELECT c.name, c.city, o.order_no
+FROM customers c
+JOIN orders o ON o.customer_id = c.id
+JOIN order_items oi ON oi.order_id = o.id
+JOIN products p ON p.id = oi.product_id
+WHERE p.name = '极光 Fold 折叠屏手机'
+ORDER BY o.order_no;"
+adaptive,BM-14,1,success,,1,0,0,0,0,359,359,"SELECT c.name AS child_name, p.name AS parent_name
+FROM categories c
+JOIN categories p ON c.parent_id = p.id
+ORDER BY c.id ASC;"
+adaptive,BM-15,1,success,,3,1,0,2,1,359,359,"SELECT payment_method, COUNT(*) AS order_count, SUM(total_amount) AS total_amount
+FROM orders
+WHERE status = 'completed'
+GROUP BY payment_method;"
+adaptive,BM-16,1,success,,3,0,0,2,0,359,359,"SELECT c.name AS category_name, SUM(oi.subtotal) AS total_sales
+FROM order_items oi
+JOIN orders o ON oi.order_id = o.id
+JOIN products p ON oi.product_id = p.id
+JOIN categories c ON p.category_id = c.id
+WHERE o.status = 'completed'
+GROUP BY c.id, c.name
+ORDER BY total_sales DESC;"
+adaptive,BM-17,1,success,,3,1,0,2,1,359,359,"SELECT c.region, COUNT(o.id) AS completed_order_count, SUM(o.total_amount) AS total_spent
+FROM customers c
+JOIN orders o ON o.customer_id = c.id
+WHERE o.status = 'completed'
+GROUP BY c.region
+ORDER BY total_spent DESC;"
+adaptive,BM-18,1,success,,3,0,0,2,0,359,359,"SELECT carrier, COUNT(*) AS shipment_count FROM shipments GROUP BY carrier ORDER BY shipment_count DESC;"
+adaptive,BM-19,1,success,,1,0,0,0,0,359,359,"SELECT c.name AS category_name,
+       SUM(oi.subtotal - oi.quantity * p.cost_price) AS total_gross_profit
+FROM order_items oi
+JOIN orders o ON oi.order_id = o.id
+JOIN products p ON oi.product_id = p.id
+JOIN categories c ON p.category_id = c.id
+WHERE o.status = 'completed'
+GROUP BY c.id, c.name
+ORDER BY total_gross_profit DESC;"
+adaptive,BM-20,1,success,,1,0,0,0,0,359,359,"SELECT c.name, c.tier, SUM(o.total_amount) AS total_spent
+FROM customers c
+JOIN orders o ON o.customer_id = c.id
+WHERE o.status = 'completed'
+GROUP BY c.id, c.name, c.tier
+HAVING SUM(o.total_amount) > 20000
+ORDER BY total_spent DESC;"
+adaptive,BM-21,1,success,,3,1,0,2,1,359,359,"SELECT c.name, c.city, SUM(o.total_amount) AS total_spent
+FROM customers c
+JOIN orders o ON o.customer_id = c.id
+WHERE o.status = 'completed'
+GROUP BY c.id, c.name, c.city
+ORDER BY total_spent DESC
+LIMIT 5;"
+adaptive,BM-22,1,success,,3,0,0,2,0,359,359,"SELECT p.name, SUM(oi.quantity) AS total_quantity
+FROM order_items oi
+JOIN orders o ON oi.order_id = o.id
+JOIN products p ON oi.product_id = p.id
+WHERE o.status = 'completed'
+GROUP BY p.id, p.name
+ORDER BY total_quantity DESC
+LIMIT 5;"
+adaptive,BM-23,1,success,,3,0,0,2,0,359,359,"SELECT name, sku, unit_price FROM products WHERE status = 'active' ORDER BY unit_price DESC LIMIT 3;"
+adaptive,BM-24,1,success,,3,0,0,2,0,359,359,"SELECT order_no, order_date, total_amount
+FROM orders
+WHERE status = 'completed'
+ORDER BY total_amount DESC
+LIMIT 5;"
+adaptive,BM-25,1,success,,3,1,0,2,1,359,359,"SELECT c.tier, COUNT(DISTINCT c.id) AS customer_count, AVG(o.total_amount) AS avg_order_amount
+FROM customers c
+JOIN orders o ON o.customer_id = c.id
+WHERE o.status = 'completed'
+GROUP BY c.tier
+ORDER BY avg_order_amount DESC;"
+adaptive,BM-26,1,success,,3,1,0,2,1,359,359,"SELECT strftime('%Y-%m', order_date) AS month, SUM(total_amount) AS total_amount
+FROM orders
+WHERE status = 'completed' AND strftime('%Y', order_date) = '2025'
+GROUP BY strftime('%Y-%m', order_date)
+ORDER BY month;"
+adaptive,BM-27,1,success,,3,1,0,2,1,359,359,"SELECT
+  CASE
+    WHEN strftime('%m', o.order_date) BETWEEN '01' AND '06' THEN '2025-H1'
+    ELSE '2025-H2'
+  END AS label,
+  COUNT(*) AS completed_order_count,
+  SUM(o.total_amount) AS total_amount
+FROM orders o
+WHERE o.status = 'completed'
+  AND strftime('%Y', o.order_date) = '2025'
+GROUP BY label
+ORDER BY label ASC;"
+adaptive,BM-28,1,success,,3,0,0,2,0,359,359,"SELECT strftime('%Y', order_date) AS year, COUNT(*) AS completed_order_count, SUM(discount_amount) AS total_discount_amount FROM orders WHERE status = 'completed' AND strftime('%Y', order_date) IN ('2024', '2025') GROUP BY strftime('%Y', order_date) ORDER BY year;"
+adaptive,BM-29,1,success,,3,0,0,2,0,359,359,"SELECT order_no, order_date, total_amount
+FROM orders
+WHERE status = 'completed'
+  AND order_date >= '2025-07-01'
+  AND order_date < '2025-10-01'
+ORDER BY order_date;"
+adaptive,BM-30,1,success,,1,0,0,0,0,359,359,"SELECT o.order_no, c.name, s.carrier, s.shipped_at
+FROM shipments s
+JOIN orders o ON s.order_id = o.id
+JOIN customers c ON o.customer_id = c.id
+WHERE s.status = 'in_transit' AND s.delivered_at IS NULL;"
+adaptive,BM-31,1,success,,1,0,0,0,0,359,359,"SELECT id, name, description FROM categories WHERE parent_id IS NULL ORDER BY id ASC;"
+adaptive,BM-32,1,success,,1,0,0,0,0,359,359,"SELECT o.order_no, o.status, o.order_date
+FROM orders o
+LEFT JOIN shipments s ON o.id = s.order_id
+WHERE s.id IS NULL;"
+adaptive,BM-33,1,success,,1,0,0,0,0,359,359,"SELECT order_no, order_date, total_amount FROM orders WHERE strftime('%Y', order_date) = '2030';"
+adaptive,BM-34,1,success,,1,0,0,0,0,359,359,"SELECT name, city FROM customers WHERE region = '西北' AND tier = 'VIP';"
+adaptive,BM-35,1,success,,3,1,0,2,1,359,359,"SELECT COUNT(*) AS high_value_order_count, COUNT(DISTINCT customer_id) AS customer_count
+FROM orders
+WHERE status = 'completed'
+  AND total_amount > (SELECT AVG(total_amount) FROM orders WHERE status = 'completed');"
+contract,BM-01,1,success,,1,0,0,0,0,359,359,"SELECT id, name, description FROM categories ORDER BY id ASC;"
+contract,BM-02,1,success,,1,0,0,0,0,359,359,"SELECT sku, name, unit_price, stock_qty FROM products WHERE status = 'active';"
+contract,BM-03,1,success,,1,0,0,0,0,359,359,SELECT COUNT(*) AS total_customers FROM customers;
+contract,BM-04,1,success,,1,0,0,0,0,359,359,"SELECT order_no, order_date, total_amount FROM orders WHERE status = 'completed'"
+contract,BM-05,1,success,,1,0,0,0,0,359,359,"SELECT name, city, registered_at FROM customers WHERE region = '华东' AND tier = 'VIP';"
+contract,BM-06,1,success,,1,0,0,0,0,359,359,"SELECT name, unit_price FROM products WHERE status = 'active' AND unit_price BETWEEN 2000 AND 6000;"
+contract,BM-07,1,success,,1,0,0,0,0,359,359,"SELECT sku, name, stock_qty, status
+FROM products
+WHERE status IN ('out_of_stock', 'inactive');"
+contract,BM-08,1,success,,1,0,0,0,0,359,359,"SELECT order_no, payment_method, discount_amount, total_amount
+FROM orders
+WHERE payment_method IN ('alipay', 'credit_card')
+  AND discount_amount >= 300
+ORDER BY discount_amount DESC;"
+contract,BM-09,1,success,,1,0,0,0,0,359,359,"SELECT name, unit_price, stock_qty FROM products WHERE name LIKE '%智能%';"
+contract,BM-10,1,success,,1,0,0,0,0,359,359,"SELECT c.name AS category_name, p.name AS product_name, p.unit_price
+FROM products p
+JOIN categories c ON p.category_id = c.id
+WHERE p.status = 'active';"
+contract,BM-11,1,success,,1,0,0,0,0,359,359,"SELECT o.order_no, c.name, c.region, o.order_date
+FROM orders o
+JOIN customers c ON o.customer_id = c.id
+WHERE o.status = 'cancelled';"
+contract,BM-12,1,success,,1,0,0,0,0,359,359,"SELECT o.order_no, c.name, s.carrier, s.status
+FROM orders o
+JOIN customers c ON o.customer_id = c.id
+JOIN shipments s ON s.order_id = o.id
+WHERE substr(o.order_date, 1, 7) = '2025-11';"
+contract,BM-13,1,success,,1,0,0,0,0,359,359,"SELECT c.name, c.city, o.order_no
+FROM customers c
+JOIN orders o ON o.customer_id = c.id
+JOIN order_items oi ON oi.order_id = o.id
+JOIN products p ON p.id = oi.product_id
+WHERE p.name = '极光 Fold 折叠屏手机'
+ORDER BY o.order_no;"
+contract,BM-14,1,success,,1,0,0,0,0,359,359,"SELECT c.name AS child_name, p.name AS parent_name
+FROM categories c
+JOIN categories p ON c.parent_id = p.id
+ORDER BY c.id ASC;"
+contract,BM-15,1,success,,1,0,0,0,0,359,359,"SELECT payment_method, COUNT(*) AS order_count, SUM(total_amount) AS total_amount
+FROM orders
+WHERE status = 'completed'
+GROUP BY payment_method;"
+contract,BM-16,1,success,,1,0,0,0,0,359,359,"SELECT c.name AS category_name, SUM(oi.subtotal) AS total_sales
+FROM order_items oi
+JOIN orders o ON oi.order_id = o.id
+JOIN products p ON oi.product_id = p.id
+JOIN categories c ON p.category_id = c.id
+WHERE o.status = 'completed'
+GROUP BY c.id, c.name
+ORDER BY total_sales DESC;"
+contract,BM-17,1,success,,1,0,0,0,0,359,359,"SELECT c.region, COUNT(o.id) AS completed_order_count, SUM(o.total_amount) AS total_spent
+FROM customers c
+JOIN orders o ON o.customer_id = c.id
+WHERE o.status = 'completed'
+GROUP BY c.region
+ORDER BY total_spent DESC;"
+contract,BM-18,1,success,,1,0,0,0,0,359,359,"SELECT carrier, COUNT(*) AS shipment_count
+FROM shipments
+GROUP BY carrier
+ORDER BY shipment_count DESC;"
+contract,BM-19,1,success,,1,0,0,0,0,359,359,"SELECT c.name AS category_name,
+       SUM(oi.subtotal - oi.quantity * p.cost_price) AS total_gross_profit
+FROM order_items oi
+JOIN orders o ON oi.order_id = o.id
+JOIN products p ON oi.product_id = p.id
+JOIN categories c ON p.category_id = c.id
+WHERE o.status = 'completed'
+GROUP BY c.id, c.name
+ORDER BY total_gross_profit DESC;"
+contract,BM-20,1,success,,1,0,0,0,0,359,359,"SELECT c.name, c.tier, SUM(o.total_amount) AS total_spent
+FROM customers c
+JOIN orders o ON o.customer_id = c.id
+WHERE o.status = 'completed'
+GROUP BY c.id, c.name, c.tier
+HAVING SUM(o.total_amount) > 20000
+ORDER BY total_spent DESC;"
+contract,BM-21,1,success,,1,0,0,0,0,359,359,"SELECT c.name, c.city, SUM(o.total_amount) AS total_spent
+FROM customers c
+JOIN orders o ON o.customer_id = c.id
+WHERE o.status = 'completed'
+GROUP BY c.id, c.name, c.city
+ORDER BY total_spent DESC
+LIMIT 5;"
+contract,BM-22,1,success,,1,0,0,0,0,359,359,"SELECT p.name, SUM(oi.quantity) AS total_quantity
+FROM order_items oi
+JOIN orders o ON oi.order_id = o.id
+JOIN products p ON oi.product_id = p.id
+WHERE o.status = 'completed'
+GROUP BY p.id, p.name
+ORDER BY total_quantity DESC
+LIMIT 5;"
+contract,BM-23,1,success,,1,0,0,0,0,359,359,"SELECT name, sku, unit_price FROM products WHERE status = 'active' ORDER BY unit_price DESC LIMIT 3;"
+contract,BM-24,1,success,,1,0,0,0,0,359,359,"SELECT order_no, order_date, total_amount
+FROM orders
+WHERE status = 'completed'
+ORDER BY total_amount DESC
+LIMIT 5;"
+contract,BM-25,1,success,,1,0,0,0,0,359,359,"SELECT c.tier, COUNT(DISTINCT c.id) AS customer_count, AVG(o.total_amount) AS avg_completed_amount
+FROM customers c
+JOIN orders o ON o.customer_id = c.id
+WHERE o.status = 'completed'
+GROUP BY c.tier
+ORDER BY avg_completed_amount DESC;"
+contract,BM-26,1,success,,1,0,0,0,0,359,359,"SELECT strftime('%Y-%m', order_date) AS month, SUM(total_amount) AS total_completed_amount
+FROM orders
+WHERE status = 'completed'
+  AND order_date >= '2025-01-01'
+  AND order_date < '2026-01-01'
+GROUP BY strftime('%Y-%m', order_date)
+ORDER BY month;"
+contract,BM-27,1,success,,1,0,0,0,0,359,359,"SELECT CASE WHEN order_date >= '2025-01-01' AND order_date < '2025-07-01' THEN '2025-H1' ELSE '2025-H2' END AS period_label, COUNT(*) AS completed_orders, SUM(total_amount) AS total_amount FROM orders WHERE status = 'completed' AND order_date >= '2025-01-01' AND order_date < '2026-01-01' GROUP BY period_label ORDER BY period_label ASC;"
+contract,BM-28,1,success,,1,0,0,0,0,359,359,"SELECT strftime('%Y', order_date) AS year, COUNT(*) AS completed_order_count, SUM(discount_amount) AS total_discount_amount FROM orders WHERE status = 'completed' AND strftime('%Y', order_date) IN ('2024', '2025') GROUP BY strftime('%Y', order_date) ORDER BY year;"
+contract,BM-29,1,success,,1,0,0,0,0,359,359,"SELECT order_no, order_date, total_amount
+FROM orders
+WHERE status = 'completed'
+  AND order_date >= '2025-07-01'
+  AND order_date < '2025-10-01'
+ORDER BY order_date;"
+contract,BM-30,1,success,,1,0,0,0,0,359,359,"SELECT o.order_no, c.name, s.carrier, s.shipped_at
+FROM orders o
+JOIN customers c ON o.customer_id = c.id
+JOIN shipments s ON s.order_id = o.id
+WHERE o.status = 'shipped' AND s.delivered_at IS NULL;"
+contract,BM-31,1,success,,1,0,0,0,0,359,359,"SELECT id, name, description FROM categories WHERE parent_id IS NULL ORDER BY id ASC;"
+contract,BM-32,1,success,,1,0,0,0,0,359,359,"SELECT o.order_no, o.status, o.order_date
+FROM orders o
+LEFT JOIN shipments s ON o.id = s.order_id
+WHERE s.id IS NULL;"
+contract,BM-33,1,success,,1,0,0,0,0,359,359,"SELECT order_no, order_date, total_amount FROM orders WHERE strftime('%Y', order_date) = '2030' ORDER BY order_date;"
+contract,BM-34,1,success,,1,0,0,0,0,359,359,"SELECT name, city FROM customers WHERE region = '西北' AND tier = 'VIP';"
+contract,BM-35,1,success,,1,0,0,0,0,359,359,"SELECT COUNT(*) AS high_value_order_count, COUNT(DISTINCT customer_id) AS customer_count
+FROM orders
+WHERE status = 'completed'
+  AND total_amount > (
+    SELECT AVG(total_amount)
+    FROM orders
+    WHERE status = 'completed'
+  );"

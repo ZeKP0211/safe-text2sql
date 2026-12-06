@@ -1,0 +1,7 @@
+|--- schema_tables <= 4.50
+|   |--- class: 0
+|--- schema_tables >  4.50
+|   |--- schema_columns <= 39.50
+|   |   |--- class: 0
+|   |--- schema_columns >  39.50
+|   |   |--- class: 1

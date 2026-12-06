@@ -1,0 +1,5 @@
+﻿profile,strategy,n,correct,accuracy,ci_low,ci_high,weak_calls,strong_calls,weak_tokens,strong_tokens,cost_units,tool_ms_mean
+invalid,weak,35,29,0.8286,0.6732,0.919,35,0,17819,0,17819.0,3.39
+invalid,strong,35,35,1.0,0.9011,1.0,0,35,0,18103,181030.0,3.481
+invalid,cascade,35,35,1.0,0.9011,1.0,35,6,17819,3176,49579.0,3.543
+invalid,agreement,35,35,1.0,0.9011,1.0,105,6,53457,3176,85217.0,12.669

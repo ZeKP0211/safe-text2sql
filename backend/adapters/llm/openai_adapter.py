@@ -93,6 +93,7 @@ class OpenAILLMAdapter(BaseLLMAdapter):
         max_network_retries: int = 2,
         retry_backoff_seconds: float = 0.5,
         default_timeout_seconds: float = 30.0,
+        default_max_tokens: Optional[int] = None,
         client: Optional[Any] = None,
         sleep_fn: Callable[[float], None] = time.sleep,
     ) -> None:
@@ -121,6 +122,7 @@ class OpenAILLMAdapter(BaseLLMAdapter):
         self._max_network_retries = max(0, min(int(max_network_retries), 5))
         self._retry_backoff_seconds = max(0.0, float(retry_backoff_seconds))
         self._default_timeout_seconds = max(1.0, float(default_timeout_seconds))
+        self._default_max_tokens = default_max_tokens
         self._client = client
         self._sleep_fn = sleep_fn
 
@@ -270,13 +272,16 @@ class OpenAILLMAdapter(BaseLLMAdapter):
         for attempt_idx in range(total_attempts):
             attempts_made = attempt_idx + 1
             try:
-                raw_response = client.chat.completions.create(
-                    model=self._model,
-                    messages=messages,
-                    temperature=temperature,
-                    timeout=effective_timeout,
+                request_kwargs: dict[str, Any] = {
+                    "model": self._model,
+                    "messages": messages,
+                    "temperature": temperature,
+                    "timeout": effective_timeout,
                     **thinking_kwargs,
-                )
+                }
+                if self._default_max_tokens is not None:
+                    request_kwargs["max_tokens"] = self._default_max_tokens
+                raw_response = client.chat.completions.create(**request_kwargs)
                 latency_ms = round((time.perf_counter() - start_perf) * 1000.0, 3)
                 content = self._extract_content(raw_response)
                 usage = self._extract_usage(raw_response)
