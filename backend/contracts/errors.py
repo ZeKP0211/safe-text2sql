@@ -107,3 +107,15 @@ class StructuredError(BaseModel):
     @property
     def is_repairable(self) -> bool:
         return self.code.is_repairable
+
+
+class AdapterError(Exception):
+    """Base exception raised by adapters carrying a sanitized StructuredError."""
+
+    def __init__(self, error: StructuredError) -> None:
+        self.error = error
+        super().__init__(error.message)
+
+
+class DatabaseExecutionError(AdapterError):
+    """Structured database runtime, security authorizer, or timeout error."""

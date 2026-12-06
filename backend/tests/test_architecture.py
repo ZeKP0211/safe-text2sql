@@ -167,6 +167,17 @@ def test_api_layer_does_not_bypass_orchestrator() -> None:
     assert not violations, "API layer boundary violated:\n" + "\n".join(violations)
 
 
+def test_adapters_layer_does_not_depend_on_stages_orchestrator_or_api() -> None:
+    forbidden_prefixes = ("backend.stages", "backend.orchestrator", "backend.api")
+    violations: list[str] = []
+    for py_file in _iter_python_files(BACKEND_ROOT / "adapters"):
+        for mod in _extract_imports(py_file):
+            if any(_matches_module_prefix(mod, pref) for pref in forbidden_prefixes):
+                violations.append(f"adapters/{py_file.name} imports forbidden module '{mod}'")
+
+    assert not violations, "Adapters layer boundary violated:\n" + "\n".join(violations)
+
+
 def test_architecture_guard_resolves_relative_and_package_imports(tmp_path: Path) -> None:
     """Self-test ensuring relative imports and package-level adapter imports cannot bypass the guard."""
     stages_dir = tmp_path / "backend" / "stages"

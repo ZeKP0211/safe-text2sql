@@ -2,6 +2,8 @@
 
 from backend.contracts.errors import (
     ERROR_CATEGORY_MAP,
+    AdapterError,
+    DatabaseExecutionError,
     ErrorCategory,
     ErrorCode,
     StructuredError,
@@ -37,6 +39,7 @@ from backend.contracts.models import (
 )
 
 __all__ = [
+    "AdapterError",
     "BaseDatabaseAdapter",
     "BaseLLMAdapter",
     "BasePipelineOrchestrator",
@@ -45,6 +48,7 @@ __all__ = [
     "ChartConfig",
     "ChartType",
     "ColumnSchema",
+    "DatabaseExecutionError",
     "ERROR_CATEGORY_MAP",
     "ErrorCategory",
     "ErrorCode",
