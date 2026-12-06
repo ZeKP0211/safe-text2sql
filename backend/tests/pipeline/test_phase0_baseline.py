@@ -21,6 +21,7 @@ from backend.config import (
     AppSettings,
     load_schema_policy,
 )
+from backend.orchestrator import PipelineOrchestrator
 from backend.contracts import (
     BaseDatabaseAdapter,
     BaseLLMAdapter,
@@ -282,8 +283,7 @@ def test_bootstrap_composition_root_and_env_example() -> None:
     assert set(get_mock_scenario_prompts().keys()) == set(MOCK_SCENARIO_PROMPTS.keys())
 
     real_settings = AppSettings(use_mock_pipeline=False)
-    with pytest.raises(NotImplementedError):
-        create_orchestrator(real_settings)
+    assert isinstance(create_orchestrator(real_settings), PipelineOrchestrator)
 
     env_example = Path(PROJECT_ROOT) / ".env.example"
     assert env_example.exists(), ".env.example must exist in Phase 0"
