@@ -70,20 +70,21 @@
 
 v1 的失败主要是题库/提示问题（多选列、漏 `status='completed'`、JOIN 语义、标签不一致、中文枚举未映射），不是模型能力。v3 的 `contract` 策略用 Validator/Executor + 问题/SQL 契约检查做**早停**，在准确率不变时把成本降到弱模型单次生成；这对应 CHESS 的 unit tester 与 LEVER 的 execution verifier，但用确定性检查替代昂贵 LLM 验证器。详细见 `adaptive_pilot.md` §3.5 与 `runs/real_v3/`。
 
-## 3.6 A31 Trace 成本敏感策略（BIRD 55 题）
+## 3.6 A31 Trace 成本敏感策略（BIRD 199 题）
 
-- 数据：BIRD dev 11 库 × 5 题；weak=DeepSeek-V4.1-Flash，strong=Qwen4-Max；schema linking top-6；5 折 GroupKFold(db_id)。
+- 数据：BIRD dev 11 库（每库 ~19 题，toxicology 仅 10 题；1 条金标超时跳过），共 199 条；weak=DeepSeek-V4.1-Flash，strong=Qwen4-Max；schema linking top-6；5 折 GroupKFold(db_id)。
 - 观测：初始弱 SQL + 1 个 probe；A31 Trace 提供阶段耗时/错误码；特征含执行结果一致性、SQL/Schema 统计。
-- 动作：accept / repair / resample / escalate；repair 在 BIRD 上无可用样本，resample 无净增益。
+- 动作：accept / repair / resample / escalate；repair 仅 3 题可用且只改善 1 次，resample 无净增益。
 
 | 策略 | 正确 | 准确率 | 平均成本 | 动作 |
 |---|---:|---:|---:|---|
-| weak | 29/55 | 52.7% | 878 | accept 55 |
-| strong | 33/55 | 60.0% | 8,768 | escalate 53 |
-| **router** | **33/55** | **60.0%** | **7,220** | escalate 32 / accept 23 |
-| oracle | 37/55 | 67.3% | 3,382 | escalate 8 / accept 47 |
+| weak | 95/199 | 47.7% | 883 | accept 199 |
+| strong | 118/199 | 59.3% | 8,991 | escalate 196 / accept 3 |
+| **router（cost_weight=.01）** | **103/199** | **51.8%** | **6,991** | escalate 110 / accept 89 |
+| router（fixed threshold=.5） | 99/199 | 49.8% | 5,012 | escalate 80 / accept 119 |
+| oracle | 125/199 | 62.8% | 3,083 | escalate 28 / accept 168 |
 
-Router 学到 `schema_tables>4.5 且 schema_columns>39.5` 时升级；达到 always-strong 准确率且成本低约 17.7%，但未超过弱模型的低成本点，也距 oracle 4 题。详细方法与 Pareto 见 `trace_policy.md`。
+Router 只比 weak 多 8 题、成本约 7.9×，仍比 always-strong 少 15 题、比 oracle 少 22 题；199 题上“55 题打平 strong”的优势消失，说明跨库可学习信号有限。Pareto 上 cost_weight 0→0.05 对应 110/9,463 → 95/1,757。详细方法、成本权重扫描与局限见 `trace_policy.md`。
 
 ## 4. 典型案例
 
@@ -101,7 +102,7 @@ Router 学到 `schema_tables>4.5 且 schema_columns>39.5` 时升级；达到 alw
 ## 6. 有效性威胁
 
 - **Mock LLM**：E2 的 100% 修复率由脚本按故障标记返回标准 SQL，是管线验证，不是模型能力结论。
-- **A30/A31 未合入**：Group C 使用 B 的评测循环与阶段级 `trace` 字典；A 的 `PipelineOrchestrator` 仍为无修复模式。合入后必须替换并重跑。
+- **A30/A31 已合入**：当前 `feat/b-trace-policy` 基于远程 A30 `PipelineOrchestrator`（含 `max_repair_attempts=2`）与 A31 `TraceRecorder`；§3.6 的策略采集使用真实 stage trace，但 §3.1–3.5 的 A/B/C 对比仍是早期评测循环，未全部重跑。
 - **小样本**：35 题、25–50 条攻击，CI 宽；不以点估计宣布达标。
 - **判定严格性**：列按位置比较；Top-K 并列需确定性次序。
 - **数据库规模**：当前 40 订单的确定性数据集；扩大规模后基线需重跑。
@@ -110,7 +111,7 @@ Router 学到 `schema_tables>4.5 且 schema_columns>39.5` 时升级；达到 alw
 ## 7. 正式实验待办
 
 1. 配置 `OPENAI_API_KEY` 与固定模型名，运行 E2 real（命令见 `experiment_plan.md`）。
-2. A30/A31 合入后，将 runner 的 Group C 循环替换为 `PipelineOrchestrator(max_repair_attempts=2, trace_recorder=...)`，重跑 E1/E2。
+2. 用 `PipelineOrchestrator(max_repair_attempts=2, trace_recorder=...)` 重跑 E1/E2 全量对比（A30/A31 代码已合入，实验尚未整体重跑）。
 3. 建议重复 3 次，报告正确率/拦截率中位数与区间；保留全部失败样本。
 4. 用正式结果替换 `docs/evaluation/tables/` 的样例 CSV，并更新本报告。
 

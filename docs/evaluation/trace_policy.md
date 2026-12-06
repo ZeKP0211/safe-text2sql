@@ -1,6 +1,6 @@
 # A31 Trace → 成本敏感动作策略（B 轨创新点）
 
-- 状态：BIRD 55 题真实采集、5 折 GroupCV 训练与评估完成；结果见 §6。
+- 状态：BIRD 199 题（11 库，1 题金标超时跳过）真实采集、5 折 GroupCV 训练与评估完成；结果见 §6。
 - 代码：`backend/tests/eval/trace_policy.py`、`test_trace_policy.py`
 - 数据：`docs/evaluation/policy/bird_traces.jsonl`
 - 报告：`docs/evaluation/policy/policy_report.{json,md}`
@@ -51,7 +51,7 @@ utility(a) = 1[correct_a] - cost_weight * cost_a / mean_initial_tokens
 
 ## 5. 数据与运行
 
-BIRD dev：11 个数据库、1534 题；当前取每库 5 题（55 题）做真实弱/强模型采集，schema linking top-6。
+BIRD dev：11 个数据库、1534 题；目标每库 19 题做真实弱/强模型采集，toxicology 仅 10 题、采集中 1 条金标超时跳过，最终 199 条；schema linking top-6。
 
 ```bash
 # 采集（真实 API；需要 key/base_url/两个模型）
@@ -67,64 +67,67 @@ python -m backend.tests.eval.trace_policy train \
 
 依赖：`pip install -r backend/tests/eval/requirements-policy.txt`（scikit-learn/numpy）。
 
-## 6. 结果（BIRD 55 题，真实 API）
+## 6. 结果（BIRD 199 题，真实 API）
 
-设置：BIRD dev 11 库 × 5 题；weak=`deepseek-v4.1-flash-1017`，strong=`qwen4-max`；`enable_thinking=false`；schema linking top-6；5 折 **GroupKFold(db_id)**；成本单位 weak token×1 + strong token×10。
+设置：BIRD dev 11 库（每库 19 题，最终 199 条）；weak=`deepseek-v4.1-flash-1017`，strong=`qwen4-max`；`enable_thinking=false`；schema linking top-6；5 折 **GroupKFold(db_id)**；成本单位 weak token×1 + strong token×10。
 
 动作统计：
 
 | 动作 | 可用 | 正确 | 平均额外成本 |
 |---|---:|---:|---:|
-| accept（初始弱模型） | 55 | 29/55 = 52.7% | 0 |
-| repair | **0** | — | — |
-| resample（+1 弱样本多数派） | 53 | 29/53 | ≈886 |
-| escalate（强模型） | 53 | 33/53 = 62.3% | ≈9,071 |
+| accept（初始弱模型） | 199 | 95/199 = 47.7% | 0 |
+| repair | **3** | 1 次改善 | — |
+| resample（+1 弱样本多数派） | 196 | 94/196 | ≈886 |
+| escalate（强模型） | 196 | 118/196 = 60.2% | ≈9,071 |
 
-弱模型初始 29/55，强模型 33/55；**oracle（每题可选 accept/escalate）37/55 = 67.3%**。repair 在 BIRD 上没有可用样本（弱模型的错误都不是可修复错误），resample 没有带来净增益。
+弱模型初始 95/199，强模型 118/199；**oracle（每题可选 accept/escalate/repair/resample）125/199 = 62.8%**。repair 仅 3 题可用，resample 没有净增益。
 
 ### 学习到的 router
 
 决策树 `max_depth=2`，特征：`schema_tables, schema_columns, sql_tables, sql_joins, sql_group_by, sql_aggregates, agreement, initial_valid, row_count, contract_violations`。学到的规则（全量模型）是：
 
 ```text
-schema_tables <= 4.5                 -> accept
-schema_tables > 4.5 & schema_columns <= 39.5 -> accept
-schema_tables > 4.5 & schema_columns > 39.5  -> escalate
+row_count > 0.5                                      -> accept
+row_count <= 0.5 & schema_columns > 104.5            -> accept
+row_count <= 0.5 & schema_columns <= 104.5           -> escalate
 ```
 
-即**schema 越大越可能升级强模型**；这是一个可解释、可部署的规则，而不是把模型当黑盒。
+即 199 题上树主要学到了“初始结果为空且 schema 不太宽时升级”；它可解释、可部署，但只覆盖少部分 help 正例（30 个中大部分发生在非空初始结果上），说明现有特征不足以定位强模型真正有帮助的题。
 
 ### GroupCV 指标
 
 | 策略 | 正确 | 准确率 | 95% CI | 平均成本 | 成本/正确 | 动作 |
 |---|---:|---:|---|---:|---:|---|
-| weak | 29/55 | 52.73% | [39.79, 65.31] | 878 | 1,666 | accept 55 |
-| strong | 33/55 | 60.0% | [46.81, 71.88] | 8,768 | 14,613 | escalate 53 / accept 2 |
-| fixed_repair | 29/55 | 52.73% | — | 878 | 1,666 | accept 55 |
-| resample | 29/55 | 52.73% | — | 2,586 | 4,904 | resample 53 / accept 2 |
-| escalate | 33/55 | 60.0% | — | 10,473 | 17,455 | escalate 53 / accept 2 |
-| **router** | **33/55** | **60.0%** | [46.81, 71.88] | **7,220** | **12,034** | escalate 32 / accept 23 |
-| oracle | 37/55 | 67.27% | [54.10, 78.19] | 3,382 | 5,027 | escalate 8 / accept 47 |
+| weak | 95/199 | 47.7% | [40.9, 54.7] | 883 | 1,850 | accept 199 |
+| strong | 118/199 | 59.3% | [52.4, 65.9] | 8,991 | 15,163 | escalate 196 / accept 3 |
+| fixed_repair | 96/199 | 48.2% | — | 890 | 1,845 | accept 196 / repair 3 |
+| resample | 94/199 | 47.2% | — | 2,629 | 5,566 | resample 196 / accept 3 |
+| escalate | 118/199 | 59.3% | — | 10,737 | 18,108 | escalate 196 / accept 3 |
+| **router (cost_weight=.01)** | **103/199** | **51.8%** | [44.9, 58.6] | **6,991** | **13,506** | escalate 110 / accept 89 |
+| router (fixed th=.5) | 99/199 | 49.8% | [42.9, 56.6] | 5,012 | 10,074 | escalate 80 / accept 119 |
+| oracle | 125/199 | 62.8% | [55.9, 69.2] | 3,083 | 4,908 | escalate 28 / accept 168 |
 
-**结论**：router 在 GroupCV 下达到与 always-strong 相同的准确率（33/55），但成本低约 **17.7%**（7,220 vs 8,768）；它没有超过弱模型的“低成本/低准确率”点（29/55，878），也没有达到 oracle 的 37/55。主要瓶颈是 55 题中只有 8 个“强模型有帮助”的正例，且跨库特征不足以区分 8 个 help 与 4 个 hurt；需要更多 BIRD 题与更好的语义 verifier。
+**结论**：199 题上 router 只比 weak 多 8 题（103 vs 95），却贵约 7.9×；比 always-strong 少 15 题，成本低约 22%。oracle 125/199，router 差 22 题。训练能力**有限**：30 个 help 正例、7 个 hurt，跨库特征不足以稳定区分；55 题上“router 打平 strong”是小样本乐观结果，不能作为能力结论。
 
 ### 成本权重 Pareto
 
 | cost_weight | 正确率 | 平均成本 | 动作 |
 |---|---:|---:|---|
-| 0 / 0.005 / 0.01 | 33/55 = 60.0% | 7,220 | escalate 32 / accept 23 |
-| 0.02 | 30/55 = 54.5% | 3,956 | escalate 13 / accept 42 |
-| 0.05 | 29/55 = 52.7% | 1,732 | accept 55 |
-| weak（参考） | 29/55 | 878 | accept 55 |
-| strong（参考） | 33/55 | 8,768 | escalate 53 |
+| 0.0 | 110/199 = 55.3% | 9,463 | escalate 171 / accept 28 |
+| 0.005 | 108/199 = 54.3% | 8,829 | escalate 149 / accept 50 |
+| 0.01 | 103/199 = 51.8% | 6,991 | escalate 110 / accept 89 |
+| 0.02 | 98/199 = 49.2% | 3,724 | escalate 46 / accept 153 |
+| 0.05 | 95/199 = 47.7% | 1,757 | accept 199 |
+| weak（参考） | 95/199 | 883 | accept 199 |
+| strong（参考） | 118/199 | 8,991 | escalate 196 |
 
-`cost_weight` 越大越保守；0.05 时 router 完全不升级，但因 probe 成本仍高于 weak（1,732 vs 878），说明**探针也应按需触发**，不能对所有题都做第二次采样。
+`cost_weight` 越大越保守；0.05 时 router 完全不升级，但因 probe 成本仍高于 weak（1,757 vs 883），说明**探针也应按需触发**，不能对所有题都做第二次采样。
 
 原始文件：`docs/evaluation/policy/policy_report.{json,md}`、`policy_pareto.{json,csv}`、`policy_tree.txt`、`bird_traces.jsonl`。
 
 ## 7. 局限
 
-- 55 题、11 库，仍不足以代表 BIRD；需要扩到 200+ 题（当前只有 8 个“强模型有帮助”正例）。
+- 199 题、11 库仍不足以稳定学习 30 个 help / 7 个 hurt；论文级需要更多题和更强的语义 verifier。
 - action outcome 是离线 counterfactual replay；真实部署只执行被选动作，需要在线验证。
 - 成本为 token 单位与 10× 假设，不是美元账单；强/弱模型价格需用实际价目表换算。
 - 执行结果一致不代表语义正确；需要 learned verifier/unit tests 补足。

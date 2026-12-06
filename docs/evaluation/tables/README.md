@@ -46,7 +46,7 @@
 - `mock_e2_summary.csv`：Mock LLM + 4 个注入故障 + 固定/NL 攻击。
 - `adaptive_invalid_summary.csv` / `adaptive_semantic_summary.csv`：P0/P1 自适应计算（Mock）两种弱模型失败模式。
 - `real_v3_summary.csv`：真实 Qwen4-Max / DeepSeek-V4.1-Flash，weak/adaptive/contract 三策略（n=35）。
-- `trace_policy_pareto.csv` / `trace_policy_report.md`：BIRD 55 题的 A31 Trace router Pareto 与解释树。
+- `trace_policy_pareto.csv` / `trace_policy_report.md` / `trace_policy_tree.txt`：BIRD 199 题的 A31 Trace router Pareto 与解释树。
 
 正式运行输出位于 `docs/evaluation/runs/<run>/summary.csv`，字段与本说明一致。
 

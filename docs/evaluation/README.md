@@ -35,7 +35,7 @@
 - 已完成：B30 修复器加固；B31–B33 评测工具链；B34 阶段级修复回路联调；B40 E1/E2（Mock）；B41–B43 文档/CSV。
 - 附加：高效推理 pilot（FrugalGPT 级联 + 执行验证），见 `efficient_inference_pilot.md`；弱/强模型为受控仿真。
 - P0/P1 真实模型完成：电商 35 题 weak/strong 均 35/35，contract 早停 35/35 且成本 25,040 vs adaptive 99,497。
-- A31 Trace 成本敏感 router 完成：BIRD 55 题 GroupCV，33/55、成本 7,220（always-strong 33/55、8,768）。
+- A31 Trace 成本敏感 router 完成：BIRD 199 题 GroupCV，103/199、成本 6,991（weak 95/883；always-strong 118/8,991；oracle 125/3,083）。
 - 全仓 **206 tests passed**（worktree `feat/b-trace-policy`，含 remote A30–A32/C33）。
 - 待扩展：BIRD 200+ 题、按需 probe、learned semantic verifier；真实模型 E2 的 A/B/C 实验结果已归档。
 - E1/E2 原始结果：`docs/evaluation/runs/gold_e1/`、`docs/evaluation/runs/mock_e2/`。
