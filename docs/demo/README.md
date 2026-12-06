@@ -8,6 +8,7 @@
 | [c24-api-smoke.ps1](c24-api-smoke.ps1) | C24 API 冒烟脚本：按契约断言 4 类请求（普通 / JOIN / 聚合 / 安全拦截），支持 Mock 自检与真实管道核对 |
 | [c33-repair-smoke.ps1](c33-repair-smoke.ps1) | C33 有界修复冒烟脚本：断言「首次成功不修复 / 一轮修复后强制重检 / 未知列修复 / 安全拦截不修复」共 33 项 |
 | [c20-presenter-spec.md](c20-presenter-spec.md) | C20 `ResultPresenter` 设计清单与实现记录（已实施：`backend/stages/presenter.py`） |
+| [llm_check.py](llm_check.py) | LLM 连通性自检：打印「实际生效」的 provider/model/endpoint/key 指纹，真实发一次最小请求，并把 401/403/402/429/代理错误翻译成可执行结论 |
 
 ## 使用顺序
 
@@ -26,6 +27,24 @@
    ```
 
    已安装 PowerShell 7 时也可用 `pwsh -File ...`。
+
+5. 真实模型报 `LLM_ERROR` 时，先跑自检，别猜：
+
+   ```powershell
+   python docs/demo/llm_check.py --env-file .env
+   ```
+
+   它会打印**实际生效**的 provider / model / endpoint / key 指纹（并标出哪些值来自进程环境、压过了 `.env`），
+   再真实发一次最小请求。常见结论：
+
+   | 现象 | 含义 |
+   |---|---|
+   | `401` | Key 无效，或 Key 与端点不是同一家 |
+   | `403` | 端点与 Key 不匹配、模型无权限、网关/风控拦截 |
+   | `402` | 余额不足 |
+   | `InvalidURL` | `NO_PROXY` 里有 `[::1]`，httpx 解析崩溃（请求根本没发出去） |
+
+   > `uvicorn --env-file` 用的是 `load_dotenv(override=False)`：**shell 里已存在的 `OPENAI_BASE_URL` / `OPENAI_API_KEY` 会静默压过 `.env`**。这是 403 最常见的来源，`/health` 现在会回显 `llm_model`、`llm_endpoint`、`llm_key_configured` 便于比对。
 
 4. 第二次合流（C33，有界修复回路）需在真实管道 + 确定性 StubLLM 下验证：
 

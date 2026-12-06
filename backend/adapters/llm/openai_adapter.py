@@ -20,6 +20,7 @@ import os
 import re
 import time
 from typing import Any, Callable, Optional
+from urllib.parse import urlparse
 
 from backend.contracts import (
     AdapterError,
@@ -330,6 +331,19 @@ class OpenAILLMAdapter(BaseLLMAdapter):
             total_tokens=total_tokens,
         )
 
+    def _endpoint_host(self) -> str:
+        """Return only the host of the effective endpoint so 403s can be traced.
+
+        ``OPENAI_BASE_URL`` may come from the shell and silently shadow ``.env``
+        (``--env-file`` uses ``load_dotenv(override=False)``), so surfacing the host
+        is what makes "wrong provider configured" diagnosable from the error alone.
+        """
+        raw = self._base_url or "https://api.openai.com/v1"
+        try:
+            return urlparse(raw if "//" in raw else f"//{raw}").netloc or raw
+        except ValueError:
+            return raw
+
     def _translate_error(
         self, exc: Optional[Exception], *, attempts: int
     ) -> AdapterError:
@@ -338,6 +352,13 @@ class OpenAILLMAdapter(BaseLLMAdapter):
 
         if exc_type == "AuthenticationError" or status_code == 401:
             msg = "LLM 服务认证失败，请检查 API Key 配置。"
+        elif exc_type == "PermissionDeniedError" or status_code == 403:
+            msg = (
+                "LLM 服务拒绝访问（403）：请确认 OPENAI_BASE_URL 与 API Key 属于同一家服务商，"
+                f"且该 Key 有权使用模型 {self._model}。"
+            )
+        elif exc_type == "PaymentRequiredError" or status_code == 402:
+            msg = "LLM 账户余额不足（402），请充值后再试。"
         elif exc_type == "RateLimitError" or status_code == 429:
             msg = "LLM 服务触发限流，已达到最大网络重试次数。"
         elif exc_type in {"APITimeoutError", "TimeoutError"}:
@@ -350,6 +371,7 @@ class OpenAILLMAdapter(BaseLLMAdapter):
         details: dict[str, Any] = {
             "provider": self._provider,
             "model": self._model,
+            "endpoint": self._endpoint_host(),
             "error_type": exc_type,
             "attempts": attempts,
         }
