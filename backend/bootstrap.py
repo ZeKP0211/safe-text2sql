@@ -1,21 +1,30 @@
-"""Composition root and dependency injection entry point (Phase 0 frozen boundary).
+"""Composition root and dependency injection entry point (Integration Point 1 / C24).
 
-All concrete adapter/stage/orchestrator wiring is centralized here so:
+All concrete adapter, stage, and orchestrator wiring is centralized here so:
 - backend/api/ depends ONLY on backend.contracts, backend.config, and backend.bootstrap.
 - backend/orchestrator/ and backend/stages/ stay completely decoupled from concrete SDKs.
-- Switching between Mock mode and real providers requires configuration changes only.
+- Switching between Mock mode (`USE_MOCK_PIPELINE=true`) and the real A+B+C pipeline
+  (`USE_MOCK_PIPELINE=false`) requires configuration changes only.
 """
 
 from __future__ import annotations
 
 from typing import Optional
 
-from backend.config import AppSettings, get_settings
+from backend.adapters.database import SQLiteAdapter
+from backend.adapters.llm import OpenAILLMAdapter
+from backend.config import AppSettings, SchemaPolicy, get_settings, load_schema_policy
 from backend.contracts import (
     BaseDatabaseAdapter,
     BaseLLMAdapter,
     BasePipelineOrchestrator,
 )
+from backend.orchestrator import PipelineOrchestrator
+from backend.stages.executor import QueryExecutor
+from backend.stages.generator import SQLGenerator
+from backend.stages.presenter import ResultPresenter
+from backend.stages.schema_provider import SchemaProvider
+from backend.stages.validator import SQLValidator
 from backend.stubs import (
     MOCK_SCENARIO_PROMPTS,
     StubDatabaseAdapter,
@@ -26,14 +35,26 @@ from backend.stubs import (
 
 def create_database_adapter(
     settings: Optional[AppSettings] = None,
+    *,
+    policy: Optional[SchemaPolicy] = None,
 ) -> BaseDatabaseAdapter:
     """Create the active BaseDatabaseAdapter from runtime settings."""
     resolved = settings or get_settings()
     if resolved.use_mock_pipeline or resolved.db_provider == "stub":
         return StubDatabaseAdapter(db_path=resolved.db_path)
-    raise NotImplementedError(
-        f"Real database adapter for provider '{resolved.db_provider}' is wired in Phase 1+. "
-        "Set USE_MOCK_PIPELINE=true for mock development mode."
+
+    provider = resolved.db_provider.strip().lower()
+    if provider == "sqlite":
+        resolved_policy = policy or load_schema_policy(resolved.schema_policy_path)
+        return SQLiteAdapter(
+            db_path=resolved.db_path,
+            policy=resolved_policy,
+            default_timeout_seconds=resolved.query_timeout_seconds,
+            default_max_rows=resolved.max_rows,
+        )
+
+    raise ValueError(
+        f"Unsupported db_provider '{resolved.db_provider}'. Expected 'sqlite' or 'stub'."
     )
 
 
@@ -42,22 +63,47 @@ def create_llm_adapter(settings: Optional[AppSettings] = None) -> BaseLLMAdapter
     resolved = settings or get_settings()
     if resolved.use_mock_pipeline or resolved.llm_provider == "stub":
         return StubLLMAdapter(model=resolved.llm_model)
-    raise NotImplementedError(
-        f"Real LLM adapter for provider '{resolved.llm_provider}' is wired in Phase 1+. "
-        "Set USE_MOCK_PIPELINE=true for mock development mode."
+
+    provider = resolved.llm_provider.strip().lower()
+    if provider == "openai":
+        return OpenAILLMAdapter(
+            model=resolved.llm_model,
+            provider=provider,
+        )
+
+    raise ValueError(
+        f"Unsupported llm_provider '{resolved.llm_provider}'. Expected 'openai' or 'stub'."
     )
 
 
 def create_orchestrator(
     settings: Optional[AppSettings] = None,
+    *,
+    db_adapter: Optional[BaseDatabaseAdapter] = None,
+    llm_adapter: Optional[BaseLLMAdapter] = None,
+    policy: Optional[SchemaPolicy] = None,
 ) -> BasePipelineOrchestrator:
-    """Resolve the active pipeline orchestrator from runtime settings."""
+    """Resolve the active pipeline orchestrator (Mock stub vs real A+B+C pipeline)."""
     resolved = settings or get_settings()
     if resolved.use_mock_pipeline:
         return StubPipelineOrchestrator()
-    raise NotImplementedError(
-        "Real PipelineOrchestrator is wired at Integration Point 1 (end of Week 2). "
-        "Set USE_MOCK_PIPELINE=true for mock development mode."
+
+    resolved_policy = policy or load_schema_policy(resolved.schema_policy_path)
+    resolved_db = db_adapter or create_database_adapter(resolved, policy=resolved_policy)
+    resolved_llm = llm_adapter or create_llm_adapter(resolved)
+
+    # Integration Point 1: 5-stage safe pipeline in no-repair mode (repair loop wired at M2).
+    return PipelineOrchestrator(
+        schema_provider=SchemaProvider(resolved_db, resolved_policy),
+        sql_generator=SQLGenerator(resolved_llm),
+        sql_validator=SQLValidator(resolved_policy),
+        query_executor=QueryExecutor(
+            resolved_db,
+            default_max_rows=resolved.max_rows,
+            default_timeout_seconds=resolved.query_timeout_seconds,
+        ),
+        result_presenter=ResultPresenter(),
+        max_repair_attempts=0,
     )
 
 

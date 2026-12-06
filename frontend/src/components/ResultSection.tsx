@@ -67,7 +67,16 @@ function ResponseDetail({ response, onRetry }: { response: QueryResponse; onRetr
         <Tag>{response.trace_id}</Tag>
       </Space>
 
-      {error ? <ErrorAlert error={error} onRetry={response.status === "failed" ? onRetry : undefined} /> : null}
+      {error ? (
+        <ErrorAlert
+          error={error}
+          onRetry={
+            response.status === "failed" || error.category === "execution_limit"
+              ? onRetry
+              : undefined
+          }
+        />
+      ) : null}
 
       <Warnings
         warnings={response.risk_warnings}

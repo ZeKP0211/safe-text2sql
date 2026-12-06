@@ -62,13 +62,19 @@ def create_app(
             "scenarios": get_mock_scenario_prompts(),
         }
 
+    cached_orchestrator: Optional[BasePipelineOrchestrator] = orchestrator
+
     @app.post("/api/query", response_model=QueryResponse)
     def execute_query(request: QueryRequest) -> QueryResponse:
-        try:
-            active_orchestrator = orchestrator or create_orchestrator(resolved_settings)
-        except NotImplementedError as exc:
-            raise HTTPException(status_code=501, detail=str(exc)) from exc
-        return active_orchestrator.run(request)
+        nonlocal cached_orchestrator
+        if cached_orchestrator is None:
+            try:
+                cached_orchestrator = create_orchestrator(resolved_settings)
+            except NotImplementedError as exc:
+                raise HTTPException(status_code=501, detail=str(exc)) from exc
+            except ValueError as exc:
+                raise HTTPException(status_code=500, detail=str(exc)) from exc
+        return cached_orchestrator.run(request)
 
     return app
 

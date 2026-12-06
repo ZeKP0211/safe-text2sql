@@ -5,20 +5,20 @@
 
 ## A · 内核与安全
 
-- 现状：阶段 0 完成（`backend/contracts/` 契约、`backend/config/` 策略、架构守护测试 5 条）
-- 下一步：SQLiteAdapter、PipelineOrchestrator、QueryExecutor（A10–A13）
+- 现状：合流点 1 完成（A10–A13、A20–A23：`SQLiteAdapter` 纵深只读/Authorizer/Progress Handler、`SQLValidator` SQLGlot 静态校验、`QueryExecutor` 风险控制、`PipelineOrchestrator`、架构守护 6 条）
+- 下一步：A30 受控反馈修复状态机、A31 独立 `TraceRecorder`、A32 可靠性回归（第 3 周合流点 2）
 
 ## B · AI 与评测
 
-- 现状：阶段 0 完成（LLM I/O 规范、业务库 ER 草稿与白名单规则）
-- 下一步：业务库、OpenAI 适配器、SchemaProvider、SQLGenerator（B10–B14）
+- 现状：合流点 1 完成（B10–B14、B20–B24：电商正式业务库 `ecommerce.db`、`OpenAILLMAdapter`、`SchemaProvider`、`SQLGenerator`、`SQLRepairer` 初版、35 题基准集与 25 条攻击集）
+- 下一步：B30 修复 Prompt 调优、B31–B33 A/B/C 消融评测与指标统计、B34 第二次联调
 
 ## C · 前端
 
-- 现状：C00–C23 与 C30 完成；C24 就绪材料（契约核对表、API 冒烟脚本、C20 实施清单）已备，分支 `docs/c24-readiness`
-- 下一步：C24 第一次合流（关 Mock，接 A 的编排器与 B 的真实生成），仍等 A10–A13、B10–B14 与 C20 就绪
+- 现状：合流点 1 完成（C12–C13、C21–C23、C30、C24 前端契约核对与超时重试/未知阶段兜底；`npm run typecheck` 与 `npm run build` 均已通过）
+- 下一步：C33 第二次合流适配真实多轮修复与 Trace 展示
 
 ## C · 后端扩展
 
-- 现状：C10/C11、C20 完成（`backend/stages/presenter.py`：归一化 + 图表推荐 + ECharts option，17 条单测）
-- 下一步：C24 装配真实管道（需 A 的编排器与 B 的生成器就绪）
+- 现状：合流点 1 完成（C10–C11、C20 `ResultPresenter`、C24 `backend/bootstrap.py` 真实 A+B+C 管道装配；全量 `pytest` 144 passed，真实管道 `c24-api-smoke.ps1` 58 项断言通过）
+- 下一步：C31–C32 第二模型适配器与配置切换、C33 第二次合流接入真实修复回路

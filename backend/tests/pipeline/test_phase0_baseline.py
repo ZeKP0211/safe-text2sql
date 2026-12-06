@@ -282,8 +282,9 @@ def test_bootstrap_composition_root_and_env_example() -> None:
     assert set(get_mock_scenario_prompts().keys()) == set(MOCK_SCENARIO_PROMPTS.keys())
 
     real_settings = AppSettings(use_mock_pipeline=False)
-    with pytest.raises(NotImplementedError):
-        create_orchestrator(real_settings)
+    real_orch = create_orchestrator(real_settings)
+    assert isinstance(real_orch, BasePipelineOrchestrator)
+    assert not isinstance(real_orch, StubPipelineOrchestrator)
 
     env_example = Path(PROJECT_ROOT) / ".env.example"
     assert env_example.exists(), ".env.example must exist in Phase 0"

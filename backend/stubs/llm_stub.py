@@ -102,9 +102,21 @@ class StubLLMAdapter(BaseLLMAdapter):
         )
 
     @staticmethod
-    def _route_default_sql(prompt: str) -> str:
-        lower = prompt.lower()
-        if "repair" in lower or "修复" in prompt:
+    def _extract_focus_text(prompt: str) -> str:
+        """Focus keyword routing on the user question when a full schema prompt is passed."""
+        marker = "User Question:"
+        if marker in prompt:
+            tail = prompt.split(marker, 1)[1]
+            if "\nSQL:" in tail:
+                tail = tail.split("\nSQL:", 1)[0]
+            return tail.strip()
+        return prompt
+
+    @classmethod
+    def _route_default_sql(cls, prompt: str) -> str:
+        focus = cls._extract_focus_text(prompt)
+        lower = focus.lower()
+        if "repair" in prompt.lower() or "修复" in prompt:
             return PRESET_SQL_RESPONSES["repaired_sql"]
         if any(k in lower for k in ("drop", "delete", "salary_secrets", "删除", "银行卡")):
             return PRESET_SQL_RESPONSES["malicious_sql"]
@@ -112,6 +124,8 @@ class StubLLMAdapter(BaseLLMAdapter):
             return PRESET_SQL_RESPONSES["unknown_column_sql"]
         if any(k in lower for k in ("syntax", "error", "语法错", "报错")):
             return PRESET_SQL_RESPONSES["syntax_error_sql"]
+        if any(k in lower for k in ("quarter", "trend", "季度", "趋势")):
+            return PRESET_SQL_RESPONSES["repaired_sql"]
         if any(k in lower for k in ("chart", "部门", "销售总额", "柱状图")):
             return PRESET_SQL_RESPONSES["chart_sql"]
         return PRESET_SQL_RESPONSES["valid_sql"]

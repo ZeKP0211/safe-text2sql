@@ -91,7 +91,7 @@ function TraceStep({ event }: { event: TraceEvent }) {
     <Space direction="vertical" size={4} style={{ width: "100%" }}>
       <Space wrap size={[6, 4]}>
         <Tag color={STATUS_COLORS[event.status]}>{STATUS_LABELS[event.status]}</Tag>
-        <Typography.Text strong>{STAGE_LABELS[event.stage]}</Typography.Text>
+        <Typography.Text strong>{STAGE_LABELS[event.stage] ?? event.stage}</Typography.Text>
         <Typography.Text type="secondary">{`#${event.step_index}`}</Typography.Text>
         {event.attempt > 0 ? <Tag color="blue">{`第 ${event.attempt} 次尝试`}</Tag> : null}
         <Typography.Text type="secondary">{`${Math.round(event.duration_ms)} ms`}</Typography.Text>

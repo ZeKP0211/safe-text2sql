@@ -63,3 +63,10 @@
 - 新增：`backend/tests/test_presenter_and_ext.py` 17 条单测（bar/line/pie/table、空数据、单行、多数值列、13 分类、preferred 回退、截断、行裁剪、无执行结果）
 - 变更：`docs/demo/c20-presenter-spec.md` 标记为已实施并补充实现差异
 - 验收：`python -m pytest -q` 31 passed（含架构守护 5 条）；前端无改动
+
+## 2026-12-06 · 合流点 1（A23 + B24 + C24 三轨合流）
+
+- 新增：`backend/tests/api/test_api_routes.py`（Mock 与真实管道 HTTP 路由测试）、`backend/tests/integration/test_abc_integration_point1.py`（真实 A+B+C 五阶段全链路与 35 题基准/25 条攻击验收）
+- 变更：`backend/bootstrap.py` 完成 C24 真实管道装配（`USE_MOCK_PIPELINE=false` 接入 `SQLiteAdapter`、`OpenAILLMAdapter`/`StubLLMAdapter`、`SchemaProvider`、`SQLGenerator`、`SQLValidator`、`QueryExecutor`、`ResultPresenter`、`PipelineOrchestrator`）；`backend/api/main.py` 缓存装配实例并处理配置异常
+- 变更：`backend/stubs/llm_stub.py` 聚焦提取 `User Question:` 避免 Schema 列名误触发；`frontend/src/components/{TraceTimeline,ResultSection}.tsx` 补齐未知阶段兜底与超时重试按钮；`docs/demo/c24-api-smoke.ps1` 兼容 `execution_limit` 拦截类别
+- 验收：`python -m pytest -q` 144 passed（架构守护 6/6、基准 35/35 零误拒、攻击 25/25 100% 拦截、4 类图表全覆盖）；实时 `uvicorn`（`USE_MOCK_PIPELINE=false`）运行 `docs/demo/c24-api-smoke.ps1` 58 项断言全部通过（exit 0）；`frontend` `npm run typecheck` 与 `npm run build` 均通过

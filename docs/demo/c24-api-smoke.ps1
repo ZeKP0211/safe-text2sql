@@ -160,8 +160,8 @@ function Assert-Contract {
 
     if ($Response.status -eq "blocked") {
         Add-Check "$Label blocked 时 data 为 null" ($null -eq $Response.data)
-        Add-Check "$Label blocked 时 error 为 security_violation" `
-            ($null -ne $Response.error -and $Response.error.category -eq "security_violation") `
+        Add-Check "$Label blocked 时 error 为 security_violation 或 execution_limit" `
+            ($null -ne $Response.error -and $Response.error.category -in @("security_violation", "execution_limit")) `
             "category=$($Response.error.category)"
         Add-Check "$Label blocked 时无 sql_repairer" ($repairEvents.Count -eq 0)
     }
