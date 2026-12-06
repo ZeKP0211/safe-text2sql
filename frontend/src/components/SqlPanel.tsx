@@ -8,12 +8,14 @@ type SqlTone = "default" | "danger";
 
 interface SqlPanelProps {
   sql: string;
-  /** 被安全拦截的 SQL 用红色调提示。 */
+  /** 被安全拦截或失败的 SQL 用红色调提示。 */
   tone?: SqlTone;
+  /** 标题文案，缺省按 tone 推导。 */
+  title?: string;
 }
 
 /** 只读 SQL 展示：仅做文本分词着色，不使用 innerHTML。 */
-export function SqlPanel({ sql, tone = "default" }: SqlPanelProps) {
+export function SqlPanel({ sql, tone = "default", title }: SqlPanelProps) {
   const { token } = theme.useToken();
   const tokens = useMemo(() => tokenizeSql(sql), [sql]);
 
@@ -29,7 +31,9 @@ export function SqlPanel({ sql, tone = "default" }: SqlPanelProps) {
 
   return (
     <Space direction="vertical" size={4} style={{ width: "100%" }}>
-      <Typography.Text type="secondary">{isDanger ? "被拦截的 SQL" : "执行 SQL"}</Typography.Text>
+      <Typography.Text type="secondary">
+        {title ?? (isDanger ? "被拦截的 SQL" : "执行 SQL")}
+      </Typography.Text>
       <pre
         style={{
           margin: 0,

@@ -15,8 +15,8 @@
 
 ## C · 前端
 
-- 现状：C00–C22 完成——查询工作台 + ECharts 表格/图表切换 + SQL 高亮、风险标签、拦截原因与超时/截断提示，分支 `feat/c-22-sql-security`
-- 下一步：C23 Trace 时间线与修复前后 SQL 对比；`truncated`、空结果分支待 C24 接真实管道后回归
+- 现状：C00–C23 完成——查询工作台 + ECharts 表格/图表切换 + SQL 高亮与风险标签 + Trace 时间线与修复前后 SQL 对比，分支 `feat/c-23-trace-timeline`
+- 下一步：C24 第一次合流（关 Mock，接 A 的编排器与 B 的真实生成）；等 A10–A13、B10–B14 与 C20 就绪
 
 ## C · 后端扩展
 

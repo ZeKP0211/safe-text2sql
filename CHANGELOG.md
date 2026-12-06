@@ -32,3 +32,10 @@
 - 新增：`src/components/Warnings.tsx` 风险标签按 low/medium/high 着色，详情放 Tooltip；截断警告并入该组件
 - 变更：`SqlPanel` 基于分词结果着色，被拦截 SQL 使用红色背景与「被拦截的 SQL」标题
 - 验收：`tsc --noEmit` 通过；分词 + 渲染自检 27 项通过（含 `blocked` 细节、`QUERY_TIMEOUT`、`LLM_ERROR`、截断回归）；`npm run build` 待本地复核
+
+## 2026-12-06 · C23 Trace 时间线
+
+- 新增：`src/components/TraceTimeline.tsx` 按 `step_index` 展示阶段状态、耗时、输入输出摘要与错误；修复重试节点用蓝色标记并加「第 N 次尝试」标签
+- 新增：修复记录折叠面板，逐轮展示失败 SQL（红色）与修复后 SQL，两轮修复顺序可见
+- 变更：`SqlPanel` 增加 `title` 参数，供修复对比复用
+- 验收：`tsc --noEmit` 通过；轨迹渲染自检 19 项通过（10 步 / 5 步 / 3 步、乱序排序、空轨迹、修复轮次与蓝色重试节点）；`npm run build` 待本地复核

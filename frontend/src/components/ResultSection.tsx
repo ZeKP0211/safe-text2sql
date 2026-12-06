@@ -4,6 +4,7 @@ import type { RequestFailure } from "../types/ui";
 import { ErrorAlert } from "./ErrorAlert";
 import { ResultViewer } from "./ResultViewer";
 import { SqlPanel } from "./SqlPanel";
+import { TraceTimeline } from "./TraceTimeline";
 import { Warnings } from "./Warnings";
 
 const STATUS_META: Record<PipelineStatus, { color: string; label: string }> = {
@@ -78,6 +79,10 @@ function ResponseDetail({ response }: { response: QueryResponse }) {
           {`推荐展示：${CHART_LABELS[data.chart_config.chart_type]}`}
           {data.chart_config.reason ? `（${data.chart_config.reason}）` : ""}
         </Typography.Text>
+      ) : null}
+
+      {response.trace.length > 0 ? (
+        <TraceTimeline events={response.trace} repairs={response.repair_history} />
       ) : null}
     </Space>
   );
