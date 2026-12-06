@@ -17,9 +17,10 @@ interface QueryComposerProps {
 }
 
 /**
- * 提问区：文本框 + 提交 + 示例。
+ * 提问区：文本框 + 示例 + 提交。
  *
  * - `Ctrl / ⌘ + Enter` 提交，避免长问题必须去点按钮；
+ * - 示例与提交按钮同排，省一行高度，把纵向空间留给结果；
  * - Mock 模式下示例绑定固定场景（会随请求发送 `mock_scenario`），真实模式下只当普通例句，
  *   两种模式的文案分开，避免用户以为按钮是「安全开关」。
  */
@@ -49,7 +50,7 @@ export function QueryComposer({
         onChange={(event) => onQuestionChange(event.target.value)}
         onKeyDown={handleKeyDown}
         placeholder="用一句话描述想查的数据，例如：列出研发部所有员工的姓名、职位和入职日期"
-        autoSize={{ minRows: 4, maxRows: 8 }}
+        autoSize={{ minRows: 3, maxRows: 8 }}
         maxLength={1000}
         autoFocus
       />
@@ -58,46 +59,61 @@ export function QueryComposer({
         style={{
           display: "flex",
           alignItems: "center",
-          justifyContent: "space-between",
           gap: 12,
           marginTop: 12,
+          flexWrap: "wrap",
         }}
       >
-        <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-          Ctrl / ⌘ + Enter 提交
-        </Typography.Text>
-        <Button
-          type="primary"
-          icon={<IconSearch size={15} />}
-          loading={loading}
-          disabled={!canSubmit}
-          onClick={onSubmit}
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: 8,
+            flex: 1,
+            minWidth: 200,
+            flexWrap: "wrap",
+          }}
         >
-          {loading ? "查询中" : "查询"}
-        </Button>
-      </div>
-
-      {examples.length > 0 ? (
-        <div style={{ marginTop: 18 }}>
-          <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-            {mode === "mock" ? "演示场景（对应固定 Mock 响应）" : "试试这些"}
-          </Typography.Text>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 8 }}>
-            {examples.map((item) => (
-              <Tooltip key={item.key} title={item.question}>
-                <Button
-                  size="small"
-                  type={item.scenario !== null && selectedScenario === item.scenario ? "primary" : "default"}
-                  onClick={() => onExampleSelect(item)}
-                  style={{ borderRadius: 999, paddingInline: 12 }}
-                >
-                  {item.label}
-                </Button>
-              </Tooltip>
-            ))}
-          </div>
+          {examples.length > 0 ? (
+            <>
+              <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+                {mode === "mock" ? "演示场景" : "示例"}
+              </Typography.Text>
+              {examples.map((item) => (
+                <Tooltip key={item.key} title={item.question}>
+                  <Button
+                    size="small"
+                    type={
+                      item.scenario !== null && selectedScenario === item.scenario
+                        ? "primary"
+                        : "default"
+                    }
+                    onClick={() => onExampleSelect(item)}
+                    style={{ borderRadius: 999, paddingInline: 12 }}
+                  >
+                    {item.label}
+                  </Button>
+                </Tooltip>
+              ))}
+            </>
+          ) : null}
         </div>
-      ) : null}
+
+        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+          <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+            Ctrl / ⌘ + Enter
+          </Typography.Text>
+          <Button
+            type="primary"
+            icon={<IconSearch size={15} />}
+            loading={loading}
+            disabled={!canSubmit}
+            onClick={onSubmit}
+          >
+            {loading ? "查询中" : "查询"}
+          </Button>
+        </div>
+      </div>
     </div>
   );
 }

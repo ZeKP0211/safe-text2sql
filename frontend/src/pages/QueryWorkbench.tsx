@@ -17,7 +17,7 @@ import type { HistoryRow, QueryMode } from "../types/ui";
 interface QueryWorkbenchProps {
   scenarios: Record<MockScenarioName, string> | null;
   mode: QueryMode;
-  /** 左侧提问面板是否折叠（仅双栏布局生效）。 */
+  /** 左侧历史面板是否折叠（仅双栏布局生效）。 */
   collapsed: boolean;
   twoColumn: boolean;
 }
@@ -26,10 +26,10 @@ interface QueryWorkbenchProps {
 type ViewTarget = { kind: "live" } | { kind: "history"; detail: HistoryDetail };
 
 /**
- * 查询工作台：左侧提问 + 历史，右侧结果。
+ * 查询工作台：主区是「提问 + 结果」，左侧是查询历史。
  *
- * 双栏的目的不是好看，而是让「点历史 → 右侧立刻变化」发生在同一个视觉区域，
- * 不再出现「点了历史却在屏幕上方看不到变化」的错位。
+ * 提问框放在右侧主区顶部，输入与结果在同一列，视线不用左右横跳；左侧只承担历史这一件事，
+ * 因此可以整体折叠，把宽度让给宽表格。
  */
 export function QueryWorkbench({ scenarios, mode, collapsed, twoColumn }: QueryWorkbenchProps) {
   const { token } = theme.useToken();
@@ -44,7 +44,7 @@ export function QueryWorkbench({ scenarios, mode, collapsed, twoColumn }: QueryW
   const { entries, record, clear: clearMemory } = useQueryHistory();
   const feed = useHistoryFeed();
 
-  const resultRef = useRef<HTMLDivElement | null>(null);
+  const resultBlockRef = useRef<HTMLDivElement | null>(null);
 
   const persisted = feed.status === "ready" && feed.enabled;
 
@@ -63,14 +63,20 @@ export function QueryWorkbench({ scenarios, mode, collapsed, twoColumn }: QueryW
     return entries.map(toHistoryRowFromMemory);
   }, [persisted, feed.items, entries]);
 
-  const scrollToResult = () => {
-    resultRef.current?.scrollTo({ top: 0, behavior: "smooth" });
+  /**
+   * 把结果区滚进视口。
+   *
+   * - 提交查询用 `nearest`：结果就在提问框下方，能不滚就不滚；
+   * - 回看历史用 `start`：让快照横幅停在主区顶部，明确「现在看的不是实时结果」。
+   */
+  const scrollToResult = (align: "start" | "nearest" = "nearest") => {
+    resultBlockRef.current?.scrollIntoView({ behavior: "smooth", block: align });
   };
 
   const execute = async (payload: QueryRequest) => {
     setLastPayload(payload);
     setViewing({ kind: "live" });
-    scrollToResult();
+    scrollToResult("nearest");
 
     const outcome = await run(payload);
     if (outcome) {
@@ -129,7 +135,7 @@ export function QueryWorkbench({ scenarios, mode, collapsed, twoColumn }: QueryW
     void fetchHistoryDetail(row.id)
       .then((detail) => {
         setViewing({ kind: "history", detail });
-        scrollToResult();
+        scrollToResult("start");
       })
       .catch(() => {
         message.error("这条记录已不存在，已刷新列表");
@@ -206,9 +212,33 @@ export function QueryWorkbench({ scenarios, mode, collapsed, twoColumn }: QueryW
     />
   );
 
+  /** 提问 + 结果合成一张卡片：一条纵向主线，从「问」到「答」不需要换列。 */
+  const workbenchCard = (
+    <div
+      style={{
+        background: token.colorBgContainer,
+        border: `1px solid ${token.colorBorderSecondary}`,
+        borderRadius: token.borderRadiusLG,
+        overflow: "hidden",
+      }}
+    >
+      <div
+        style={{
+          padding: "18px 18px 16px",
+          borderBottom: `1px solid ${token.colorBorderSecondary}`,
+        }}
+      >
+        {composer}
+      </div>
+      <div ref={resultBlockRef} style={{ padding: 20, scrollMarginTop: 16 }}>
+        {resultSection}
+      </div>
+    </div>
+  );
+
   if (!twoColumn) {
     return (
-      <div ref={resultRef} style={{ height: "100%", overflowY: "auto" }}>
+      <div style={{ height: "100%", overflowY: "auto" }}>
         <div
           style={{
             maxWidth: 900,
@@ -219,29 +249,9 @@ export function QueryWorkbench({ scenarios, mode, collapsed, twoColumn }: QueryW
             gap: 16,
           }}
         >
-          <section
-            style={{
-              background: token.colorBgContainer,
-              border: `1px solid ${token.colorBorderSecondary}`,
-              borderRadius: token.borderRadiusLG,
-              padding: 18,
-            }}
-          >
-            {composer}
-          </section>
+          {workbenchCard}
 
-          <section
-            style={{
-              background: token.colorBgContainer,
-              border: `1px solid ${token.colorBorderSecondary}`,
-              borderRadius: token.borderRadiusLG,
-              padding: 20,
-            }}
-          >
-            {resultSection}
-          </section>
-
-          <section
+          <div
             style={{
               background: token.colorBgContainer,
               border: `1px solid ${token.colorBorderSecondary}`,
@@ -251,7 +261,7 @@ export function QueryWorkbench({ scenarios, mode, collapsed, twoColumn }: QueryW
             }}
           >
             {historyPanel}
-          </section>
+          </div>
         </div>
       </div>
     );
@@ -270,32 +280,11 @@ export function QueryWorkbench({ scenarios, mode, collapsed, twoColumn }: QueryW
           transition: "flex-basis .18s ease, width .18s ease",
         }}
       >
-        <div
-          style={{
-            width: SIDEBAR_WIDTH,
-            height: "100%",
-            display: "flex",
-            flexDirection: "column",
-            minHeight: 0,
-          }}
-        >
-          <div
-            style={{
-              padding: "18px 18px 16px",
-              borderBottom: `1px solid ${token.colorBorderSecondary}`,
-            }}
-          >
-            {composer}
-          </div>
-          <div style={{ flex: 1, minHeight: 0 }}>{historyPanel}</div>
-        </div>
+        <div style={{ width: SIDEBAR_WIDTH, height: "100%" }}>{historyPanel}</div>
       </aside>
 
-      <main
-        ref={resultRef}
-        style={{ flex: 1, minWidth: 0, overflowY: "auto", padding: "22px 26px 40px" }}
-      >
-        <div style={{ maxWidth: 960, margin: "0 auto" }}>{resultSection}</div>
+      <main style={{ flex: 1, minWidth: 0, overflowY: "auto", padding: "22px 26px 40px" }}>
+        <div style={{ maxWidth: 960, margin: "0 auto" }}>{workbenchCard}</div>
       </main>
     </div>
   );

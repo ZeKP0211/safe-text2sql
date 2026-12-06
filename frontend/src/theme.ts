@@ -50,8 +50,8 @@ export const appTheme: ThemeConfig = {
   },
 };
 
-/** 左侧提问面板展开时的宽度（px）。 */
-export const SIDEBAR_WIDTH = 404;
+/** 左侧历史面板展开时的宽度（px）。 */
+export const SIDEBAR_WIDTH = 360;
 
 /** 顶栏高度（px），与 Layout token 保持一致。 */
 export const HEADER_HEIGHT = 56;

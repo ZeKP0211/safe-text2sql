@@ -118,12 +118,12 @@ export function App() {
           </Popover>
 
           {twoColumn ? (
-            <Tooltip title={collapsed ? "展开提问面板" : "收起提问面板"}>
+            <Tooltip title={collapsed ? "展开历史面板" : "收起历史面板"}>
               <Button
                 type="text"
                 icon={<IconPanelLeft size={16} />}
                 onClick={toggleSidebar}
-                aria-label="切换提问面板"
+                aria-label="切换历史面板"
               />
             </Tooltip>
           ) : null}
