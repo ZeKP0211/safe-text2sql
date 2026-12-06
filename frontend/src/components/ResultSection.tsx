@@ -1,7 +1,7 @@
 import { Alert, Card, Empty, Skeleton, Space, Tag, Typography } from "antd";
 import type { ChartType, ErrorCategory, PipelineStatus, QueryResponse } from "../types/api";
 import type { RequestFailure } from "../types/ui";
-import { ResultTable } from "./ResultTable";
+import { ResultViewer } from "./ResultViewer";
 import { SqlPanel } from "./SqlPanel";
 
 const STATUS_META: Record<PipelineStatus, { color: string; label: string }> = {
@@ -84,7 +84,7 @@ function ResponseDetail({ response }: { response: QueryResponse }) {
 
       {response.sql ? <SqlPanel sql={response.sql} /> : null}
 
-      {data ? <ResultTable data={data} /> : null}
+      {data ? <ResultViewer key={response.trace_id} data={data} /> : null}
 
       {data?.chart_config ? (
         <Typography.Text type="secondary">
