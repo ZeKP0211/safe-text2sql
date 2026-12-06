@@ -63,3 +63,10 @@
 - 新增：`backend/tests/test_presenter_and_ext.py` 17 条单测（bar/line/pie/table、空数据、单行、多数值列、13 分类、preferred 回退、截断、行裁剪、无执行结果）
 - 变更：`docs/demo/c20-presenter-spec.md` 标记为已实施并补充实现差异
 - 验收：`python -m pytest -q` 31 passed（含架构守护 5 条）；前端无改动
+
+## 2026-12-06 · C24 第一次合流
+
+- 新增：`backend/bootstrap.py` 真实链路装配——`SQLiteAdapter` + `SchemaProvider`/`SQLGenerator`/`SQLValidator`/`QueryExecutor`/`ResultPresenter` → `PipelineOrchestrator`（IP1 无修复，`max_repair_attempts=0`）
+- 新增：`backend/tests/api/test_bootstrap_wiring.py` 8 条（Mock 不变、真实适配器、OpenAI 适配器构造、成功/拦截/行数限制端到端）
+- 变更：`backend/tests/pipeline/test_phase0_baseline.py` 非 Mock 分支由「断言 NotImplementedError」改为「断言真实编排器」
+- 验收：`python -m pytest -q` 147 passed；真实管道（`LLM_PROVIDER=stub`）下 `docs/demo/c24-api-smoke.ps1` 58 项断言通过、退出码 0；无 Key 时返回结构化 `LLM_ERROR`（status=failed，HTTP 200）

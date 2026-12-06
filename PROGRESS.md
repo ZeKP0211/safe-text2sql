@@ -20,5 +20,5 @@
 
 ## C · 后端扩展
 
-- 现状：C10/C11、C20 完成（`backend/stages/presenter.py`：归一化 + 图表推荐 + ECharts option，17 条单测）
-- 下一步：C24 装配真实管道（需 A 的编排器与 B 的生成器就绪）
+- 现状：C10/C11、C20、C24 完成——`bootstrap.py` 装配真实五阶段管道（IP1 无修复），真实管道 + StubLLM 冒烟 58 项通过
+- 下一步：配置 `OPENAI_API_KEY` 后用真实模型回归；C31/C32 第二适配器（第 3 周）
