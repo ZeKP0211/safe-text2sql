@@ -5,8 +5,8 @@
 
 ## A · 内核与安全
 
-- 现状：合流点 1 完成（A10–A13、A20–A23：`SQLiteAdapter` 纵深只读/Authorizer/Progress Handler、`SQLValidator` SQLGlot 静态校验、`QueryExecutor` 风险控制、`PipelineOrchestrator`、架构守护 6 条）
-- 下一步：A30 受控反馈修复状态机、A31 独立 `TraceRecorder`、A32 可靠性回归（第 3 周合流点 2）
+- 现状：合流点 2 前任务完成（A30 有界反馈修复状态机 ≤2 次强制重检、A31 独立 `TraceRecorder` 与指标统计、A32 并发隔离与合流点 2 回归，架构守护 7 条）
+- 下一步：A40 攻击集加固回归、A41 C4 架构图、A42 ADR-01~03、A43 答辩准备（第 4 周）
 
 ## B · AI 与评测
 

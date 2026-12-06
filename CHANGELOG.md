@@ -70,3 +70,11 @@
 - 新增：`backend/tests/api/test_bootstrap_wiring.py` 8 条（Mock 不变、真实适配器、OpenAI 适配器构造、成功/拦截/行数限制端到端）
 - 变更：`backend/tests/pipeline/test_phase0_baseline.py` 非 Mock 分支由「断言 NotImplementedError」改为「断言真实编排器」
 - 验收：`python -m pytest -q` 147 passed；真实管道（`LLM_PROVIDER=stub`）下 `docs/demo/c24-api-smoke.ps1` 58 项断言通过、退出码 0；无 Key 时返回结构化 `LLM_ERROR`（status=failed，HTTP 200）
+
+
+## 2026-12-06 · A30–A32 受控修复状态机、TraceRecorder 与可靠性回归（合流点 2）
+
+- 新增：`backend/observability/trace_recorder.py` 与 `backend/observability/__init__.py`（`TraceRecorder` 实现 `BaseTraceRecorder`，支持线程安全有序 Span 记录、单行摘要裁剪与 `TraceMetrics` 指标统计）
+- 变更：`backend/orchestrator/pipeline.py` 实现有界受控修复状态机（仅允许 `REPAIRABLE` 错误进入 `SQLRepairer`，硬上限 2 次，每次修复强制回流 `SQLValidator` 重检，安全违规与 `QUERY_TIMEOUT` 直接 `BLOCKED` 终止，超限返回 `MAX_REPAIR_EXCEEDED`，每请求默认独立 `TraceRecorder` 实现并发隔离）
+- 新增：`backend/tests/core/{test_trace_recorder,test_repair_state_machine,test_reliability_regression}.py`（覆盖首次成功、1/2 轮修复、超限拒绝、修复产出恶意 SQL 拦截、安全/超时不修复、修复器异常、28 路并发隔离及真实 A+B+C 合流点 2 端到端回归）；`backend/tests/test_architecture.py` 新增 `observability/` 纯净性守护
+- 验收：架构守护 7/7 通过；角色 A 核心/安全/合流回归 102 passed（2.35s）
