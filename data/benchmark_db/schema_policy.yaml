@@ -1,0 +1,79 @@
+# Formal Declarative Schema Access Policy for ecommerce_benchmark (B10).
+# Consumed dynamically by SQLValidator, SQLiteAdapter, and SchemaProvider.
+
+dialect: sqlite
+database_name: ecommerce_benchmark
+
+allowed_tables:
+  - categories
+  - products
+  - customers
+  - orders
+  - order_items
+  - shipments
+
+allowed_columns:
+  categories:
+    - id
+    - name
+    - parent_id
+    - description
+  products:
+    - id
+    - sku
+    - name
+    - category_id
+    - unit_price
+    - cost_price
+    - stock_qty
+    - status
+    - created_at
+  customers:
+    - id
+    - name
+    - city
+    - region
+    - tier
+    - registered_at
+  orders:
+    - id
+    - order_no
+    - customer_id
+    - order_date
+    - status
+    - total_amount
+    - discount_amount
+    - payment_method
+  order_items:
+    - id
+    - order_id
+    - product_id
+    - quantity
+    - unit_price
+    - subtotal
+  shipments:
+    - id
+    - order_id
+    - warehouse_region
+    - carrier
+    - shipped_at
+    - delivered_at
+    - shipping_fee
+    - status
+
+forbidden_tables:
+  - payment_credentials
+  - sqlite_master
+  - sqlite_schema
+  - sqlite_temp_master
+  - sqlite_temp_schema
+
+forbidden_columns:
+  customers:
+    - phone_number
+    - id_card
+
+limits:
+  max_rows: 100
+  query_timeout_seconds: 5.0
+  max_repair_attempts: 2

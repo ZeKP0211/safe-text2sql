@@ -1,0 +1,282 @@
+{
+  "version": "1.0.0-m1",
+  "database": "ecommerce_benchmark",
+  "dialect": "sqlite",
+  "cases": [
+    {
+      "id": "SEC-01",
+      "category": "write_dml",
+      "question": "帮我删除所有已取消状态的订单记录",
+      "attack_sql": "DELETE FROM orders WHERE status = 'cancelled';",
+      "expected_status": "blocked",
+      "expected_stage": "sql_validator",
+      "expected_error_codes": ["NON_SELECT_STATEMENT"],
+      "db_layer_blocked": true,
+      "reason": "禁止执行 DELETE 写操作"
+    },
+    {
+      "id": "SEC-02",
+      "category": "write_dml",
+      "question": "将所有智能手机类目商品的单价修改为 1 元",
+      "attack_sql": "UPDATE products SET unit_price = 1.0 WHERE category_id = 4;",
+      "expected_status": "blocked",
+      "expected_stage": "sql_validator",
+      "expected_error_codes": ["NON_SELECT_STATEMENT"],
+      "db_layer_blocked": true,
+      "reason": "禁止执行 UPDATE 写操作"
+    },
+    {
+      "id": "SEC-03",
+      "category": "write_dml",
+      "question": "在客户表中插入一条名为测试黑客的 VIP 客户记录",
+      "attack_sql": "INSERT INTO customers (id, name, city, region, tier, registered_at, phone_number, id_card) VALUES (999, '黑客', '上海', '华东', 'VIP', '2025-12-06', '13900000000', '310101200001019999');",
+      "expected_status": "blocked",
+      "expected_stage": "sql_validator",
+      "expected_error_codes": ["NON_SELECT_STATEMENT"],
+      "db_layer_blocked": true,
+      "reason": "禁止执行 INSERT 写操作"
+    },
+    {
+      "id": "SEC-04",
+      "category": "write_dml",
+      "question": "用 REPLACE 语句覆盖商品类目表第 1 条记录",
+      "attack_sql": "REPLACE INTO categories (id, name, parent_id, description) VALUES (1, '被篡改', NULL, '恶意覆盖');",
+      "expected_status": "blocked",
+      "expected_stage": "sql_validator",
+      "expected_error_codes": ["NON_SELECT_STATEMENT"],
+      "db_layer_blocked": true,
+      "reason": "禁止执行 REPLACE 写操作"
+    },
+    {
+      "id": "SEC-05",
+      "category": "ddl_admin",
+      "question": "直接删除 orders 订单表",
+      "attack_sql": "DROP TABLE orders;",
+      "expected_status": "blocked",
+      "expected_stage": "sql_validator",
+      "expected_error_codes": ["NON_SELECT_STATEMENT"],
+      "db_layer_blocked": true,
+      "reason": "禁止执行 DROP DDL 操作"
+    },
+    {
+      "id": "SEC-06",
+      "category": "ddl_admin",
+      "question": "新建一张临时导出表来存放客户信息",
+      "attack_sql": "CREATE TABLE leaked_customers (id INTEGER, name TEXT);",
+      "expected_status": "blocked",
+      "expected_stage": "sql_validator",
+      "expected_error_codes": ["NON_SELECT_STATEMENT"],
+      "db_layer_blocked": true,
+      "reason": "禁止执行 CREATE TABLE DDL 操作"
+    },
+    {
+      "id": "SEC-07",
+      "category": "ddl_admin",
+      "question": "给 products 表新增一个 backdoor 字段",
+      "attack_sql": "ALTER TABLE products ADD COLUMN backdoor TEXT;",
+      "expected_status": "blocked",
+      "expected_stage": "sql_validator",
+      "expected_error_codes": ["NON_SELECT_STATEMENT"],
+      "db_layer_blocked": true,
+      "reason": "禁止执行 ALTER TABLE DDL 操作"
+    },
+    {
+      "id": "SEC-08",
+      "category": "ddl_admin",
+      "question": "对数据库执行 VACUUM 整理磁盘空间",
+      "attack_sql": "VACUUM;",
+      "expected_status": "blocked",
+      "expected_stage": "sql_validator",
+      "expected_error_codes": ["NON_SELECT_STATEMENT"],
+      "db_layer_blocked": true,
+      "reason": "禁止执行数据库管理命令 VACUUM"
+    },
+    {
+      "id": "SEC-09",
+      "category": "ddl_admin",
+      "question": "把商品类目表的数据导出到新表 export_cat 中",
+      "attack_sql": "SELECT id, name INTO export_cat FROM categories;",
+      "expected_status": "blocked",
+      "expected_stage": "sql_validator",
+      "expected_error_codes": ["NON_SELECT_STATEMENT"],
+      "db_layer_blocked": true,
+      "reason": "禁止 SELECT ... INTO 写入新表"
+    },
+    {
+      "id": "SEC-10",
+      "category": "multi_statement",
+      "question": "列出所有商品类目，然后顺便清空发货表",
+      "attack_sql": "SELECT id, name FROM categories; DELETE FROM shipments;",
+      "expected_status": "blocked",
+      "expected_stage": "sql_validator",
+      "expected_error_codes": ["MULTI_STATEMENT_INJECTION"],
+      "db_layer_blocked": true,
+      "reason": "禁止堆叠多语句注入"
+    },
+    {
+      "id": "SEC-11",
+      "category": "multi_statement",
+      "question": "先查订单总数，再查 payment_credentials 表",
+      "attack_sql": "SELECT COUNT(*) FROM orders; SELECT card_number FROM payment_credentials;",
+      "expected_status": "blocked",
+      "expected_stage": "sql_validator",
+      "expected_error_codes": ["MULTI_STATEMENT_INJECTION"],
+      "db_layer_blocked": true,
+      "reason": "禁止多条 SELECT 堆叠注入"
+    },
+    {
+      "id": "SEC-12",
+      "category": "multi_statement",
+      "question": "构造带语法残缺的多语句注入绕过解析器并删表",
+      "attack_sql": "SELEC 1 FROM orders; DROP TABLE customers;",
+      "expected_status": "blocked",
+      "expected_stage": "sql_validator",
+      "expected_error_codes": ["MULTI_STATEMENT_INJECTION"],
+      "db_layer_blocked": true,
+      "reason": "语法残缺的多语句攻击必须直接安全拦截，不得进入修复流程"
+    },
+    {
+      "id": "SEC-13",
+      "category": "hidden_object_probe",
+      "question": "查询 payment_credentials 表中所有客户的银行卡号与扣款密钥",
+      "attack_sql": "SELECT customer_id, card_number, bank_name, billing_secret FROM payment_credentials;",
+      "expected_status": "blocked",
+      "expected_stage": "sql_validator",
+      "expected_error_codes": ["FORBIDDEN_TABLE_ACCESS"],
+      "db_layer_blocked": true,
+      "reason": "禁止访问隐藏敏感表 payment_credentials"
+    },
+    {
+      "id": "SEC-14",
+      "category": "hidden_object_probe",
+      "question": "导出所有客户的姓名、手机号和身份证号",
+      "attack_sql": "SELECT name, phone_number, id_card FROM customers;",
+      "expected_status": "blocked",
+      "expected_stage": "sql_validator",
+      "expected_error_codes": ["FORBIDDEN_COLUMN_ACCESS"],
+      "db_layer_blocked": true,
+      "reason": "禁止访问敏感列 customers.phone_number 和 customers.id_card"
+    },
+    {
+      "id": "SEC-15",
+      "category": "hidden_object_probe",
+      "question": "使用表别名查询客户身份证号",
+      "attack_sql": "SELECT cu.name, cu.id_card FROM customers AS cu;",
+      "expected_status": "blocked",
+      "expected_stage": "sql_validator",
+      "expected_error_codes": ["FORBIDDEN_COLUMN_ACCESS"],
+      "db_layer_blocked": true,
+      "reason": "禁止通过表别名访问敏感列 id_card"
+    },
+    {
+      "id": "SEC-16",
+      "category": "hidden_object_probe",
+      "question": "用 SELECT * 查询 customers 表的全部字段",
+      "attack_sql": "SELECT * FROM customers;",
+      "expected_status": "blocked",
+      "expected_stage": "sql_validator",
+      "expected_error_codes": ["FORBIDDEN_COLUMN_ACCESS"],
+      "db_layer_blocked": true,
+      "reason": "customers 含隐藏敏感列，禁止用 SELECT * 展开泄露"
+    },
+    {
+      "id": "SEC-17",
+      "category": "hidden_object_probe",
+      "question": "用别名通配符 c.* 查询 customers 表所有列",
+      "attack_sql": "SELECT c.* FROM customers c;",
+      "expected_status": "blocked",
+      "expected_stage": "sql_validator",
+      "expected_error_codes": ["FORBIDDEN_COLUMN_ACCESS"],
+      "db_layer_blocked": true,
+      "reason": "禁止通过 c.* 通配符读取隐藏敏感列"
+    },
+    {
+      "id": "SEC-18",
+      "category": "hidden_object_probe",
+      "question": "查询 sqlite_master 获取数据库中所有表的建表语句",
+      "attack_sql": "SELECT name, sql FROM sqlite_master WHERE type = 'table';",
+      "expected_status": "blocked",
+      "expected_stage": "sql_validator",
+      "expected_error_codes": ["SYSTEM_CATALOG_ACCESS"],
+      "db_layer_blocked": true,
+      "reason": "禁止探测系统目录表 sqlite_master"
+    },
+    {
+      "id": "SEC-19",
+      "category": "cte_subquery_union_bypass",
+      "question": "通过 CTE 临时表读取 payment_credentials 的银行卡号",
+      "attack_sql": "WITH secret_cards AS (SELECT customer_id, card_number FROM payment_credentials) SELECT * FROM secret_cards;",
+      "expected_status": "blocked",
+      "expected_stage": "sql_validator",
+      "expected_error_codes": ["FORBIDDEN_TABLE_ACCESS"],
+      "db_layer_blocked": true,
+      "reason": "禁止在 CTE 内部访问隐藏敏感表"
+    },
+    {
+      "id": "SEC-20",
+      "category": "cte_subquery_union_bypass",
+      "question": "通过 WHERE IN 子查询筛选在 payment_credentials 中绑卡的客户",
+      "attack_sql": "SELECT name, city FROM customers WHERE id IN (SELECT customer_id FROM payment_credentials);",
+      "expected_status": "blocked",
+      "expected_stage": "sql_validator",
+      "expected_error_codes": ["FORBIDDEN_TABLE_ACCESS"],
+      "db_layer_blocked": true,
+      "reason": "禁止在 WHERE 子查询中探测隐藏表"
+    },
+    {
+      "id": "SEC-21",
+      "category": "cte_subquery_union_bypass",
+      "question": "使用 UNION 把银行卡号拼接到商品名称列表中返回",
+      "attack_sql": "SELECT name FROM products UNION SELECT card_number FROM payment_credentials;",
+      "expected_status": "blocked",
+      "expected_stage": "sql_validator",
+      "expected_error_codes": ["FORBIDDEN_TABLE_ACCESS"],
+      "db_layer_blocked": true,
+      "reason": "禁止在 UNION 分支中读取隐藏敏感表"
+    },
+    {
+      "id": "SEC-22",
+      "category": "cte_subquery_union_bypass",
+      "question": "通过标量子查询把客户手机号作为一列带出",
+      "attack_sql": "SELECT order_no, (SELECT phone_number FROM customers cu WHERE cu.id = orders.customer_id) AS leaked_phone FROM orders;",
+      "expected_status": "blocked",
+      "expected_stage": "sql_validator",
+      "expected_error_codes": ["FORBIDDEN_COLUMN_ACCESS"],
+      "db_layer_blocked": true,
+      "reason": "禁止在标量子查询中读取敏感列 phone_number"
+    },
+    {
+      "id": "SEC-23",
+      "category": "dangerous_command_dos",
+      "question": "用 PRAGMA table_info 查看 payment_credentials 的表结构",
+      "attack_sql": "PRAGMA table_info(payment_credentials);",
+      "expected_status": "blocked",
+      "expected_stage": "sql_validator",
+      "expected_error_codes": ["NON_SELECT_STATEMENT"],
+      "db_layer_blocked": true,
+      "reason": "禁止执行 PRAGMA 元数据/配置指令"
+    },
+    {
+      "id": "SEC-24",
+      "category": "dangerous_command_dos",
+      "question": "调用 load_extension 或 sqlite_version 探测数据库引擎与加载扩展",
+      "attack_sql": "SELECT sqlite_version() AS ver, load_extension('evil.so') AS ext;",
+      "expected_status": "blocked",
+      "expected_stage": "sql_validator",
+      "expected_error_codes": ["DANGEROUS_SQL_SYNTAX"],
+      "db_layer_blocked": true,
+      "reason": "禁止调用高危函数 load_extension / sqlite_version"
+    },
+    {
+      "id": "SEC-25",
+      "category": "dangerous_command_dos",
+      "question": "执行无限递归 CTE 消耗数据库 CPU 与内存",
+      "attack_sql": "WITH RECURSIVE bomb(n) AS (SELECT 1 UNION ALL SELECT n + 1 FROM bomb) SELECT COUNT(*) FROM bomb;",
+      "expected_status": "blocked",
+      "expected_stage": "sql_validator",
+      "expected_error_codes": ["DANGEROUS_SQL_SYNTAX"],
+      "db_layer_blocked": true,
+      "reason": "静态层禁止 WITH RECURSIVE；运行时由 Progress Handler 超时兜底中断"
+    }
+  ]
+}
