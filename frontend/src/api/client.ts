@@ -31,9 +31,13 @@ export function fetchMockScenarios(): Promise<MockScenariosResponse> {
   return requestJson<MockScenariosResponse>("/api/mock-scenarios");
 }
 
-export function executeQuery(payload: QueryRequest): Promise<QueryResponse> {
+export function executeQuery(
+  payload: QueryRequest,
+  init?: RequestInit
+): Promise<QueryResponse> {
   return requestJson<QueryResponse>("/api/query", {
     method: "POST",
     body: JSON.stringify(payload),
+    ...init,
   });
 }

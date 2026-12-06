@@ -1,4 +1,4 @@
-import { Alert, Space, Tag, Typography } from "antd";
+import { Alert, Button, Space, Tag, Typography } from "antd";
 import type { ErrorCategory, StructuredError } from "../types/api";
 
 const CATEGORY_LABELS: Record<ErrorCategory, string> = {
@@ -22,6 +22,13 @@ const ALERT_TYPES: Record<ErrorCategory, "error" | "warning"> = {
   system_error: "error",
 };
 
+const CATEGORY_HINTS: Record<ErrorCategory, string> = {
+  security_violation: "该请求已被安全策略拦截，请调整问题后重试。",
+  repairable: "该错误属于可修复类型，可重试或调整问题。",
+  execution_limit: "已触发执行限制，可缩小查询范围或稍后重试。",
+  system_error: "服务暂时异常，可稍后重试。",
+};
+
 const DETAIL_LABELS: Record<string, string> = {
   blocked_tables: "被拦截的表",
   allowed_tables: "允许访问的表",
@@ -40,10 +47,11 @@ function formatDetailValue(value: unknown): string | null {
 
 interface ErrorAlertProps {
   error: StructuredError;
+  onRetry?: () => void;
 }
 
 /** 结构化错误展示：错误码、类别与可读的少量细节，不倾倒内部 JSON。 */
-export function ErrorAlert({ error }: ErrorAlertProps) {
+export function ErrorAlert({ error, onRetry }: ErrorAlertProps) {
   const detailLines = Object.entries(error.details)
     .map(([key, value]) => {
       const formatted = formatDetailValue(value);
@@ -58,6 +66,7 @@ export function ErrorAlert({ error }: ErrorAlertProps) {
       type={ALERT_TYPES[error.category]}
       showIcon
       message={error.message}
+      action={onRetry ? <Button size="small" onClick={onRetry}>重试</Button> : undefined}
       description={
         <Space direction="vertical" size={6} style={{ width: "100%" }}>
           <Space wrap size={[8, 8]}>
@@ -74,6 +83,7 @@ export function ErrorAlert({ error }: ErrorAlertProps) {
               ))}
             </Space>
           ) : null}
+          <Typography.Text type="secondary">{CATEGORY_HINTS[error.category]}</Typography.Text>
         </Space>
       }
     />

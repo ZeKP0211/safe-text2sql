@@ -1,4 +1,4 @@
-import { Alert, Card, Empty, Skeleton, Space, Tag, Typography } from "antd";
+import { Alert, Button, Card, Empty, Skeleton, Space, Tag, Typography } from "antd";
 import type { ChartType, PipelineStatus, QueryResponse } from "../types/api";
 import type { RequestFailure } from "../types/ui";
 import { ErrorAlert } from "./ErrorAlert";
@@ -24,28 +24,35 @@ interface ResultSectionProps {
   loading: boolean;
   response: QueryResponse | null;
   failure: RequestFailure | null;
+  onRetry?: () => void;
 }
 
 /** 查询结果区：状态标签、错误/截断提示、SQL、结果表格。 */
-export function ResultSection({ loading, response, failure }: ResultSectionProps) {
+export function ResultSection({ loading, response, failure, onRetry }: ResultSectionProps) {
   return (
     <Card title="查询结果">
       {loading ? <Skeleton active paragraph={{ rows: 6 }} /> : null}
 
       {!loading && failure ? (
-        <Alert type="error" showIcon message={failure.message} description={failure.detail} />
+        <Alert
+          type="error"
+          showIcon
+          message={failure.message}
+          description={failure.detail}
+          action={onRetry ? <Button size="small" onClick={onRetry}>重试</Button> : undefined}
+        />
       ) : null}
 
       {!loading && !response && !failure ? (
         <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="输入问题后点击查询，或选择上方示例问题" />
       ) : null}
 
-      {!loading && response ? <ResponseDetail response={response} /> : null}
+      {!loading && response ? <ResponseDetail response={response} onRetry={onRetry} /> : null}
     </Card>
   );
 }
 
-function ResponseDetail({ response }: { response: QueryResponse }) {
+function ResponseDetail({ response, onRetry }: { response: QueryResponse; onRetry?: () => void }) {
   const statusMeta = STATUS_META[response.status];
   const data = response.data ?? null;
   const error = response.error ?? null;
@@ -60,7 +67,7 @@ function ResponseDetail({ response }: { response: QueryResponse }) {
         <Tag>{response.trace_id}</Tag>
       </Space>
 
-      {error ? <ErrorAlert error={error} /> : null}
+      {error ? <ErrorAlert error={error} onRetry={response.status === "failed" ? onRetry : undefined} /> : null}
 
       <Warnings
         warnings={response.risk_warnings}

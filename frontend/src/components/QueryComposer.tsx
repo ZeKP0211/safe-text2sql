@@ -1,20 +1,14 @@
 import { Button, Input, Space, Tooltip, Typography } from "antd";
+import type { ExampleItem } from "../lib/exampleQuestions";
 import type { MockScenarioName } from "../types/api";
-
-const SCENARIO_LABELS: Record<MockScenarioName, string> = {
-  normal_query: "普通查询",
-  chart_query: "图表查询",
-  security_blocked: "安全拦截",
-  repaired_success: "修复成功",
-};
 
 interface QueryComposerProps {
   question: string;
   selectedScenario: MockScenarioName | null;
-  scenarios: Record<MockScenarioName, string> | null;
+  examples: ExampleItem[];
   loading: boolean;
   onQuestionChange: (value: string) => void;
-  onScenarioSelect: (scenario: MockScenarioName, prompt: string) => void;
+  onExampleSelect: (item: ExampleItem) => void;
   onSubmit: () => void;
 }
 
@@ -22,10 +16,10 @@ interface QueryComposerProps {
 export function QueryComposer({
   question,
   selectedScenario,
-  scenarios,
+  examples,
   loading,
   onQuestionChange,
-  onScenarioSelect,
+  onExampleSelect,
   onSubmit,
 }: QueryComposerProps) {
   const canSubmit = !loading && question.trim().length > 0;
@@ -34,21 +28,17 @@ export function QueryComposer({
     <Space direction="vertical" size="middle" style={{ width: "100%" }}>
       <Space wrap size={[8, 8]}>
         <Typography.Text type="secondary">示例问题：</Typography.Text>
-        {scenarios ? (
-          (Object.entries(scenarios) as Array<[MockScenarioName, string]>).map(([key, prompt]) => (
-            <Tooltip key={key} title={prompt}>
-              <Button
-                size="small"
-                type={selectedScenario === key ? "primary" : "default"}
-                onClick={() => onScenarioSelect(key, prompt)}
-              >
-                {SCENARIO_LABELS[key]}
-              </Button>
-            </Tooltip>
-          ))
-        ) : (
-          <Typography.Text type="secondary">后端未连接，示例问题不可用</Typography.Text>
-        )}
+        {examples.map((item) => (
+          <Tooltip key={item.key} title={item.question}>
+            <Button
+              size="small"
+              type={item.scenario !== null && selectedScenario === item.scenario ? "primary" : "default"}
+              onClick={() => onExampleSelect(item)}
+            >
+              {item.label}
+            </Button>
+          </Tooltip>
+        ))}
       </Space>
 
       <Input.TextArea

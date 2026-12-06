@@ -39,3 +39,12 @@
 - 新增：修复记录折叠面板，逐轮展示失败 SQL（红色）与修复后 SQL，两轮修复顺序可见
 - 变更：`SqlPanel` 增加 `title` 参数，供修复对比复用
 - 验收：`tsc --noEmit` 通过；轨迹渲染自检 19 项通过（10 步 / 5 步 / 3 步、乱序排序、空轨迹、修复轮次与蓝色重试节点）；`npm run build` 待本地复核
+
+## 2026-12-06 · C30 完整交互
+
+- 新增：`src/hooks/useQueryHistory.ts` 与 `src/lib/history.ts` 会话级查询历史（最多 10 条，同问题同场景合并，刷新清空）
+- 新增：`src/components/HistoryList.tsx` 历史列表，点击回填问题与场景
+- 新增：请求超时控制（60 秒中止）与失败/业务失败「重试」按钮，避免无限 loading
+- 新增：后端离线时的兜底示例问题（`src/lib/exampleQuestions.ts`），示例问题改由页面统一装配
+- 变更：`executeQuery` 支持传入 `RequestInit`（用于 abort），`useQueryRunner.run` 返回结局供历史记录
+- 验收：`tsc --noEmit` 通过；历史合并与异常态渲染自检 19 项通过；`npm run build` 待本地复核
