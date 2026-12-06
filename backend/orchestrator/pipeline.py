@@ -1,18 +1,31 @@
-"""Central PipelineOrchestrator implementing BasePipelineOrchestrator (A11 + A23).
+"""Central PipelineOrchestrator implementing BasePipelineOrchestrator (A11 + A23 + A30 + A31).
 
-Integration Point 1 (end of Week 2) scope:
-- Strictly orchestrates the 5-stage linear pipeline in no-repair mode:
-  SchemaProvider -> SQLGenerator -> SQLValidator -> QueryExecutor -> ResultPresenter
-- Reserves constructor injection hooks for `sql_repairer` and `trace_recorder` (activated in
-  Phase 3 tasks A30 & A31) without coupling to any concrete stage, LLM SDK, or database driver.
-- Ensures per-request state isolation, uniform status/error mapping, and structured TraceEvents.
+Controlled Feedback State Machine (A30):
+1. Runs `SchemaProvider -> SQLGenerator` once (attempt=0).
+2. Enters the bounded validate-execute loop:
+   `SQLValidator -> QueryExecutor`
+   - If `SQLValidator` or `QueryExecutor` returns `StageStatus.BLOCKED` (security violation
+     or `QUERY_TIMEOUT`), immediately terminates with `PipelineStatus.BLOCKED` (NEVER repairs).
+   - If `SQLValidator` or `QueryExecutor` returns `StageStatus.FAILED` with a repairable error
+     (`error.is_repairable == True`) AND `sql_repairer` is configured:
+     - If `repair_count < max_repair_attempts` (hard-capped at <= 2):
+       invokes `SQLRepairer`, records `RepairRecord(attempt=1..2)`, clears `validated_sql`,
+       and **unconditionally routes back to `SQLValidator`** (mandatory post-repair re-check).
+     - If `repair_count >= max_repair_attempts` (budget exhausted after >= 1 repair):
+       terminates with `PipelineStatus.FAILED` and `ErrorCode.MAX_REPAIR_EXCEEDED`.
+   - Non-repairable failures (`LLM_ERROR`, `DATABASE_ERROR`, `INTERNAL_ERROR`, repairer failure)
+     terminate immediately with `PipelineStatus.FAILED`.
+3. On successful execution, runs `ResultPresenter` and returns `PipelineStatus.SUCCESS`.
+
+Observability & Concurrency Isolation (A31 + A32):
+- Each `run(request)` creates a brand-new `QueryContext` and (by default) a dedicated
+  `TraceRecorder` instance, guaranteeing strict isolation across concurrent requests.
 """
 
 from __future__ import annotations
 
 import time
-from datetime import datetime, timezone
-from typing import Optional
+from typing import Callable, Optional
 
 from backend.contracts import (
     BasePipelineOrchestrator,
@@ -23,16 +36,20 @@ from backend.contracts import (
     QueryContext,
     QueryRequest,
     QueryResponse,
+    RepairRecord,
     StageName,
     StageResult,
     StageStatus,
     StructuredError,
-    TraceEvent,
 )
+from backend.observability import TraceRecorder
+
+# Architectural invariant (Plan §3.1 & A30): at most 2 controlled repair attempts after generation.
+HARD_MAX_REPAIR_ATTEMPTS = 2
 
 
 class PipelineOrchestrator(BasePipelineOrchestrator):
-    """Central orchestrator coordinating injected BaseStage instances via QueryContext."""
+    """Central orchestrator with bounded SQL repair feedback loop and per-request tracing."""
 
     def __init__(
         self,
@@ -44,51 +61,44 @@ class PipelineOrchestrator(BasePipelineOrchestrator):
         result_presenter: BaseStage,
         sql_repairer: Optional[BaseStage] = None,
         trace_recorder: Optional[BaseTraceRecorder] = None,
-        max_repair_attempts: int = 0,
+        trace_recorder_factory: Optional[Callable[[], BaseTraceRecorder]] = None,
+        max_repair_attempts: Optional[int] = None,
     ) -> None:
         self._schema_provider = schema_provider
         self._sql_generator = sql_generator
         self._sql_validator = sql_validator
         self._query_executor = query_executor
         self._result_presenter = result_presenter
-        # Reserved for Phase 3 (A30 bounded repair loop & A31 TraceRecorder).
         self._sql_repairer = sql_repairer
-        self._trace_recorder = trace_recorder
-        self._max_repair_attempts = max(0, int(max_repair_attempts))
+        self._shared_trace_recorder = trace_recorder
+        self._trace_recorder_factory = trace_recorder_factory
+
+        if max_repair_attempts is None:
+            resolved_max = HARD_MAX_REPAIR_ATTEMPTS if sql_repairer is not None else 0
+        else:
+            resolved_max = max(0, min(int(max_repair_attempts), HARD_MAX_REPAIR_ATTEMPTS))
+        self._max_repair_attempts = resolved_max if sql_repairer is not None else 0
+
+    def _resolve_trace_recorder(self) -> BaseTraceRecorder:
+        if self._trace_recorder_factory is not None:
+            return self._trace_recorder_factory()
+        if self._shared_trace_recorder is not None:
+            return self._shared_trace_recorder
+        return TraceRecorder()
 
     def run(self, request: QueryRequest) -> QueryResponse:
         started_perf = time.perf_counter()
+        recorder = self._resolve_trace_recorder()
         context = QueryContext(
             request=request,
             dialect=request.dialect,
             max_repair_attempts=self._max_repair_attempts,
         )
 
-        ordered_stages: list[BaseStage] = [
-            self._schema_provider,
-            self._sql_generator,
-            self._sql_validator,
-            self._query_executor,
-            self._result_presenter,
-        ]
-
-        final_status = PipelineStatus.SUCCESS
-        for stage in ordered_stages:
-            stage_result = self._execute_stage(context, stage, attempt=0)
-            if stage_result.status == StageStatus.BLOCKED:
-                final_status = PipelineStatus.BLOCKED
-                if stage_result.error is not None:
-                    context.last_error = stage_result.error
-                break
-            if stage_result.status == StageStatus.FAILED:
-                final_status = PipelineStatus.FAILED
-                if stage_result.error is not None:
-                    context.last_error = stage_result.error
-                break
-
+        final_status = self._run_state_machine(context, recorder)
         total_duration_ms = round((time.perf_counter() - started_perf) * 1000.0, 3)
 
-        # Expose validated SQL when available, otherwise candidate SQL for audit/debugging.
+        # Expose validated SQL when available, otherwise last candidate SQL for audit/debugging.
         sql_for_response = context.validated_sql or context.candidate_sql
         data_for_response = (
             context.presentation if final_status == PipelineStatus.SUCCESS else None
@@ -113,25 +123,186 @@ class PipelineOrchestrator(BasePipelineOrchestrator):
             trace=list(context.trace_events),
         )
 
+    def _run_state_machine(
+        self, context: QueryContext, recorder: BaseTraceRecorder
+    ) -> PipelineStatus:
+        # Phase 1: SchemaProvider -> SQLGenerator (attempt=0, non-repairable)
+        for init_stage in (self._schema_provider, self._sql_generator):
+            res = self._execute_stage(context, recorder, init_stage, attempt=0)
+            if res.status == StageStatus.BLOCKED:
+                self._capture_error(context, res)
+                return PipelineStatus.BLOCKED
+            if res.status == StageStatus.FAILED:
+                self._capture_error(context, res)
+                return PipelineStatus.FAILED
+
+        # Phase 2: Bounded Validate -> Execute -> (optional Repair -> Validate) loop
+        current_attempt = 0
+        while True:
+            # Mandatory validation before ANY execution (both initial and post-repair).
+            val_res = self._execute_stage(
+                context, recorder, self._sql_validator, attempt=current_attempt
+            )
+            if val_res.status == StageStatus.BLOCKED:
+                self._capture_error(context, val_res)
+                return PipelineStatus.BLOCKED
+
+            if val_res.status == StageStatus.FAILED:
+                self._capture_error(context, val_res)
+                should_continue, terminal_status = self._try_controlled_repair(
+                    context,
+                    recorder,
+                    failed_stage=StageName.SQL_VALIDATOR,
+                )
+                if not should_continue:
+                    return terminal_status
+                current_attempt = context.repair_count
+                continue
+
+            # Clear warnings from any earlier failed execution attempt before running executor.
+            context.risk_warnings = []
+            exec_res = self._execute_stage(
+                context, recorder, self._query_executor, attempt=current_attempt
+            )
+            if exec_res.status == StageStatus.BLOCKED:
+                self._capture_error(context, exec_res)
+                return PipelineStatus.BLOCKED
+
+            if exec_res.status == StageStatus.FAILED:
+                self._capture_error(context, exec_res)
+                should_continue, terminal_status = self._try_controlled_repair(
+                    context,
+                    recorder,
+                    failed_stage=StageName.QUERY_EXECUTOR,
+                )
+                if not should_continue:
+                    return terminal_status
+                current_attempt = context.repair_count
+                continue
+
+            # Execution succeeded -> proceed to presentation.
+            break
+
+        # Phase 3: ResultPresenter
+        pres_res = self._execute_stage(
+            context, recorder, self._result_presenter, attempt=current_attempt
+        )
+        if pres_res.status == StageStatus.BLOCKED:
+            self._capture_error(context, pres_res)
+            return PipelineStatus.BLOCKED
+        if pres_res.status == StageStatus.FAILED:
+            self._capture_error(context, pres_res)
+            return PipelineStatus.FAILED
+
+        return PipelineStatus.SUCCESS
+
+    def _try_controlled_repair(
+        self,
+        context: QueryContext,
+        recorder: BaseTraceRecorder,
+        *,
+        failed_stage: StageName,
+    ) -> tuple[bool, PipelineStatus]:
+        """Decide whether a failed stage may enter SQLRepairer under strict safety bounds.
+
+        Returns `(should_continue_to_validator, terminal_status_if_stopping)`.
+        """
+        trigger_error = context.last_error
+        if trigger_error is None:
+            return False, PipelineStatus.FAILED
+
+        # Hard safety rule: security violations, timeouts, and system errors NEVER repair.
+        if trigger_error.code.is_security_violation or trigger_error.code == ErrorCode.QUERY_TIMEOUT:
+            return False, PipelineStatus.BLOCKED
+        if not trigger_error.is_repairable:
+            return False, PipelineStatus.FAILED
+
+        # No-repair mode (Integration Point 1 / sql_repairer omitted / max_repair_attempts == 0).
+        if self._sql_repairer is None or self._max_repair_attempts <= 0:
+            return False, PipelineStatus.FAILED
+
+        # Bounded repair budget exhausted after previous attempt(s).
+        if context.repair_count >= self._max_repair_attempts:
+            context.last_error = StructuredError(
+                code=ErrorCode.MAX_REPAIR_EXCEEDED,
+                message=(
+                    f"SQL 自动修复已达到最大重试次数（{self._max_repair_attempts} 次），"
+                    "仍未能通过校验或执行。"
+                ),
+                stage=failed_stage.value,
+                details={
+                    "max_repair_attempts": self._max_repair_attempts,
+                    "repair_count": context.repair_count,
+                    "last_error_code": trigger_error.code.value,
+                    "last_error_message": trigger_error.message,
+                },
+            )
+            return False, PipelineStatus.FAILED
+
+        next_attempt = context.repair_count + 1
+        failed_sql = (context.candidate_sql or context.validated_sql or "").strip()
+        repair_input_summary = f"attempt={next_attempt}, error={trigger_error.code.value}"
+
+        # Clear validated_sql before invoking repairer so stale SQL can never be executed.
+        context.validated_sql = None
+        context.execution_result = None
+
+        repair_res = self._execute_stage(
+            context,
+            recorder,
+            self._sql_repairer,
+            attempt=next_attempt,
+            input_summary_override=repair_input_summary,
+        )
+
+        if repair_res.status == StageStatus.BLOCKED:
+            self._capture_error(context, repair_res)
+            return False, PipelineStatus.BLOCKED
+
+        if repair_res.status != StageStatus.SUCCESS or not (context.candidate_sql or "").strip():
+            self._capture_error(context, repair_res)
+            return False, PipelineStatus.FAILED
+
+        repaired_sql = context.candidate_sql.strip()
+        # Belt-and-suspenders: force re-validation even if a custom repairer set validated_sql.
+        context.validated_sql = None
+        context.repair_count = next_attempt
+        context.repair_history.append(
+            RepairRecord(
+                attempt=next_attempt,
+                failed_sql=failed_sql,
+                error_code=trigger_error.code,
+                error_message=trigger_error.message,
+                repaired_sql=repaired_sql,
+            )
+        )
+        return True, PipelineStatus.SUCCESS
+
+    @staticmethod
+    def _capture_error(context: QueryContext, result: StageResult) -> None:
+        if result.error is not None:
+            context.last_error = result.error
+
     def _execute_stage(
         self,
         context: QueryContext,
+        recorder: BaseTraceRecorder,
         stage: BaseStage,
         *,
         attempt: int = 0,
+        input_summary_override: Optional[str] = None,
     ) -> StageResult:
-        input_summary = self._summarize_stage_input(context, stage.name)
-        step_index = len(context.trace_events) + 1
-        started_at = datetime.now(timezone.utc).isoformat()
-        stage_start = time.perf_counter()
-
-        if self._trace_recorder is not None:
-            step_index = self._trace_recorder.start_stage(
-                context.trace_id,
-                stage.name,
-                attempt=attempt,
-                input_summary=input_summary,
-            )
+        input_summary = (
+            input_summary_override
+            if input_summary_override is not None
+            else self._summarize_stage_input(context, stage.name)
+        )
+        step_index = recorder.start_stage(
+            context.trace_id,
+            stage.name,
+            attempt=attempt,
+            input_summary=input_summary,
+        )
 
         try:
             result = stage.run(context)
@@ -150,31 +321,13 @@ class PipelineOrchestrator(BasePipelineOrchestrator):
                 error=error,
             )
 
-        duration_ms = round((time.perf_counter() - stage_start) * 1000.0, 3)
-
-        if self._trace_recorder is not None:
-            event = self._trace_recorder.end_stage(
-                step_index,
-                status=result.status,
-                output_summary=result.output_summary,
-                error=result.error,
-                metadata=result.metadata,
-            )
-        else:
-            event = TraceEvent(
-                trace_id=context.trace_id,
-                step_index=step_index,
-                stage=stage.name,
-                status=result.status,
-                attempt=attempt,
-                started_at=started_at,
-                duration_ms=duration_ms,
-                input_summary=input_summary,
-                output_summary=result.output_summary,
-                error=result.error,
-                metadata=dict(result.metadata),
-            )
-
+        event = recorder.end_stage(
+            step_index,
+            status=result.status,
+            output_summary=result.output_summary,
+            error=result.error,
+            metadata=result.metadata,
+        )
         context.trace_events.append(event)
         return result
 
@@ -188,6 +341,9 @@ class PipelineOrchestrator(BasePipelineOrchestrator):
             return (context.candidate_sql or "")[:300]
         if stage_name == StageName.QUERY_EXECUTOR:
             return f"readonly=True, max_rows={context.request.max_rows}"
+        if stage_name == StageName.SQL_REPAIRER:
+            code = context.last_error.code.value if context.last_error else "UNKNOWN"
+            return f"attempt={context.repair_count + 1}, error={code}"
         if stage_name == StageName.RESULT_PRESENTER:
             if context.execution_result is None:
                 return "no execution result"

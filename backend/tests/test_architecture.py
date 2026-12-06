@@ -178,6 +178,28 @@ def test_adapters_layer_does_not_depend_on_stages_orchestrator_or_api() -> None:
     assert not violations, "Adapters layer boundary violated:\n" + "\n".join(violations)
 
 
+def test_observability_layer_stays_pure() -> None:
+    forbidden_prefixes = (
+        "backend.stages",
+        "backend.orchestrator",
+        "backend.adapters",
+        "backend.api",
+        "backend.stubs",
+        "backend.bootstrap",
+    )
+    violations: list[str] = []
+    for py_file in _iter_python_files(BACKEND_ROOT / "observability"):
+        for mod in _extract_imports(py_file):
+            if any(_matches_module_prefix(mod, pref) for pref in forbidden_prefixes):
+                violations.append(f"observability/{py_file.name} imports forbidden module '{mod}'")
+            if _top_level_package(mod) in FORBIDDEN_CONCRETE_DRIVERS:
+                violations.append(
+                    f"observability/{py_file.name} imports forbidden concrete driver '{mod}'"
+                )
+
+    assert not violations, "Observability layer boundary violated:\n" + "\n".join(violations)
+
+
 def test_architecture_guard_resolves_relative_and_package_imports(tmp_path: Path) -> None:
     """Self-test ensuring relative imports and package-level adapter imports cannot bypass the guard."""
     stages_dir = tmp_path / "backend" / "stages"
