@@ -25,12 +25,31 @@ interface ResultSectionProps {
   response: QueryResponse | null;
   failure: RequestFailure | null;
   onRetry?: () => void;
+  /** 历史快照模式：给出记录时间，渲染「非实时结果」提示条。 */
+  historical?: { at: number };
 }
 
 /** 查询结果区：状态标签、错误/截断提示、SQL、结果表格。 */
-export function ResultSection({ loading, response, failure, onRetry }: ResultSectionProps) {
+export function ResultSection({
+  loading,
+  response,
+  failure,
+  onRetry,
+  historical,
+}: ResultSectionProps) {
   return (
     <Card title="查询结果">
+      {historical ? (
+        <Alert
+          type="info"
+          showIcon
+          style={{ marginBottom: 12 }}
+          message={`正在查看历史快照 · ${new Date(historical.at).toLocaleString("zh-CN", {
+            hour12: false,
+          })} · 非实时结果`}
+        />
+      ) : null}
+
       {loading ? <Skeleton active paragraph={{ rows: 6 }} /> : null}
 
       {!loading && failure ? (

@@ -1,5 +1,7 @@
 import type {
   HealthResponse,
+  HistoryDetail,
+  HistoryListResponse,
   MockScenariosResponse,
   QueryRequest,
   QueryResponse,
@@ -23,6 +25,15 @@ async function requestJson<T>(path: string, init?: RequestInit): Promise<T> {
   return (await response.json()) as T;
 }
 
+/** 无响应体的请求（当前只有历史清空的 204）。 */
+async function requestVoid(path: string, init?: RequestInit): Promise<void> {
+  const response = await fetch(`${API_BASE_URL}${path}`, init);
+  if (!response.ok) {
+    const detail = await response.text();
+    throw new Error(`HTTP ${response.status}: ${detail || response.statusText}`);
+  }
+}
+
 export function fetchHealth(): Promise<HealthResponse> {
   return requestJson<HealthResponse>("/health");
 }
@@ -40,4 +51,19 @@ export function executeQuery(
     body: JSON.stringify(payload),
     ...init,
   });
+}
+
+/** C30：拉取持久化历史列表（摘要）。 */
+export function fetchHistory(limit = 20): Promise<HistoryListResponse> {
+  return requestJson<HistoryListResponse>(`/api/history?limit=${limit}`);
+}
+
+/** C30：按 id 取完整快照，用于回看而不重新执行。 */
+export function fetchHistoryDetail(recordId: string): Promise<HistoryDetail> {
+  return requestJson<HistoryDetail>(`/api/history/${encodeURIComponent(recordId)}`);
+}
+
+/** C30：清空服务端历史。 */
+export function clearHistory(): Promise<void> {
+  return requestVoid("/api/history", { method: "DELETE" });
 }
