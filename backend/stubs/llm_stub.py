@@ -36,6 +36,13 @@ PRESET_SQL_RESPONSES: dict[str, str] = {
         "GROUP BY quarter "
         "ORDER BY quarter ASC;"
     ),
+    # C33 冒烟专用：9 路笛卡尔积（12^9 组合），在默认 5 s 查询超时下必然触发 QUERY_TIMEOUT。
+    "slow_scan_sql": (
+        "SELECT COUNT(*) AS total_combinations "
+        "FROM sales_records sr1, sales_records sr2, sales_records sr3, "
+        "sales_records sr4, sales_records sr5, sales_records sr6, "
+        "sales_records sr7, sales_records sr8, sales_records sr9;"
+    ),
 }
 
 
@@ -116,6 +123,23 @@ class StubLLMAdapter(BaseLLMAdapter):
     def _route_default_sql(cls, prompt: str) -> str:
         focus = cls._extract_focus_text(prompt)
         lower = focus.lower()
+        prompt_lower = prompt.lower()
+
+        # C33 合流冒烟（docs/demo/c33-repair-smoke.ps1）的两个确定性场景。
+        # 必须排在通用 repair 分支之前：否则修复请求会被下面那行无条件改成合法 SQL，
+        # 「两次修复失败」与「运行时超时」都无法复现。
+        if "repair_exhaust" in prompt_lower or "两次修复失败" in prompt:
+            return PRESET_SQL_RESPONSES["syntax_error_sql"]
+        if "timeout_probe" in prompt_lower or "超时探针" in prompt:
+            return PRESET_SQL_RESPONSES["slow_scan_sql"]
+        # 修复产出越权 SQL：首次生成给可修复的坏 SQL，修复回合给越权查询，
+        # 用于验证「修复候选 SQL 必须重新校验、安全违规直接拦截且不执行」。
+        # 触发词刻意不含「修复」二字，避免首次生成就被判定成修复回合。
+        if "unsafe_repair" in prompt_lower or "越权注入" in prompt:
+            if "repair" in prompt_lower or "修复" in prompt:
+                return PRESET_SQL_RESPONSES["malicious_sql"]
+            return PRESET_SQL_RESPONSES["syntax_error_sql"]
+
         if "repair" in prompt.lower() or "修复" in prompt:
             return PRESET_SQL_RESPONSES["repaired_sql"]
         if any(k in lower for k in ("drop", "delete", "salary_secrets", "删除", "银行卡")):

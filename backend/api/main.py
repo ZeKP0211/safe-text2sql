@@ -10,7 +10,9 @@ Switch modes via environment variable:
 
 from __future__ import annotations
 
+import os
 from typing import Optional
+from urllib.parse import urlparse
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
@@ -18,6 +20,23 @@ from fastapi.middleware.cors import CORSMiddleware
 from backend.bootstrap import create_orchestrator, get_mock_scenario_prompts
 from backend.config import AppSettings, get_settings
 from backend.contracts import BasePipelineOrchestrator, QueryRequest, QueryResponse
+
+DEFAULT_LLM_ENDPOINT = "https://api.openai.com/v1"
+
+
+def _llm_endpoint_host() -> str:
+    """Expose which LLM endpoint the adapter will actually call (no secrets).
+
+    ``--env-file`` uses ``load_dotenv(override=False)``: an ``OPENAI_BASE_URL`` already
+    present in the shell silently wins over ``.env``. Surfacing the effective host in
+    ``/health`` makes that mismatch visible instead of showing up as an opaque 403.
+    """
+    raw = os.getenv("OPENAI_BASE_URL", "").strip() or DEFAULT_LLM_ENDPOINT
+    try:
+        parsed = urlparse(raw if "//" in raw else f"//{raw}")
+        return parsed.netloc or raw
+    except ValueError:
+        return raw
 
 
 def create_app(
@@ -53,6 +72,9 @@ def create_app(
             "use_mock_pipeline": resolved_settings.use_mock_pipeline,
             "db_provider": resolved_settings.db_provider,
             "llm_provider": resolved_settings.llm_provider,
+            "llm_model": resolved_settings.llm_model,
+            "llm_endpoint": _llm_endpoint_host(),
+            "llm_key_configured": bool(os.getenv("OPENAI_API_KEY", "").strip()),
         }
 
     @app.get("/api/mock-scenarios")
