@@ -1,20 +1,15 @@
 import { Alert, Card, Empty, Skeleton, Space, Tag, Typography } from "antd";
-import type { ChartType, ErrorCategory, PipelineStatus, QueryResponse } from "../types/api";
+import type { ChartType, PipelineStatus, QueryResponse } from "../types/api";
 import type { RequestFailure } from "../types/ui";
+import { ErrorAlert } from "./ErrorAlert";
 import { ResultViewer } from "./ResultViewer";
 import { SqlPanel } from "./SqlPanel";
+import { Warnings } from "./Warnings";
 
 const STATUS_META: Record<PipelineStatus, { color: string; label: string }> = {
   success: { color: "green", label: "成功" },
   blocked: { color: "red", label: "已拦截" },
   failed: { color: "orange", label: "查询失败" },
-};
-
-const CATEGORY_LABELS: Record<ErrorCategory, string> = {
-  security_violation: "安全违规",
-  repairable: "可修复",
-  execution_limit: "执行限制",
-  system_error: "系统错误",
 };
 
 const CHART_LABELS: Record<ChartType, string> = {
@@ -64,25 +59,17 @@ function ResponseDetail({ response }: { response: QueryResponse }) {
         <Tag>{response.trace_id}</Tag>
       </Space>
 
-      {error ? (
-        <Alert
-          type={response.status === "blocked" ? "error" : "warning"}
-          showIcon
-          message={error.message}
-          description={
-            <Space wrap size={[8, 8]}>
-              <Tag>{error.code}</Tag>
-              <Tag>{CATEGORY_LABELS[error.category]}</Tag>
-            </Space>
-          }
-        />
-      ) : null}
+      {error ? <ErrorAlert error={error} /> : null}
 
-      {data?.truncated ? (
-        <Alert type="warning" showIcon message={`结果已截断，当前仅展示前 ${data.rows.length} 行`} />
-      ) : null}
+      <Warnings
+        warnings={response.risk_warnings}
+        truncated={data?.truncated ?? false}
+        rowCount={data?.rows.length ?? 0}
+      />
 
-      {response.sql ? <SqlPanel sql={response.sql} /> : null}
+      {response.sql ? (
+        <SqlPanel sql={response.sql} tone={response.status === "blocked" ? "danger" : "default"} />
+      ) : null}
 
       {data ? <ResultViewer key={response.trace_id} data={data} /> : null}
 

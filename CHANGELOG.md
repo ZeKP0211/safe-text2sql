@@ -24,3 +24,11 @@
 - 新增：`src/components/ResultViewer.tsx` 提供表格/图表切换，无 `echarts_option` 时不显示切换器，图表异常回退表格并可重试
 - 变更：`ResultSection` 改用 `ResultViewer`，按 `trace_id` 重置视图
 - 验收：`tsc --noEmit` 通过；表格/图表渲染自检 19 项通过；echarts SSR 渲染验证 `chart_query`、`repaired_success` 两个 Mock 配置可出图；`npm run build` 待本地复核
+
+## 2026-12-06 · C22 SQL 与安全状态展示
+
+- 新增：`src/lib/sqlTokens.ts` 极简 SQL 分词（关键字/字符串/数字/注释），只产出文本片段，不拼接 HTML
+- 新增：`src/components/ErrorAlert.tsx` 展示错误类别、错误码、阶段与受限的可读细节（拦截表 / 允许表 / 超时阈值）
+- 新增：`src/components/Warnings.tsx` 风险标签按 low/medium/high 着色，详情放 Tooltip；截断警告并入该组件
+- 变更：`SqlPanel` 基于分词结果着色，被拦截 SQL 使用红色背景与「被拦截的 SQL」标题
+- 验收：`tsc --noEmit` 通过；分词 + 渲染自检 27 项通过（含 `blocked` 细节、`QUERY_TIMEOUT`、`LLM_ERROR`、截断回归）；`npm run build` 待本地复核
