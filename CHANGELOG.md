@@ -9,3 +9,10 @@
 - 新增：FastAPI `/api/query`、`/health`、`/api/mock-scenarios`；`backend/bootstrap.py` 集中装配 Mock / 真实切换
 - 新增：前端 Vite + React 18 + TS + antd 骨架、`src/types/api.ts`、`src/api/client.ts`
 - 验收：`python -m pytest -q` 14 passed；`tsc --noEmit` 通过；4 个 Mock 场景接口可用
+
+## 2026-12-06 · C13 查询工作台
+
+- 新增：`src/pages/QueryWorkbench.tsx`、`src/components/{QueryComposer,SqlPanel,ResultTable,ResultSection}.tsx`、`src/hooks/{useBackendMeta,useQueryRunner}.ts`、`src/types/ui.ts`
+- 变更：`App.tsx` 改为查询台布局（页头健康状态 + 工作台），移除 JSON 联调视图与 "Phase 0 Skeleton" 文案
+- 变更：结果区按契约渲染 `status` / `error.category` / `data.columns` / `truncated`，缺值显示 `NULL`，`blocked` 不渲染表格但保留 SQL
+- 验收：`tsc --noEmit` 通过；4 场景 + 空结果 + 截断 + 网络失败的渲染自检全部通过；`pytest backend/tests/test_architecture.py -q` 5 passed；`npm run build` 待本地复核

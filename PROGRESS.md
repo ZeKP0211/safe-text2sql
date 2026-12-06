@@ -15,8 +15,8 @@
 
 ## C · 前端
 
-- 现状：C00–C12 完成——Mock API 可用，前端骨架（Vite + React 18 + TS + antd）可启动，`App.tsx` 仍是 JSON 联调页
-- 下一步：C13 查询工作台（输入 / 示例 / 加载 / SQL / 表格 / 失败 / 空态），分支 `feat/c-13-query-workbench`
+- 现状：C00–C13 完成——查询工作台可展示 4 个 Mock 场景（输入 / 示例 / 加载 / SQL / 表格 / 失败 / 空态 / 截断），分支 `feat/c-13-query-workbench`
+- 下一步：C21 ECharts 组件（表格与图表切换）；`truncated`、空结果分支待 C24 接真实管道后回归
 
 ## C · 后端扩展
 
