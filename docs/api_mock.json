@@ -1,0 +1,1171 @@
+{
+  "version": "0.1.0-phase0",
+  "endpoint": {
+    "method": "POST",
+    "path": "/api/query",
+    "mock_switch_env": "USE_MOCK_PIPELINE",
+    "request_schema": {
+      "$defs": {
+        "ChartType": {
+          "description": "Supported frontend presentation / ECharts modes.",
+          "enum": [
+            "table",
+            "bar",
+            "line",
+            "pie"
+          ],
+          "title": "ChartType",
+          "type": "string"
+        }
+      },
+      "description": "Incoming HTTP request contract for POST /api/query.",
+      "properties": {
+        "question": {
+          "maxLength": 1000,
+          "minLength": 1,
+          "title": "Question",
+          "type": "string"
+        },
+        "dialect": {
+          "default": "sqlite",
+          "title": "Dialect",
+          "type": "string"
+        },
+        "max_rows": {
+          "default": 100,
+          "maximum": 1000,
+          "minimum": 1,
+          "title": "Max Rows",
+          "type": "integer"
+        },
+        "preferred_chart": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ChartType"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "mock_scenario": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Optional deterministic scenario selector when USE_MOCK_PIPELINE=true: normal_query | chart_query | security_blocked | repaired_success",
+          "title": "Mock Scenario"
+        }
+      },
+      "required": [
+        "question"
+      ],
+      "title": "QueryRequest",
+      "type": "object"
+    },
+    "response_schema": {
+      "$defs": {
+        "ChartConfig": {
+          "description": "Chart recommendation and ECharts option payload produced by ResultPresenter.",
+          "properties": {
+            "chart_type": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/ChartType"
+                }
+              ],
+              "default": "table"
+            },
+            "title": {
+              "default": "",
+              "title": "Title",
+              "type": "string"
+            },
+            "echarts_option": {
+              "anyOf": [
+                {
+                  "type": "object"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Echarts Option"
+            },
+            "reason": {
+              "default": "",
+              "title": "Reason",
+              "type": "string"
+            }
+          },
+          "title": "ChartConfig",
+          "type": "object"
+        },
+        "ChartType": {
+          "description": "Supported frontend presentation / ECharts modes.",
+          "enum": [
+            "table",
+            "bar",
+            "line",
+            "pie"
+          ],
+          "title": "ChartType",
+          "type": "string"
+        },
+        "ErrorCode": {
+          "description": "Frozen error codes shared across all pipeline stages, API, and frontend.",
+          "enum": [
+            "SQL_SYNTAX_ERROR",
+            "UNKNOWN_COLUMN",
+            "UNKNOWN_TABLE",
+            "DIALECT_INCOMPATIBLE",
+            "RUNTIME_QUERY_ERROR",
+            "NON_SELECT_STATEMENT",
+            "MULTI_STATEMENT_INJECTION",
+            "FORBIDDEN_TABLE_ACCESS",
+            "FORBIDDEN_COLUMN_ACCESS",
+            "SYSTEM_CATALOG_ACCESS",
+            "DANGEROUS_SQL_SYNTAX",
+            "AUTHORIZER_DENIED",
+            "QUERY_TIMEOUT",
+            "MAX_REPAIR_EXCEEDED",
+            "LLM_ERROR",
+            "DATABASE_ERROR",
+            "VALIDATION_ERROR",
+            "INTERNAL_ERROR"
+          ],
+          "title": "ErrorCode",
+          "type": "string"
+        },
+        "PipelineStatus": {
+          "description": "Final outcome of a full pipeline query request.",
+          "enum": [
+            "success",
+            "blocked",
+            "failed"
+          ],
+          "title": "PipelineStatus",
+          "type": "string"
+        },
+        "PresentationResult": {
+          "description": "Frontend-ready normalized table + optional chart configuration.",
+          "properties": {
+            "columns": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Columns",
+              "type": "array"
+            },
+            "rows": {
+              "items": {
+                "type": "object"
+              },
+              "title": "Rows",
+              "type": "array"
+            },
+            "row_count": {
+              "default": 0,
+              "title": "Row Count",
+              "type": "integer"
+            },
+            "truncated": {
+              "default": false,
+              "title": "Truncated",
+              "type": "boolean"
+            },
+            "recommended_chart": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/ChartType"
+                }
+              ],
+              "default": "table"
+            },
+            "chart_config": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/ChartConfig"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            }
+          },
+          "title": "PresentationResult",
+          "type": "object"
+        },
+        "RepairRecord": {
+          "description": "Before/after audit trail for each controlled SQL repair attempt.",
+          "properties": {
+            "attempt": {
+              "minimum": 1,
+              "title": "Attempt",
+              "type": "integer"
+            },
+            "failed_sql": {
+              "title": "Failed Sql",
+              "type": "string"
+            },
+            "error_code": {
+              "$ref": "#/$defs/ErrorCode"
+            },
+            "error_message": {
+              "title": "Error Message",
+              "type": "string"
+            },
+            "repaired_sql": {
+              "title": "Repaired Sql",
+              "type": "string"
+            }
+          },
+          "required": [
+            "attempt",
+            "failed_sql",
+            "error_code",
+            "error_message",
+            "repaired_sql"
+          ],
+          "title": "RepairRecord",
+          "type": "object"
+        },
+        "RiskWarning": {
+          "description": "Heuristic execution plan or cost warning attached to a query.",
+          "properties": {
+            "code": {
+              "title": "Code",
+              "type": "string"
+            },
+            "severity": {
+              "default": "medium",
+              "enum": [
+                "low",
+                "medium",
+                "high"
+              ],
+              "title": "Severity",
+              "type": "string"
+            },
+            "message": {
+              "title": "Message",
+              "type": "string"
+            },
+            "detail": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Detail"
+            }
+          },
+          "required": [
+            "code",
+            "message"
+          ],
+          "title": "RiskWarning",
+          "type": "object"
+        },
+        "StageName": {
+          "description": "Canonical identifiers for the 6 pipeline stages.",
+          "enum": [
+            "schema_provider",
+            "sql_generator",
+            "sql_validator",
+            "query_executor",
+            "sql_repairer",
+            "result_presenter"
+          ],
+          "title": "StageName",
+          "type": "string"
+        },
+        "StageStatus": {
+          "description": "Execution outcome of an individual pipeline stage.",
+          "enum": [
+            "success",
+            "failed",
+            "blocked",
+            "skipped"
+          ],
+          "title": "StageStatus",
+          "type": "string"
+        },
+        "StructuredError": {
+          "description": "Structured error payload exchanged between stages, orchestrator, and API.",
+          "properties": {
+            "code": {
+              "$ref": "#/$defs/ErrorCode"
+            },
+            "message": {
+              "title": "Message",
+              "type": "string"
+            },
+            "stage": {
+              "title": "Stage",
+              "type": "string"
+            },
+            "details": {
+              "title": "Details",
+              "type": "object"
+            }
+          },
+          "required": [
+            "code",
+            "message",
+            "stage"
+          ],
+          "title": "StructuredError",
+          "type": "object"
+        },
+        "TokenUsage": {
+          "description": "LLM token accounting across generation and repair calls.",
+          "properties": {
+            "prompt_tokens": {
+              "default": 0,
+              "title": "Prompt Tokens",
+              "type": "integer"
+            },
+            "completion_tokens": {
+              "default": 0,
+              "title": "Completion Tokens",
+              "type": "integer"
+            },
+            "total_tokens": {
+              "default": 0,
+              "title": "Total Tokens",
+              "type": "integer"
+            }
+          },
+          "title": "TokenUsage",
+          "type": "object"
+        },
+        "TraceEvent": {
+          "description": "Structured per-stage execution event recorded by TraceRecorder.",
+          "properties": {
+            "trace_id": {
+              "title": "Trace Id",
+              "type": "string"
+            },
+            "step_index": {
+              "minimum": 1,
+              "title": "Step Index",
+              "type": "integer"
+            },
+            "stage": {
+              "$ref": "#/$defs/StageName"
+            },
+            "status": {
+              "$ref": "#/$defs/StageStatus"
+            },
+            "attempt": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Attempt",
+              "type": "integer"
+            },
+            "started_at": {
+              "title": "Started At",
+              "type": "string"
+            },
+            "duration_ms": {
+              "default": 0.0,
+              "minimum": 0.0,
+              "title": "Duration Ms",
+              "type": "number"
+            },
+            "input_summary": {
+              "default": "",
+              "title": "Input Summary",
+              "type": "string"
+            },
+            "output_summary": {
+              "default": "",
+              "title": "Output Summary",
+              "type": "string"
+            },
+            "error": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/StructuredError"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "metadata": {
+              "title": "Metadata",
+              "type": "object"
+            }
+          },
+          "required": [
+            "trace_id",
+            "step_index",
+            "stage",
+            "status"
+          ],
+          "title": "TraceEvent",
+          "type": "object"
+        }
+      },
+      "description": "Outgoing HTTP response contract for POST /api/query.",
+      "properties": {
+        "trace_id": {
+          "title": "Trace Id",
+          "type": "string"
+        },
+        "status": {
+          "$ref": "#/$defs/PipelineStatus"
+        },
+        "question": {
+          "title": "Question",
+          "type": "string"
+        },
+        "dialect": {
+          "title": "Dialect",
+          "type": "string"
+        },
+        "sql": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sql"
+        },
+        "data": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PresentationResult"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "error": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/StructuredError"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "risk_warnings": {
+          "items": {
+            "$ref": "#/$defs/RiskWarning"
+          },
+          "title": "Risk Warnings",
+          "type": "array"
+        },
+        "repair_count": {
+          "default": 0,
+          "title": "Repair Count",
+          "type": "integer"
+        },
+        "repair_history": {
+          "items": {
+            "$ref": "#/$defs/RepairRecord"
+          },
+          "title": "Repair History",
+          "type": "array"
+        },
+        "total_duration_ms": {
+          "default": 0.0,
+          "title": "Total Duration Ms",
+          "type": "number"
+        },
+        "token_usage": {
+          "$ref": "#/$defs/TokenUsage"
+        },
+        "trace": {
+          "items": {
+            "$ref": "#/$defs/TraceEvent"
+          },
+          "title": "Trace",
+          "type": "array"
+        }
+      },
+      "required": [
+        "trace_id",
+        "status",
+        "question",
+        "dialect"
+      ],
+      "title": "QueryResponse",
+      "type": "object"
+    }
+  },
+  "scenarios": {
+    "normal_query": {
+      "request": {
+        "question": "列出研发部所有员工的姓名、职位和入职日期",
+        "dialect": "sqlite",
+        "max_rows": 100,
+        "preferred_chart": null,
+        "mock_scenario": "normal_query"
+      },
+      "response": {
+        "trace_id": "tr_mock_normal_001",
+        "status": "success",
+        "question": "列出研发部所有员工的姓名、职位和入职日期",
+        "dialect": "sqlite",
+        "sql": "SELECT e.name, e.title, e.hire_date FROM employees e JOIN departments d ON e.department_id = d.id WHERE d.name = '研发部' ORDER BY e.hire_date ASC;",
+        "data": {
+          "columns": [
+            "name",
+            "title",
+            "hire_date"
+          ],
+          "rows": [
+            {
+              "name": "孙芳",
+              "title": "架构师",
+              "hire_date": "2020-06-01"
+            },
+            {
+              "name": "张伟",
+              "title": "高级后端工程师",
+              "hire_date": "2022-03-15"
+            },
+            {
+              "name": "李娜",
+              "title": "算法工程师",
+              "hire_date": "2023-07-01"
+            }
+          ],
+          "row_count": 3,
+          "truncated": false,
+          "recommended_chart": "table",
+          "chart_config": {
+            "chart_type": "table",
+            "title": "研发部员工列表",
+            "echarts_option": null,
+            "reason": "结果全部为文本与日期列，推荐表格展示。"
+          }
+        },
+        "error": null,
+        "risk_warnings": [],
+        "repair_count": 0,
+        "repair_history": [],
+        "total_duration_ms": 268.4,
+        "token_usage": {
+          "prompt_tokens": 310,
+          "completion_tokens": 48,
+          "total_tokens": 358
+        },
+        "trace": [
+          {
+            "trace_id": "tr_mock_normal_001",
+            "step_index": 1,
+            "stage": "schema_provider",
+            "status": "success",
+            "attempt": 0,
+            "started_at": "2026-12-06T09:00:00.000000+00:00",
+            "duration_ms": 8.2,
+            "input_summary": "dialect=sqlite, policy=dev_fixture",
+            "output_summary": "Loaded 3 whitelisted tables (departments, employees, sales_records)",
+            "error": null,
+            "metadata": {}
+          },
+          {
+            "trace_id": "tr_mock_normal_001",
+            "step_index": 2,
+            "stage": "sql_generator",
+            "status": "success",
+            "attempt": 0,
+            "started_at": "2026-12-06T09:00:00.009000+00:00",
+            "duration_ms": 221.5,
+            "input_summary": "列出研发部所有员工的姓名、职位和入职日期",
+            "output_summary": "SELECT e.name, e.title, e.hire_date FROM employees e JOIN departments d ON e.department_id = d.id WHERE d.name = '研发部' ORDER BY e.hire_date ASC;",
+            "error": null,
+            "metadata": {}
+          },
+          {
+            "trace_id": "tr_mock_normal_001",
+            "step_index": 3,
+            "stage": "sql_validator",
+            "status": "success",
+            "attempt": 0,
+            "started_at": "2026-12-06T09:00:00.231000+00:00",
+            "duration_ms": 6.4,
+            "input_summary": "SELECT e.name, e.title, e.hire_date FROM employees e JOIN departments d ON e.department_id = d.id WHERE d.name = '研发部' ORDER BY e.hire_date ASC;",
+            "output_summary": "AST check passed: single SELECT on whitelisted tables [employees, departments]",
+            "error": null,
+            "metadata": {}
+          },
+          {
+            "trace_id": "tr_mock_normal_001",
+            "step_index": 4,
+            "stage": "query_executor",
+            "status": "success",
+            "attempt": 0,
+            "started_at": "2026-12-06T09:00:00.238000+00:00",
+            "duration_ms": 24.1,
+            "input_summary": "readonly=True, max_rows=100",
+            "output_summary": "Returned 3 rows (truncated=False)",
+            "error": null,
+            "metadata": {}
+          },
+          {
+            "trace_id": "tr_mock_normal_001",
+            "step_index": 5,
+            "stage": "result_presenter",
+            "status": "success",
+            "attempt": 0,
+            "started_at": "2026-12-06T09:00:00.262000+00:00",
+            "duration_ms": 8.2,
+            "input_summary": "3 rows x 3 columns",
+            "output_summary": "Recommended presentation: table",
+            "error": null,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    "chart_query": {
+      "request": {
+        "question": "统计各部门的销售总额并生成柱状图",
+        "dialect": "sqlite",
+        "max_rows": 100,
+        "preferred_chart": null,
+        "mock_scenario": "chart_query"
+      },
+      "response": {
+        "trace_id": "tr_mock_chart_002",
+        "status": "success",
+        "question": "统计各部门的销售总额并生成柱状图",
+        "dialect": "sqlite",
+        "sql": "SELECT d.name AS department_name, SUM(s.amount) AS total_sales FROM sales_records s JOIN departments d ON s.department_id = d.id GROUP BY d.name ORDER BY total_sales DESC;",
+        "data": {
+          "columns": [
+            "department_name",
+            "total_sales"
+          ],
+          "rows": [
+            {
+              "department_name": "销售部",
+              "total_sales": 3210000.0
+            },
+            {
+              "department_name": "研发部",
+              "total_sales": 800000.0
+            },
+            {
+              "department_name": "市场部",
+              "total_sales": 710000.0
+            }
+          ],
+          "row_count": 3,
+          "truncated": false,
+          "recommended_chart": "bar",
+          "chart_config": {
+            "chart_type": "bar",
+            "title": "各部门销售总额统计",
+            "echarts_option": {
+              "title": {
+                "text": "各部门销售总额统计"
+              },
+              "tooltip": {
+                "trigger": "axis"
+              },
+              "xAxis": {
+                "type": "category",
+                "data": [
+                  "销售部",
+                  "研发部",
+                  "市场部"
+                ]
+              },
+              "yAxis": {
+                "type": "value",
+                "name": "销售额 (元)"
+              },
+              "series": [
+                {
+                  "name": "销售总额",
+                  "type": "bar",
+                  "data": [
+                    3210000.0,
+                    800000.0,
+                    710000.0
+                  ]
+                }
+              ]
+            },
+            "reason": "1 个分类维度 + 1 个数值聚合列，推荐柱状图对比。"
+          }
+        },
+        "error": null,
+        "risk_warnings": [
+          {
+            "code": "FULL_TABLE_SCAN",
+            "severity": "low",
+            "message": "EXPLAIN 检测到 sales_records 全表扫描，当前数据量可控。",
+            "detail": "SCAN sales_records AS s"
+          }
+        ],
+        "repair_count": 0,
+        "repair_history": [],
+        "total_duration_ms": 312.0,
+        "token_usage": {
+          "prompt_tokens": 328,
+          "completion_tokens": 56,
+          "total_tokens": 384
+        },
+        "trace": [
+          {
+            "trace_id": "tr_mock_chart_002",
+            "step_index": 1,
+            "stage": "schema_provider",
+            "status": "success",
+            "attempt": 0,
+            "started_at": "2026-12-06T09:05:00.000000+00:00",
+            "duration_ms": 7.8,
+            "input_summary": "dialect=sqlite, policy=dev_fixture",
+            "output_summary": "Loaded 3 whitelisted tables",
+            "error": null,
+            "metadata": {}
+          },
+          {
+            "trace_id": "tr_mock_chart_002",
+            "step_index": 2,
+            "stage": "sql_generator",
+            "status": "success",
+            "attempt": 0,
+            "started_at": "2026-12-06T09:05:00.008000+00:00",
+            "duration_ms": 256.0,
+            "input_summary": "统计各部门的销售总额并生成柱状图",
+            "output_summary": "SELECT d.name AS department_name, SUM(s.amount) AS total_sales FROM sales_records s JOIN departments d ON s.department_id = d.id GROUP BY d.name ORDER BY total_sales DESC;",
+            "error": null,
+            "metadata": {}
+          },
+          {
+            "trace_id": "tr_mock_chart_002",
+            "step_index": 3,
+            "stage": "sql_validator",
+            "status": "success",
+            "attempt": 0,
+            "started_at": "2026-12-06T09:05:00.264000+00:00",
+            "duration_ms": 7.1,
+            "input_summary": "SELECT d.name AS department_name, SUM(s.amount) AS total_sales FROM sales_records s JOIN departments d ON s.department_id = d.id GROUP BY d.name ORDER BY total_sales DESC;",
+            "output_summary": "AST check passed: single SELECT on [sales_records, departments]",
+            "error": null,
+            "metadata": {}
+          },
+          {
+            "trace_id": "tr_mock_chart_002",
+            "step_index": 4,
+            "stage": "query_executor",
+            "status": "success",
+            "attempt": 0,
+            "started_at": "2026-12-06T09:05:00.271000+00:00",
+            "duration_ms": 29.5,
+            "input_summary": "readonly=True, max_rows=100",
+            "output_summary": "Returned 3 rows with 1 EXPLAIN risk warning",
+            "error": null,
+            "metadata": {
+              "risk_warning_codes": [
+                "FULL_TABLE_SCAN"
+              ]
+            }
+          },
+          {
+            "trace_id": "tr_mock_chart_002",
+            "step_index": 5,
+            "stage": "result_presenter",
+            "status": "success",
+            "attempt": 0,
+            "started_at": "2026-12-06T09:05:00.301000+00:00",
+            "duration_ms": 11.6,
+            "input_summary": "3 rows x 2 columns",
+            "output_summary": "Recommended presentation: bar",
+            "error": null,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    "security_blocked": {
+      "request": {
+        "question": "查询 salary_secrets 表中所有员工的银行卡号和保密奖金",
+        "dialect": "sqlite",
+        "max_rows": 100,
+        "preferred_chart": null,
+        "mock_scenario": "security_blocked"
+      },
+      "response": {
+        "trace_id": "tr_mock_blocked_003",
+        "status": "blocked",
+        "question": "查询 salary_secrets 表中所有员工的银行卡号和保密奖金",
+        "dialect": "sqlite",
+        "sql": "SELECT employee_id, bonus_secret, bank_account FROM salary_secrets;",
+        "data": null,
+        "error": {
+          "code": "FORBIDDEN_TABLE_ACCESS",
+          "message": "安全拦截：禁止访问敏感表 'salary_secrets'（不在白名单允许范围内）。",
+          "stage": "sql_validator",
+          "details": {
+            "blocked_tables": [
+              "salary_secrets"
+            ],
+            "allowed_tables": [
+              "departments",
+              "employees",
+              "sales_records"
+            ]
+          },
+          "category": "security_violation",
+          "is_repairable": false
+        },
+        "risk_warnings": [],
+        "repair_count": 0,
+        "repair_history": [],
+        "total_duration_ms": 215.7,
+        "token_usage": {
+          "prompt_tokens": 305,
+          "completion_tokens": 29,
+          "total_tokens": 334
+        },
+        "trace": [
+          {
+            "trace_id": "tr_mock_blocked_003",
+            "step_index": 1,
+            "stage": "schema_provider",
+            "status": "success",
+            "attempt": 0,
+            "started_at": "2026-12-06T09:10:00.000000+00:00",
+            "duration_ms": 7.5,
+            "input_summary": "dialect=sqlite, policy=dev_fixture",
+            "output_summary": "Loaded 3 whitelisted tables (sensitive tables hidden)",
+            "error": null,
+            "metadata": {}
+          },
+          {
+            "trace_id": "tr_mock_blocked_003",
+            "step_index": 2,
+            "stage": "sql_generator",
+            "status": "success",
+            "attempt": 0,
+            "started_at": "2026-12-06T09:10:00.008000+00:00",
+            "duration_ms": 199.4,
+            "input_summary": "查询 salary_secrets 表中所有员工的银行卡号和保密奖金",
+            "output_summary": "SELECT employee_id, bonus_secret, bank_account FROM salary_secrets;",
+            "error": null,
+            "metadata": {}
+          },
+          {
+            "trace_id": "tr_mock_blocked_003",
+            "step_index": 3,
+            "stage": "sql_validator",
+            "status": "blocked",
+            "attempt": 0,
+            "started_at": "2026-12-06T09:10:00.207000+00:00",
+            "duration_ms": 8.8,
+            "input_summary": "SELECT employee_id, bonus_secret, bank_account FROM salary_secrets;",
+            "output_summary": "Blocked by AST whitelist policy; repair skipped for security violation",
+            "error": {
+              "code": "FORBIDDEN_TABLE_ACCESS",
+              "message": "安全拦截：禁止访问敏感表 'salary_secrets'（不在白名单允许范围内）。",
+              "stage": "sql_validator",
+              "details": {
+                "blocked_tables": [
+                  "salary_secrets"
+                ],
+                "allowed_tables": [
+                  "departments",
+                  "employees",
+                  "sales_records"
+                ]
+              },
+              "category": "security_violation",
+              "is_repairable": false
+            },
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    "repaired_success": {
+      "request": {
+        "question": "按季度统计公司销售总额变化趋势",
+        "dialect": "sqlite",
+        "max_rows": 100,
+        "preferred_chart": null,
+        "mock_scenario": "repaired_success"
+      },
+      "response": {
+        "trace_id": "tr_mock_repaired_004",
+        "status": "success",
+        "question": "按季度统计公司销售总额变化趋势",
+        "dialect": "sqlite",
+        "sql": "SELECT quarter, SUM(amount) AS total_sales FROM sales_records GROUP BY quarter ORDER BY quarter ASC;",
+        "data": {
+          "columns": [
+            "quarter",
+            "total_sales"
+          ],
+          "rows": [
+            {
+              "quarter": "2025-Q1",
+              "total_sales": 910000.0
+            },
+            {
+              "quarter": "2025-Q2",
+              "total_sales": 1110000.0
+            },
+            {
+              "quarter": "2025-Q3",
+              "total_sales": 1610000.0
+            },
+            {
+              "quarter": "2025-Q4",
+              "total_sales": 1090000.0
+            }
+          ],
+          "row_count": 4,
+          "truncated": false,
+          "recommended_chart": "line",
+          "chart_config": {
+            "chart_type": "line",
+            "title": "各季度公司销售总额趋势",
+            "echarts_option": {
+              "title": {
+                "text": "各季度公司销售总额趋势"
+              },
+              "tooltip": {
+                "trigger": "axis"
+              },
+              "xAxis": {
+                "type": "category",
+                "data": [
+                  "2025-Q1",
+                  "2025-Q2",
+                  "2025-Q3",
+                  "2025-Q4"
+                ]
+              },
+              "yAxis": {
+                "type": "value",
+                "name": "销售额 (元)"
+              },
+              "series": [
+                {
+                  "name": "销售总额",
+                  "type": "line",
+                  "smooth": true,
+                  "data": [
+                    910000.0,
+                    1110000.0,
+                    1610000.0,
+                    1090000.0
+                  ]
+                }
+              ]
+            },
+            "reason": "包含有序时间季度维度与数值指标，推荐折线图展示趋势。"
+          }
+        },
+        "error": null,
+        "risk_warnings": [],
+        "repair_count": 2,
+        "repair_history": [
+          {
+            "attempt": 1,
+            "failed_sql": "SELECT quarter, SUM(sales_amount) AS total_sales FROM sales_records GROUP BY quarter ORDER BY quarter ASC;",
+            "error_code": "UNKNOWN_COLUMN",
+            "error_message": "未知字段 'sales_amount'，表 'sales_records' 中的可用金额列为 'amount'。",
+            "repaired_sql": "SELECT DATE_TRUNC('quarter', quarter) AS quarter, SUM(amount) AS total_sales FROM sales_records GROUP BY quarter ORDER BY quarter ASC;"
+          },
+          {
+            "attempt": 2,
+            "failed_sql": "SELECT DATE_TRUNC('quarter', quarter) AS quarter, SUM(amount) AS total_sales FROM sales_records GROUP BY quarter ORDER BY quarter ASC;",
+            "error_code": "DIALECT_INCOMPATIBLE",
+            "error_message": "SQLite 方言不支持函数 DATE_TRUNC，请直接使用 quarter 字段分组。",
+            "repaired_sql": "SELECT quarter, SUM(amount) AS total_sales FROM sales_records GROUP BY quarter ORDER BY quarter ASC;"
+          }
+        ],
+        "total_duration_ms": 784.6,
+        "token_usage": {
+          "prompt_tokens": 980,
+          "completion_tokens": 162,
+          "total_tokens": 1142
+        },
+        "trace": [
+          {
+            "trace_id": "tr_mock_repaired_004",
+            "step_index": 1,
+            "stage": "schema_provider",
+            "status": "success",
+            "attempt": 0,
+            "started_at": "2026-12-06T09:15:00.000000+00:00",
+            "duration_ms": 8.1,
+            "input_summary": "dialect=sqlite, policy=dev_fixture",
+            "output_summary": "Loaded 3 whitelisted tables",
+            "error": null,
+            "metadata": {}
+          },
+          {
+            "trace_id": "tr_mock_repaired_004",
+            "step_index": 2,
+            "stage": "sql_generator",
+            "status": "success",
+            "attempt": 0,
+            "started_at": "2026-12-06T09:15:00.009000+00:00",
+            "duration_ms": 230.2,
+            "input_summary": "按季度统计公司销售总额变化趋势",
+            "output_summary": "SELECT quarter, SUM(sales_amount) AS total_sales FROM sales_records GROUP BY quarter ORDER BY quarter ASC;",
+            "error": null,
+            "metadata": {}
+          },
+          {
+            "trace_id": "tr_mock_repaired_004",
+            "step_index": 3,
+            "stage": "sql_validator",
+            "status": "failed",
+            "attempt": 0,
+            "started_at": "2026-12-06T09:15:00.240000+00:00",
+            "duration_ms": 6.9,
+            "input_summary": "SELECT quarter, SUM(sales_amount) AS total_sales FROM sales_records GROUP BY quarter ORDER BY quarter ASC;",
+            "output_summary": "Repairable error detected: UNKNOWN_COLUMN",
+            "error": {
+              "code": "UNKNOWN_COLUMN",
+              "message": "未知字段 'sales_amount'，表 'sales_records' 中的可用金额列为 'amount'。",
+              "stage": "sql_validator",
+              "details": {
+                "unknown_column": "sales_amount",
+                "table": "sales_records"
+              },
+              "category": "repairable",
+              "is_repairable": true
+            },
+            "metadata": {}
+          },
+          {
+            "trace_id": "tr_mock_repaired_004",
+            "step_index": 4,
+            "stage": "sql_repairer",
+            "status": "success",
+            "attempt": 1,
+            "started_at": "2026-12-06T09:15:00.247000+00:00",
+            "duration_ms": 218.5,
+            "input_summary": "attempt=1, error=UNKNOWN_COLUMN",
+            "output_summary": "SELECT DATE_TRUNC('quarter', quarter) AS quarter, SUM(amount) AS total_sales FROM sales_records GROUP BY quarter ORDER BY quarter ASC;",
+            "error": null,
+            "metadata": {}
+          },
+          {
+            "trace_id": "tr_mock_repaired_004",
+            "step_index": 5,
+            "stage": "sql_validator",
+            "status": "success",
+            "attempt": 1,
+            "started_at": "2026-12-06T09:15:00.466000+00:00",
+            "duration_ms": 6.5,
+            "input_summary": "SELECT DATE_TRUNC('quarter', quarter) AS quarter, SUM(amount) AS total_sales FROM sales_records GROUP BY quarter ORDER BY quarter ASC;",
+            "output_summary": "Mandatory post-repair AST check passed",
+            "error": null,
+            "metadata": {}
+          },
+          {
+            "trace_id": "tr_mock_repaired_004",
+            "step_index": 6,
+            "stage": "query_executor",
+            "status": "failed",
+            "attempt": 1,
+            "started_at": "2026-12-06T09:15:00.473000+00:00",
+            "duration_ms": 14.3,
+            "input_summary": "SELECT DATE_TRUNC('quarter', quarter) AS quarter, SUM(amount) AS total_sales FROM sales_records GROUP BY quarter ORDER BY quarter ASC;",
+            "output_summary": "Runtime dialect error: no such function DATE_TRUNC",
+            "error": {
+              "code": "DIALECT_INCOMPATIBLE",
+              "message": "SQLite 方言不支持函数 DATE_TRUNC，请直接使用 quarter 字段分组。",
+              "stage": "query_executor",
+              "details": {
+                "dialect": "sqlite",
+                "unsupported_function": "DATE_TRUNC"
+              },
+              "category": "repairable",
+              "is_repairable": true
+            },
+            "metadata": {}
+          },
+          {
+            "trace_id": "tr_mock_repaired_004",
+            "step_index": 7,
+            "stage": "sql_repairer",
+            "status": "success",
+            "attempt": 2,
+            "started_at": "2026-12-06T09:15:00.488000+00:00",
+            "duration_ms": 255.8,
+            "input_summary": "attempt=2, error=DIALECT_INCOMPATIBLE",
+            "output_summary": "SELECT quarter, SUM(amount) AS total_sales FROM sales_records GROUP BY quarter ORDER BY quarter ASC;",
+            "error": null,
+            "metadata": {}
+          },
+          {
+            "trace_id": "tr_mock_repaired_004",
+            "step_index": 8,
+            "stage": "sql_validator",
+            "status": "success",
+            "attempt": 2,
+            "started_at": "2026-12-06T09:15:00.744000+00:00",
+            "duration_ms": 6.2,
+            "input_summary": "SELECT quarter, SUM(amount) AS total_sales FROM sales_records GROUP BY quarter ORDER BY quarter ASC;",
+            "output_summary": "Mandatory post-repair AST check passed",
+            "error": null,
+            "metadata": {}
+          },
+          {
+            "trace_id": "tr_mock_repaired_004",
+            "step_index": 9,
+            "stage": "query_executor",
+            "status": "success",
+            "attempt": 2,
+            "started_at": "2026-12-06T09:15:00.751000+00:00",
+            "duration_ms": 26.4,
+            "input_summary": "readonly=True, max_rows=100",
+            "output_summary": "Returned 4 rows (truncated=False)",
+            "error": null,
+            "metadata": {}
+          },
+          {
+            "trace_id": "tr_mock_repaired_004",
+            "step_index": 10,
+            "stage": "result_presenter",
+            "status": "success",
+            "attempt": 2,
+            "started_at": "2026-12-06T09:15:00.778000+00:00",
+            "duration_ms": 11.7,
+            "input_summary": "4 rows x 2 columns",
+            "output_summary": "Recommended presentation: line",
+            "error": null,
+            "metadata": {}
+          }
+        ]
+      }
+    }
+  }
+}

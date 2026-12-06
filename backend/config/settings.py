@@ -1,0 +1,97 @@
+"""Runtime configuration and declarative schema policy loader."""
+
+from __future__ import annotations
+
+import os
+from pathlib import Path
+from typing import Optional
+
+import yaml
+from pydantic import BaseModel, Field
+
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+DEFAULT_POLICY_PATH = Path(__file__).resolve().parent / "schema_policy.yaml"
+DEFAULT_DEV_FIXTURE_DB = PROJECT_ROOT / "data" / "dev_fixture.db"
+
+
+class SafetyLimits(BaseModel):
+    """Hard execution and feedback bounds."""
+
+    max_rows: int = Field(default=100, ge=1, le=1000)
+    query_timeout_seconds: float = Field(default=5.0, gt=0.0, le=60.0)
+    max_repair_attempts: int = Field(default=2, ge=0, le=5)
+
+
+class SchemaPolicy(BaseModel):
+    """Declarative whitelist/blacklist policy decoupling Track A security from Track B schema."""
+
+    dialect: str = "sqlite"
+    database_name: str = "dev_fixture"
+    allowed_tables: list[str] = Field(default_factory=list)
+    allowed_columns: dict[str, list[str]] = Field(default_factory=dict)
+    forbidden_tables: list[str] = Field(default_factory=list)
+    forbidden_columns: dict[str, list[str]] = Field(default_factory=dict)
+    limits: SafetyLimits = Field(default_factory=SafetyLimits)
+
+    def is_table_allowed(self, table_name: str) -> bool:
+        normalized = table_name.strip().lower()
+        forbidden = {t.lower() for t in self.forbidden_tables}
+        if normalized in forbidden:
+            return False
+        return normalized in {t.lower() for t in self.allowed_tables}
+
+    def is_column_allowed(self, table_name: str, column_name: str) -> bool:
+        if not self.is_table_allowed(table_name):
+            return False
+        t_norm = table_name.strip().lower()
+        c_norm = column_name.strip().lower()
+        for tbl, cols in self.forbidden_columns.items():
+            if tbl.lower() == t_norm and c_norm in {c.lower() for c in cols}:
+                return False
+        for tbl, cols in self.allowed_columns.items():
+            if tbl.lower() == t_norm:
+                return c_norm in {c.lower() for c in cols}
+        return False
+
+
+class AppSettings(BaseModel):
+    """Application settings supporting zero-code adapter switching and Mock mode."""
+
+    use_mock_pipeline: bool = True
+    db_provider: str = "sqlite"
+    db_path: str = str(DEFAULT_DEV_FIXTURE_DB)
+    llm_provider: str = "openai"
+    llm_model: str = "gpt-4o-mini"
+    schema_policy_path: str = str(DEFAULT_POLICY_PATH)
+    max_repair_attempts: int = 2
+    max_rows: int = 100
+    query_timeout_seconds: float = 5.0
+
+
+def _parse_bool(raw: Optional[str], default: bool) -> bool:
+    if raw is None:
+        return default
+    return raw.strip().lower() in {"1", "true", "yes", "on"}
+
+
+def get_settings() -> AppSettings:
+    """Load runtime settings from environment variables."""
+    return AppSettings(
+        use_mock_pipeline=_parse_bool(os.getenv("USE_MOCK_PIPELINE"), default=True),
+        db_provider=os.getenv("DB_PROVIDER", "sqlite"),
+        db_path=os.getenv("DB_PATH", str(DEFAULT_DEV_FIXTURE_DB)),
+        llm_provider=os.getenv("LLM_PROVIDER", "openai"),
+        llm_model=os.getenv("LLM_MODEL", "gpt-4o-mini"),
+        schema_policy_path=os.getenv("SCHEMA_POLICY_PATH", str(DEFAULT_POLICY_PATH)),
+        max_repair_attempts=int(os.getenv("MAX_REPAIR_ATTEMPTS", "2")),
+        max_rows=int(os.getenv("MAX_ROWS", "100")),
+        query_timeout_seconds=float(os.getenv("QUERY_TIMEOUT_SECONDS", "5.0")),
+    )
+
+
+def load_schema_policy(path: Optional[Path | str] = None) -> SchemaPolicy:
+    """Load and validate a YAML schema policy file."""
+    policy_path = Path(path) if path is not None else Path(get_settings().schema_policy_path)
+    with policy_path.open("r", encoding="utf-8") as fh:
+        raw = yaml.safe_load(fh) or {}
+    return SchemaPolicy.model_validate(raw)
