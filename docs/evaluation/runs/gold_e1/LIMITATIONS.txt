@@ -1,0 +1,4 @@
+Groups B/C use the real track-A SQLValidator and SQLiteAdapter/QueryExecutor.
+Group C's repair loop is a B-track evaluation harness because A30/A31 are not merged yet.
+Group A executes fixed SQL on an isolated DB copy; do not expose it through the API.
+Mock-LLM runs validate tooling, not model quality or production security acceptance.

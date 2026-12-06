@@ -71,6 +71,8 @@ User Question:
 
 SQL:"""
 
+PROMPT_VERSION = "sqlgen.v1"
+
 
 class SQLGenerator(BaseStage):
     """Generates candidate SQL from natural language question and whitelisted SchemaMetadata."""
@@ -194,6 +196,7 @@ class SQLGenerator(BaseStage):
                 "model": llm_response.model,
                 "latency_ms": llm_response.latency_ms,
                 "total_tokens": llm_response.usage.total_tokens,
+                "prompt_version": PROMPT_VERSION,
             },
         )
 

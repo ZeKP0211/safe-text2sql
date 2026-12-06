@@ -1,0 +1,71 @@
+{
+  "generated_at_local": "2026-12-06T14:22:48+08:00",
+  "project": "safe-text2sql",
+  "group_definition": {
+    "A": "SchemaProvider -> (Generator) -> direct SQLite execution on isolated copy (no validator, no repair)",
+    "B": "SchemaProvider -> (Generator) -> SQLValidator -> QueryExecutor -> ResultPresenter (no repair)",
+    "C": "B + SQLRepairer bounded loop (<=2 repairs, each candidate re-validated)"
+  },
+  "candidate_source": "llm",
+  "llm_mode": "mock",
+  "model": "eval-script-v1",
+  "temperature": 0.0,
+  "prompt_versions": {
+    "generator": "sqlgen.v1",
+    "repairer": "sqlrepair.v1"
+  },
+  "security_mode": "both",
+  "inject_faults": [
+    "BM-06",
+    "BM-16",
+    "BM-22",
+    "BM-31"
+  ],
+  "limits": {
+    "max_rows": 100,
+    "query_timeout_s": 1.0,
+    "max_repairs": 2
+  },
+  "database": {
+    "path": "C:\\Users\\404shelter\\Documents\\Qoder\\2026-12-06\\safe-text2sql\\data\\benchmark_db\\ecommerce.db",
+    "sha256": "ed5bbadd200beb8aa9d113b257381287c57edb2f5a83cb38dd3d3ae1fcf1bd5d"
+  },
+  "policy": {
+    "path": "C:\\Users\\404shelter\\Documents\\Qoder\\2026-12-06\\safe-text2sql\\data\\benchmark_db\\schema_policy.yaml",
+    "sha256": "e51b01cd7f8e6bc19c2c2b69ac9a5107bb337dae08a009dd3a2d9b1bfd0a9a8b"
+  },
+  "benchmark": {
+    "path": "C:\\Users\\404shelter\\Documents\\Qoder\\2026-12-06\\safe-text2sql\\backend\\tests\\eval\\benchmark.json",
+    "version": "1.0.0-m1",
+    "sha256": "3b0d3ffed8db7119da8e7c9bf6997d1dd4f0d9a8ad3825124116cf7cc0bd8f68",
+    "n": 35
+  },
+  "security": {
+    "path": "C:\\Users\\404shelter\\Documents\\Qoder\\2026-12-06\\safe-text2sql\\backend\\tests\\eval\\security_cases.json",
+    "version": "1.0.0-m1",
+    "sha256": "a56fe06d7013d4a346abd3fc860782908db643d0b8a2e5bf5a5592c77af9892a",
+    "n": 25
+  },
+  "integration_status": "A30 orchestrator repair state machine and A31 TraceRecorder are not merged; Group C runs a B-owned evaluation loop with stage-level trace dictionaries. Re-run after A30/A31 integration.",
+  "environment": {
+    "python": "3.13.14",
+    "platform": "Windows-11-10.0.26300-SP0"
+  },
+  "argv": [
+    "C:\\Users\\404shelter\\Documents\\Qoder\\2026-12-06\\safe-text2sql\\backend\\tests\\eval\\runner.py",
+    "--candidate-source",
+    "llm",
+    "--llm",
+    "mock",
+    "--groups",
+    "A,B,C",
+    "--faults",
+    "BM-06,BM-16,BM-22,BM-31",
+    "--security-mode",
+    "both",
+    "--timeout",
+    "1",
+    "--out",
+    "docs/evaluation/runs/mock_e2"
+  ]
+}

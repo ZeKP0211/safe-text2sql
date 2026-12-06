@@ -1,6 +1,6 @@
 """Composition root and dependency injection entry point.
 
-All concrete adapter, stage, and orchestrator wiring is centralized here so:
+All concrete adapter/stage/orchestrator wiring is centralized here so:
 - backend/api/ depends ONLY on backend.contracts, backend.config, and backend.bootstrap.
 - backend/orchestrator/ and backend/stages/ stay completely decoupled from concrete SDKs.
 - Switching between Mock mode and real providers requires configuration changes only.
@@ -50,9 +50,16 @@ def create_database_adapter(
     resolved = settings or get_settings()
     if resolved.use_mock_pipeline or resolved.db_provider == "stub":
         return StubDatabaseAdapter(db_path=resolved.db_path)
-    raise NotImplementedError(
-        f"Real database adapter for provider '{resolved.db_provider}' is wired in Phase 1+. "
-        "Set USE_MOCK_PIPELINE=true for mock development mode."
+    if resolved.db_provider != "sqlite":
+        raise NotImplementedError(
+            f"Database provider '{resolved.db_provider}' is not wired yet. "
+            "Supported: 'sqlite' (real) and 'stub' (mock)."
+        )
+    return SQLiteAdapter(
+        resolved.db_path,
+        policy=policy if policy is not None else _load_policy(resolved),
+        default_max_rows=resolved.max_rows,
+        default_timeout_seconds=resolved.query_timeout_seconds,
     )
 
 
@@ -61,9 +68,12 @@ def create_llm_adapter(settings: Optional[AppSettings] = None) -> BaseLLMAdapter
     resolved = settings or get_settings()
     if resolved.use_mock_pipeline or resolved.llm_provider == "stub":
         return StubLLMAdapter(model=resolved.llm_model)
+    if resolved.llm_provider == "openai":
+        # API key / base URL are read from OPENAI_API_KEY / OPENAI_BASE_URL by the adapter.
+        return OpenAILLMAdapter(model=resolved.llm_model)
     raise NotImplementedError(
-        f"Real LLM adapter for provider '{resolved.llm_provider}' is wired in Phase 1+. "
-        "Set USE_MOCK_PIPELINE=true for mock development mode."
+        f"LLM provider '{resolved.llm_provider}' is not wired yet. "
+        "Supported: 'openai' (real) and 'stub' (mock)."
     )
 
 
@@ -74,13 +84,32 @@ def create_orchestrator(
     llm_adapter: Optional[BaseLLMAdapter] = None,
     policy: Optional[SchemaPolicy] = None,
 ) -> BasePipelineOrchestrator:
-    """Resolve the active pipeline orchestrator (Mock stub vs real A+B+C pipeline)."""
+    """Resolve the active pipeline orchestrator from runtime settings.
+
+    Optional adapter/policy injection keeps integration tests hermetic (deterministic
+    StubLLM responses) without changing production wiring.
+    """
     resolved = settings or get_settings()
-    if resolved.use_mock_pipeline:
+    if resolved.use_mock_pipeline and db_adapter is None and llm_adapter is None:
         return StubPipelineOrchestrator()
-    raise NotImplementedError(
-        "Real PipelineOrchestrator is wired at Integration Point 1 (end of Week 2). "
-        "Set USE_MOCK_PIPELINE=true for mock development mode."
+
+    resolved_policy = policy if policy is not None else _load_policy(resolved)
+    database_adapter = db_adapter or create_database_adapter(resolved, policy=resolved_policy)
+    model_adapter = llm_adapter or create_llm_adapter(resolved)
+
+    return PipelineOrchestrator(
+        schema_provider=SchemaProvider(database_adapter, resolved_policy),
+        sql_generator=SQLGenerator(model_adapter),
+        sql_validator=SQLValidator(resolved_policy),
+        query_executor=QueryExecutor(
+            database_adapter,
+            default_max_rows=resolved.max_rows,
+            default_timeout_seconds=resolved.query_timeout_seconds,
+        ),
+        result_presenter=ResultPresenter(),
+        # Integration Point 1 only: no-repair linear pipeline. The bounded feedback
+        # loop (SQLRepairer -> SQLValidator) is enabled at Integration Point 2.
+        max_repair_attempts=0,
     )
 
 

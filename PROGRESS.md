@@ -10,8 +10,8 @@
 
 ## B · AI 与评测
 
-- 现状：合流点 1 完成（B10–B14、B20–B24：电商正式业务库 `ecommerce.db`、`OpenAILLMAdapter`、`SchemaProvider`、`SQLGenerator`、`SQLRepairer` 初版、35 题基准集与 25 条攻击集）
-- 下一步：B30 修复 Prompt 调优、B31–B33 A/B/C 消融评测与指标统计、B34 第二次联调
+- 现状：B30–B34 完成——修复器脱敏/重检、A/B/C 消融运行器（真实 A 校验/执行）、结果等价判分、指标与 Wilson CI、阶段级修复回路联调；E1（固定 SQL）与 E2（Mock LLM + 4 故障）已跑通，B/C 攻击拦截 25/25、50/50，C 修复 4/4；全仓 170 tests 通过
+- 下一步：B40 真实模型 E2（需 `OPENAI_API_KEY`）；P0/P1 自适应运行器已就绪（`adaptive_runner.py`，支持 BIRD/schema linking/真实弱强模型），优先跑真实弱强 + BIRD 子集；A30/A31 合入后把 Group C 循环与 Trace 切换到编排器并重跑
 
 ## C · 前端
 

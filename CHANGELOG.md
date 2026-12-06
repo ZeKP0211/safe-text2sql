@@ -70,3 +70,40 @@
 - 新增：`backend/tests/api/test_bootstrap_wiring.py` 8 条（Mock 不变、真实适配器、OpenAI 适配器构造、成功/拦截/行数限制端到端）
 - 变更：`backend/tests/pipeline/test_phase0_baseline.py` 非 Mock 分支由「断言 NotImplementedError」改为「断言真实编排器」
 - 验收：`python -m pytest -q` 147 passed；真实管道（`LLM_PROVIDER=stub`）下 `docs/demo/c24-api-smoke.ps1` 58 项断言通过、退出码 0；无 Key 时返回结构化 `LLM_ERROR`（status=failed，HTTP 200）
+
+## 2026-12-06 · 集成修复 bootstrap 合并回退
+
+- 变更：`backend/bootstrap.py` 恢复 C24 真实管道装配，并保留 `policy` / `db_adapter` / `llm_adapter` 注入口，兼容既有 API 与集成测试
+- 验收：修复前 11 个测试因 `create_orchestrator` 抛 `NotImplementedError` 失败；修复后 `python -m pytest -q` 152 passed
+
+## 2026-12-06 · B30 SQLRepairer 加固
+
+- 新增：`sqlrepair.v1` Prompt 版本；错误摘要脱敏（隐藏表/敏感列替换为 `[REDACTED]`、剥离 Traceback）；`repair_attempt` 元数据
+- 变更：模型输出 `UNREPAIRABLE`/空时保留原始可修复错误码，由编排器在上限内决定重试；扩充恶意语句提取范围，确保交回 Validator 复检
+- 验收：`backend/tests/ai/test_sql_repairer.py` 13 passed（含脱敏、拒绝调用、上限保留）
+
+## 2026-12-06 · B31–B34 评测工具链与修复回路
+
+- 新增：`backend/tests/eval/{judge,metrics,mock_llm,runner}.py`——结果集等价判分、Wilson CI/分母统计、确定性 Mock LLM、基于真实 A 校验/执行的 A/B/C 运行器
+- 新增：`test_judge.py`、`test_metrics.py`、`test_runner_smoke.py`；断言修复路径 `validate(failed)→repair→validate(success)→execute` 与最多 2 次上限
+- 变更：生成器补充 `sqlgen.v1` 元数据；评估分两阶段先跑基准再跑安全用例，避免基线数据库副本 I/O 污染延迟
+- 验收：`python -m pytest -q` 170 passed；Group B/C 在 25 条固定攻击上 100% 拦截，C 修复 1/1（smoke）
+
+## 2026-12-06 · B40–B43 实验、ADR 与图表数据
+
+- 新增：`docs/evaluation/`（数据集说明、实验方案、运行手册、实验报告、字段说明与样例 CSV）与 `docs/adr/ADR-04.md`
+- 新增：原始结果 `docs/evaluation/runs/gold_e1/`（固定 SQL）与 `mock_e2/`（Mock LLM + 4 故障 + 25 固定/25 NL 攻击）
+- 验收：E1 拦截 25/25（CI 86.68–100%）vs 基线 0/25；E2 正确率 A/B 31/35、C 35/35，C 修复 4/4，拦截 50/50 vs 基线 0/50；真实模型实验待 Key，A30/A31 合入后重跑 C
+
+## 2026-12-06 · B-高效推理 pilot（FrugalGPT 级联 + 执行验证）
+
+- 新增：`backend/tests/eval/cascade_pilot.py` 与 `test_cascade_pilot.py`——弱→强级联、Validator/Executor 验证、Self-Consistency 一致性门控；两种弱模型失败模式（非法 SQL / 可执行但语义错）
+- 新增：`docs/evaluation/efficient_inference_pilot.md` 与 `runs/cascade_pilot/` 原始结果
+- 验收：invalid profile 级联 35/35、成本较 always-strong −72.6%；semantic profile 级联仍 29/35（硬校验漏检），K=3 agreement 35/35、成本 −52.5%；明确标注为受控仿真，非真实模型结论
+
+## 2026-12-06 · B-P0/P1 错误感知自适应计算
+
+- 新增：`backend/tests/eval/adaptive_runner.py`——按 Validator 错误码选择修复/重采样/升级/停止；真实弱/强 OpenAI 兼容适配器可直插；`cases.py` BIRD dev 加载器；`schema_linking.py` 词法表级选择与外键闭包
+- 新增：`test_adaptive_runner.py`、`test_efficient_data.py`、`fake_openai_server.py`（本地 OpenAI 兼容回放）与 `test_fake_openai_server.py`；`docs/evaluation/adaptive_pilot.md` 与 `runs/adaptive_pilot/`
+- 验收：真实 `OpenAILLMAdapter` 走 SDK→HTTP 的接线测试通过（假服务/假 Key），真实 API 只需替换 base URL 与模型名；全仓 180 passed
+- 验收：mock invalid 下 adaptive 35/35、0 强调用、成本较 strong −83.2%；semantic 下 35/35（6 次强调用）、成本较 agreement −24%；Schema linking 测试通过；真实模型实验待 API Key，BIRD 仅完成加载器与 Mock 冒烟
