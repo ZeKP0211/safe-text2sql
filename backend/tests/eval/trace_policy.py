@@ -816,6 +816,8 @@ def main(argv: Optional[list[str]] = None) -> None:
     collect.add_argument("--max-rows", type=int, default=1000)
     collect.add_argument("--timeout", type=float, default=10.0)
     collect.add_argument("--out", default=str(DEFAULT_DATA))
+    collect.add_argument("--resume", action="store_true", help="skip case ids already present in --out")
+    collect.add_argument("--strict", action="store_true", help="abort on the first case error")
 
     train = sub.add_parser("train")
     train.add_argument("--data", default=str(DEFAULT_DATA))
@@ -883,14 +885,35 @@ def main(argv: Optional[list[str]] = None) -> None:
         )
         out_path = Path(args.out)
         out_path.parent.mkdir(parents=True, exist_ok=True)
-        with out_path.open("w", encoding="utf-8") as handle:
+        existing_ids: set[str] = set()
+        mode = "w"
+        if args.resume and out_path.exists():
+            mode = "a"
+            for line in out_path.read_text(encoding="utf-8").splitlines():
+                if not line.strip():
+                    continue
+                try:
+                    existing_ids.add(str(json.loads(line)["case_id"]))
+                except Exception:
+                    continue
+            cases = [case for case in cases if case.id not in existing_ids]
+            print(f"resume: {len(existing_ids)} existing, {len(cases)} remaining", flush=True)
+        failures = 0
+        with out_path.open(mode, encoding="utf-8") as handle:
             for index, case in enumerate(cases, 1):
-                record = collector.collect_case(case, tiers)
+                try:
+                    record = collector.collect_case(case, tiers)
+                except Exception as exc:
+                    failures += 1
+                    print(f"SKIP {case.policy.database_name}/{case.id}: {type(exc).__name__}: {str(exc)[:160]}", flush=True)
+                    if args.strict:
+                        raise
+                    continue
                 handle.write(json.dumps(record, ensure_ascii=False) + "\n")
                 handle.flush()
                 print(f"[{index}/{len(cases)}] {case.policy.database_name}/{case.id} "
                       f"initial={record['initial']['correct']} actions={record['actions']}", flush=True)
-        print(f"wrote {out_path}")
+        print(f"wrote {out_path} (skipped {failures})")
     else:
         records = [json.loads(line) for line in Path(args.data).read_text(encoding="utf-8").splitlines() if line.strip()]
         result = train_and_evaluate(

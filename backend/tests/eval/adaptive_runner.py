@@ -284,6 +284,7 @@ class DBRuntime:
         )
         self.presenter = ResultPresenter()
         self.max_rows = max_rows
+        self.timeout_s = timeout_s
         self.full_schema = self._apply_value_hints(self.adapter.get_schema(), case)
         self._expected: dict[str, ExecutionResult] = {}
 
@@ -303,7 +304,7 @@ class DBRuntime:
     def expected(self, case: EvalCase) -> ExecutionResult:
         if case.id not in self._expected:
             self._expected[case.id] = self.adapter.execute_readonly(
-                case.gold_sql, max_rows=self.max_rows, timeout_seconds=5.0
+                case.gold_sql, max_rows=self.max_rows, timeout_seconds=self.timeout_s
             )
         return self._expected[case.id]
 
