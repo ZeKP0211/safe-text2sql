@@ -4,7 +4,7 @@
 
 - 冻结契约：[models.py](../../backend/contracts/models.py)、[errors.py](../../backend/contracts/errors.py)
 - Mock 样例：[api_mock.json](../api_mock.json)
-- 前端消费点：[ResultSection.tsx](../../frontend/src/components/ResultSection.tsx)、[ErrorAlert.tsx](../../frontend/src/components/ErrorAlert.tsx)、[Warnings.tsx](../../frontend/src/components/Warnings.tsx)、[ResultViewer.tsx](../../frontend/src/components/ResultViewer.tsx)、[ResultTable.tsx](../../frontend/src/components/ResultTable.tsx)、[TraceTimeline.tsx](../../frontend/src/components/TraceTimeline.tsx)、[SqlPanel.tsx](../../frontend/src/components/SqlPanel.tsx)
+- 前端消费点：[ResultSection.tsx](../../frontend/src/components/ResultSection.tsx)、[ErrorAlert.tsx](../../frontend/src/components/ErrorAlert.tsx)、[Warnings.tsx](../../frontend/src/components/Warnings.tsx)、[ResultViewer.tsx](../../frontend/src/components/ResultViewer.tsx)、[ResultTable.tsx](../../frontend/src/components/ResultTable.tsx)、[PipelineFlow.tsx](../../frontend/src/components/PipelineFlow.tsx)、[SqlPanel.tsx](../../frontend/src/components/SqlPanel.tsx)
 
 用法：C24 接入真实管道后，逐行核对「前端假设」是否成立；任何一行不成立，先判断是前端改还是后端改，不要静默兜底。
 
@@ -30,11 +30,11 @@
 | `data` | `ResultViewer` | 是 | 仅 `success` 非空；`blocked` / `failed` 必须为 null |
 | `error` | `ErrorAlert` | 是 | `blocked` / `failed` 必有；`success` 应为 null |
 | `risk_warnings` | `Warnings` | 否（可为空数组） | 空数组时前端整行隐藏 |
-| `repair_count` | 结果区 Tag「修复 N 次」 | 否 | 应等于 `repair_history.length` |
-| `repair_history` | `TraceTimeline` 折叠面板 | 否（可为空数组） | `attempt` 从 1 递增；失败 SQL 与修复 SQL 都要有 |
-| `total_duration_ms` | 结果区 Tag「耗时 N ms」 | 否 | float；真实值可能 <1 ms |
+| `repair_count` | 结果区概览「修复 N 次」 | 否 | 应等于 `repair_history.length` |
+| `repair_history` | `PipelineFlow` 折叠区 | 否（可为空数组） | `attempt` 从 1 递增；失败 SQL 与修复 SQL 都要有 |
+| `total_duration_ms` | 结果区概览「耗时 N ms」 | 否 | float；真实值可能 <1 ms |
 | `token_usage` | 未展示 | 否 | 无 LLM 参与时应为 0，不得为 null |
-| `trace` | `TraceTimeline` | 否（应非空） | 按 `step_index` 升序；见第 5 节 |
+| `trace` | `PipelineFlow` 横向阶段流 | 否（应非空） | 按 `step_index` 升序；见第 5 节 |
 
 ## 3. `data`（PresentationResult）
 

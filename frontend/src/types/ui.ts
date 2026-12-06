@@ -18,6 +18,16 @@ export interface BackendMeta {
   scenarios: Record<MockScenarioName, string> | null;
 }
 
+/** 后端元信息 + 探测状态：`refresh` 供顶栏「重试连接」使用。 */
+export interface BackendMetaState extends BackendMeta {
+  /** 是否仍在探测（首次加载或用户重试后）。 */
+  checking: boolean;
+  refresh: () => void;
+}
+
+/** 页面运行模式：决定示例问题给的是「普通问题」还是「Mock 场景」。 */
+export type QueryMode = "mock" | "real" | "offline";
+
 /** 查询历史的状态：业务状态之外的传输层失败。 */
 export type HistoryStatus = PipelineStatus | "request_failed";
 
@@ -34,8 +44,9 @@ export interface QueryHistoryEntry {
 /**
  * 历史列表行：把服务端摘要与本地会话记录统一成一种视图模型。
  *
- * `source` 决定卡片头的来源标识；`canView` 为 false 时（本地记录、或请求失败的
- * 服务端记录）只允许重新执行，不能回看快照。
+ * `source` 决定「能否回看」与卡片头的来源标识；服务端条目带完整快照，本地条目只有
+ * 问题与结局。`rowCount` / `durationMs` / `repairCount` / `errorCode` 只有服务端摘要
+ * 才有，内存记录一律为 null（界面按占位符处理，不伪造数据）。
  */
 export interface HistoryRow {
   id: string;
@@ -46,4 +57,8 @@ export interface HistoryRow {
   at: number;
   source: "server" | "memory";
   canView: boolean;
+  rowCount: number | null;
+  durationMs: number | null;
+  repairCount: number | null;
+  errorCode: string | null;
 }

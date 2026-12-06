@@ -16,6 +16,13 @@ export interface QueryRunner {
   loading: boolean;
   response: QueryResponse | null;
   failure: RequestFailure | null;
+  /**
+   * 每次发起查询自增，供结果区当 `key` 用。
+   *
+   * 不能用 `trace_id`：Mock 管道的 trace_id 是固定常量，切换查询时组件不会重建，
+   * 表格/图表的选择状态会残留到下一次结果上。
+   */
+  runId: number;
   /** 已有请求在途时返回 null，避免重复提交。 */
   run: (payload: QueryRequest) => Promise<RunOutcome | null>;
 }
@@ -32,6 +39,7 @@ export function useQueryRunner(): QueryRunner {
   const [loading, setLoading] = useState(false);
   const [response, setResponse] = useState<QueryResponse | null>(null);
   const [failure, setFailure] = useState<RequestFailure | null>(null);
+  const [runId, setRunId] = useState(0);
   const requestSeq = useRef(0);
   const loadingRef = useRef(false);
   const controllerRef = useRef<AbortController | null>(null);
@@ -53,6 +61,7 @@ export function useQueryRunner(): QueryRunner {
     setLoading(true);
     setFailure(null);
     setResponse(null);
+    setRunId(seq);
 
     const controller = new AbortController();
     controllerRef.current = controller;
@@ -86,5 +95,5 @@ export function useQueryRunner(): QueryRunner {
     }
   }, []);
 
-  return { loading, response, failure, run };
+  return { loading, response, failure, runId, run };
 }

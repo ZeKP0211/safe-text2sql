@@ -1,4 +1,4 @@
-import { Alert, Button, Space, Tag, Typography } from "antd";
+import { Alert, Space, Tag, Typography } from "antd";
 import type { ErrorCategory, StructuredError } from "../types/api";
 
 const CATEGORY_LABELS: Record<ErrorCategory, string> = {
@@ -8,11 +8,11 @@ const CATEGORY_LABELS: Record<ErrorCategory, string> = {
   system_error: "系统错误",
 };
 
-const CATEGORY_COLORS: Record<ErrorCategory, string> = {
-  security_violation: "red",
-  repairable: "gold",
-  execution_limit: "orange",
-  system_error: "volcano",
+const CATEGORY_STATUS: Record<ErrorCategory, "error" | "warning"> = {
+  security_violation: "error",
+  repairable: "warning",
+  execution_limit: "warning",
+  system_error: "error",
 };
 
 const ALERT_TYPES: Record<ErrorCategory, "error" | "warning"> = {
@@ -47,11 +47,14 @@ function formatDetailValue(value: unknown): string | null {
 
 interface ErrorAlertProps {
   error: StructuredError;
-  onRetry?: () => void;
 }
 
-/** 结构化错误展示：错误码、类别与可读的少量细节，不倾倒内部 JSON。 */
-export function ErrorAlert({ error, onRetry }: ErrorAlertProps) {
+/**
+ * 结构化错误展示：错误码、类别与可读的少量细节，不倾倒内部 JSON。
+ *
+ * 错误码与所属阶段降为脚注样式——答辩时有用，日常阅读不抢注意力。
+ */
+export function ErrorAlert({ error }: ErrorAlertProps) {
   const detailLines = Object.entries(error.details)
     .map(([key, value]) => {
       const formatted = formatDetailValue(value);
@@ -66,24 +69,30 @@ export function ErrorAlert({ error, onRetry }: ErrorAlertProps) {
       type={ALERT_TYPES[error.category]}
       showIcon
       message={error.message}
-      action={onRetry ? <Button size="small" onClick={onRetry}>重试</Button> : undefined}
       description={
         <Space direction="vertical" size={6} style={{ width: "100%" }}>
-          <Space wrap size={[8, 8]}>
-            <Tag color={CATEGORY_COLORS[error.category]}>{CATEGORY_LABELS[error.category]}</Tag>
-            <Tag>{error.code}</Tag>
-            <Tag>{error.stage}</Tag>
+          <Space wrap size={[8, 6]} align="center">
+            <Tag color={CATEGORY_STATUS[error.category]} bordered={false}>
+              {CATEGORY_LABELS[error.category]}
+            </Tag>
+            <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+              {CATEGORY_HINTS[error.category]}
+            </Typography.Text>
           </Space>
+
           {detailLines.length > 0 ? (
             <Space direction="vertical" size={2}>
               {detailLines.map((line) => (
-                <Typography.Text key={line} type="secondary">
+                <Typography.Text key={line} style={{ fontSize: 12 }}>
                   {line}
                 </Typography.Text>
               ))}
             </Space>
           ) : null}
-          <Typography.Text type="secondary">{CATEGORY_HINTS[error.category]}</Typography.Text>
+
+          <Typography.Text style={{ fontSize: 11, opacity: 0.65 }}>
+            {`${error.code} · 阶段 ${error.stage}`}
+          </Typography.Text>
         </Space>
       }
     />
