@@ -12,10 +12,10 @@ import json
 
 import pytest
 
-from backend.contracts import PipelineStatus, QueryContext, QueryRequest, StageStatus
+from backend.contracts import ErrorCode, PipelineStatus, QueryRequest
 from backend.stages.repairer import SQLRepairer
 from backend.stubs import StubLLMAdapter
-from backend.tests.eval.runner import CaseState, EvalRunner, RunConfig
+from backend.tests.eval.runner import EvalRunner, RunConfig
 
 
 @pytest.fixture(scope="module")
@@ -65,6 +65,7 @@ def test_runner_mock_accuracy_security_and_repair(mock_run) -> None:
     assert metadata["candidate_source"] == "llm"
     assert metadata["llm_mode"] == "mock"
     assert "A30" in metadata["integration_status"]
+    assert "A31" in metadata["integration_status"]
 
     with (out / "questions.csv").open(encoding="utf-8-sig") as handle:
         rows = list(csv.DictReader(handle))
@@ -121,21 +122,25 @@ def test_group_c_stops_after_two_repair_attempts(tmp_path) -> None:
         runner.repairer = SQLRepairer(
             StubLLMAdapter(responses=["SELECT * FROM missing_table_BM-06;"] * 3)
         )
-        ctx = QueryContext(
-            request=QueryRequest(question="筛选单价在 2000 元到 6000 元之间的在售商品名称和单价"),
-            dialect=runner.policy.dialect,
-            candidate_sql="SELECT * FROM missing_table_BM-06;",
-            max_repair_attempts=2,
+        orchestrator = runner._build_orchestrator(  # type: ignore[attr-defined]
+            group="C",
+            fixed_sql="SELECT * FROM missing_table_BM-06;",
         )
-        assert runner.schema_provider.run(ctx).status == StageStatus.SUCCESS
-        stage_ms = {key: 0.0 for key in ("schema", "generate", "validate", "execute", "repair", "present")}
-        trace: list[dict] = []
-        state = CaseState()
-        runner._validated_pipeline(ctx, stage_ms, trace, state, group="C")  # type: ignore[attr-defined]
+        resp = orchestrator.run(
+            QueryRequest(
+                question="筛选单价在 2000 元到 6000 元之间的在售商品名称和单价",
+                dialect=runner.policy.dialect,
+            )
+        )
 
-        assert ctx.repair_count == 2
-        assert state.status == PipelineStatus.FAILED
-        assert [event["stage"] for event in trace] == [
+        assert resp.repair_count == 2
+        assert len(resp.repair_history) == 2
+        assert resp.status == PipelineStatus.FAILED
+        assert resp.error is not None
+        assert resp.error.code == ErrorCode.MAX_REPAIR_EXCEEDED
+        assert [event.stage.value for event in resp.trace] == [
+            "schema_provider",
+            "sql_generator",
             "sql_validator",
             "sql_repairer",
             "sql_validator",
