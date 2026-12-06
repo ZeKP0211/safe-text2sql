@@ -131,3 +131,19 @@ def test_api_real_pipeline_via_bootstrap_handles_queries_charts_and_security() -
     # 6. Validation error for empty question -> HTTP 422
     r_invalid = client.post("/api/query", json={"question": ""})
     assert r_invalid.status_code == 422
+
+    # 7. C33: repairable syntax error -> exactly one SQLRepairer round + re-validation
+    r_repair = client.post(
+        "/api/query",
+        json={"question": "统计季度销售趋势（语法错误版本）"},
+    )
+    assert r_repair.status_code == 200
+    repair_body = r_repair.json()
+    assert repair_body["status"] == PipelineStatus.SUCCESS.value
+    assert repair_body["repair_count"] == 1
+    repair_stages = [ev["stage"] for ev in repair_body["trace"]]
+    assert repair_stages[3:5] == ["sql_repairer", "sql_validator"]
+    assert repair_body["repair_history"][0]["attempt"] == 1
+    assert repair_body["repair_history"][0]["failed_sql"].strip() != (
+        repair_body["repair_history"][0]["repaired_sql"].strip()
+    )
