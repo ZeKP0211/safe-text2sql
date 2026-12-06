@@ -2,6 +2,7 @@
 
 from backend.config.settings import (
     DEFAULT_DEV_FIXTURE_DB,
+    DEFAULT_HISTORY_DB,
     DEFAULT_POLICY_PATH,
     PROJECT_ROOT,
     AppSettings,
@@ -14,6 +15,7 @@ from backend.config.settings import (
 __all__ = [
     "AppSettings",
     "DEFAULT_DEV_FIXTURE_DB",
+    "DEFAULT_HISTORY_DB",
     "DEFAULT_POLICY_PATH",
     "PROJECT_ROOT",
     "SafetyLimits",

@@ -35,3 +35,6 @@ data/bird/
 
 # Generated BIRD trace datasets (large / benchmark-derived; reproduce with trace_policy collect)
 docs/evaluation/policy/*.jsonl
+
+# Query history runtime database (C30; snapshots contain result rows, never commit)
+data/runtime/

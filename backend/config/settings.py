@@ -15,6 +15,9 @@ VALID_THINKING_EFFORTS: frozenset[str] = frozenset({"minimal", "low", "medium", 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_POLICY_PATH = Path(__file__).resolve().parent / "schema_policy.yaml"
 DEFAULT_DEV_FIXTURE_DB = PROJECT_ROOT / "data" / "dev_fixture.db"
+# Query history lives in a runtime-only SQLite file: `data/runtime/` is gitignored so
+# accumulated snapshots (which include result rows) never enter version control.
+DEFAULT_HISTORY_DB = PROJECT_ROOT / "data" / "runtime" / "history.db"
 
 
 class SafetyLimits(BaseModel):
@@ -71,6 +74,11 @@ class AppSettings(BaseModel):
     max_repair_attempts: int = 2
     max_rows: int = 100
     query_timeout_seconds: float = 5.0
+    # Defaults to False so explicitly constructed settings (tests, embedded use) never
+    # touch the filesystem; `get_settings()` opts in with default=True for the app itself.
+    history_enabled: bool = False
+    history_db_path: str = str(DEFAULT_HISTORY_DB)
+    history_max_records: int = Field(default=200, ge=1, le=10000)
     cors_origins: list[str] = Field(
         default_factory=lambda: [
             "http://localhost:5173",
@@ -129,6 +137,11 @@ def get_settings() -> AppSettings:
         max_repair_attempts=int(os.getenv("MAX_REPAIR_ATTEMPTS", "2")),
         max_rows=int(os.getenv("MAX_ROWS", "100")),
         query_timeout_seconds=float(os.getenv("QUERY_TIMEOUT_SECONDS", "5.0")),
+        # Environment default is ON: a plain `uvicorn` run gets persistent history with
+        # zero configuration. Explicit `AppSettings(...)` stays OFF (model default).
+        history_enabled=_parse_bool(os.getenv("HISTORY_ENABLED"), default=True),
+        history_db_path=os.getenv("HISTORY_DB_PATH", str(DEFAULT_HISTORY_DB)),
+        history_max_records=int(os.getenv("HISTORY_MAX_RECORDS", "200")),
         cors_origins=_parse_csv(os.getenv("CORS_ORIGINS"), default=default_cors),
     )
 
