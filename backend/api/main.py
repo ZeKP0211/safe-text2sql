@@ -10,18 +10,32 @@ Switch modes via environment variable:
 
 from __future__ import annotations
 
+import logging
 import os
 from typing import Optional
 from urllib.parse import urlparse
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Query, Response
 from fastapi.middleware.cors import CORSMiddleware
 
-from backend.bootstrap import create_orchestrator, get_mock_scenario_prompts
+from backend.bootstrap import (
+    create_history_store,
+    create_orchestrator,
+    get_mock_scenario_prompts,
+)
 from backend.config import AppSettings, get_settings
-from backend.contracts import BasePipelineOrchestrator, QueryRequest, QueryResponse
+from backend.contracts import (
+    BaseHistoryStore,
+    BasePipelineOrchestrator,
+    HistoryDetail,
+    HistoryListResponse,
+    QueryRequest,
+    QueryResponse,
+)
 
 DEFAULT_LLM_ENDPOINT = "https://api.openai.com/v1"
+
+logger = logging.getLogger(__name__)
 
 
 def _llm_endpoint_host() -> str:
@@ -43,9 +57,16 @@ def create_app(
     *,
     orchestrator: Optional[BasePipelineOrchestrator] = None,
     settings: Optional[AppSettings] = None,
+    history_store: Optional[BaseHistoryStore] = None,
 ) -> FastAPI:
     """FastAPI app factory supporting clean dependency injection in tests."""
     resolved_settings = settings or get_settings()
+
+    # An injected store always wins (tests); otherwise history follows the setting.
+    # Construction performs no I/O, so importing this module never creates a file.
+    store: Optional[BaseHistoryStore] = history_store
+    if store is None and resolved_settings.history_enabled:
+        store = create_history_store(resolved_settings)
 
     app = FastAPI(
         title="Safe Text-to-SQL API",
@@ -75,6 +96,7 @@ def create_app(
             "llm_model": resolved_settings.llm_model,
             "llm_endpoint": _llm_endpoint_host(),
             "llm_key_configured": bool(os.getenv("OPENAI_API_KEY", "").strip()),
+            "history_enabled": store is not None,
         }
 
     @app.get("/api/mock-scenarios")
@@ -86,6 +108,32 @@ def create_app(
 
     cached_orchestrator: Optional[BasePipelineOrchestrator] = orchestrator
 
+    @app.get("/api/history", response_model=HistoryListResponse)
+    def list_history(
+        limit: int = Query(default=20, ge=1, le=100),
+        offset: int = Query(default=0, ge=0),
+    ) -> HistoryListResponse:
+        if store is None:
+            return HistoryListResponse(enabled=False)
+        # Fetch one extra row to answer ``has_more`` without a second COUNT query.
+        items = store.list(limit=limit + 1, offset=offset)
+        return HistoryListResponse(
+            enabled=True, items=items[:limit], has_more=len(items) > limit
+        )
+
+    @app.get("/api/history/{record_id}", response_model=HistoryDetail)
+    def get_history(record_id: str) -> HistoryDetail:
+        detail = store.get(record_id) if store is not None else None
+        if detail is None:
+            raise HTTPException(status_code=404, detail="history record not found")
+        return detail
+
+    @app.delete("/api/history", status_code=204)
+    def clear_history() -> Response:
+        if store is not None:
+            store.clear()
+        return Response(status_code=204)
+
     @app.post("/api/query", response_model=QueryResponse)
     def execute_query(request: QueryRequest) -> QueryResponse:
         nonlocal cached_orchestrator
@@ -96,7 +144,20 @@ def create_app(
                 raise HTTPException(status_code=501, detail=str(exc)) from exc
             except ValueError as exc:
                 raise HTTPException(status_code=500, detail=str(exc)) from exc
-        return cached_orchestrator.run(request)
+
+        response = cached_orchestrator.run(request)
+
+        # Recording must never affect the query result: a full disk or a locked
+        # database degrades to "this query was not archived", not a 500.
+        if store is not None:
+            try:
+                store.append(request, response)
+            except Exception:  # noqa: BLE001 - deliberately broad; see comment above
+                logger.warning(
+                    "history append failed; response returned unaffected", exc_info=True
+                )
+
+        return response
 
     return app
 

@@ -139,6 +139,34 @@ export interface HealthResponse {
   use_mock_pipeline: boolean;
   db_provider: string;
   llm_provider: string;
+  /** C30：历史持久化是否启用（旧后端可能不返回）。 */
+  history_enabled?: boolean;
+}
+
+/** C30：历史列表条目，只有摘要，不含响应体。 */
+export interface HistoryListItem {
+  id: string;
+  trace_id: string;
+  created_at: string;
+  question: string;
+  status: PipelineStatus;
+  duration_ms: number;
+  repair_count: number;
+  row_count: number | null;
+  error_code: string | null;
+}
+
+export interface HistoryListResponse {
+  enabled: boolean;
+  items: HistoryListItem[];
+  has_more: boolean;
+}
+
+/** C30：完整历史记录，`response` 用于直接回看而不重新执行。 */
+export interface HistoryDetail {
+  item: HistoryListItem;
+  request: QueryRequest;
+  response: QueryResponse;
 }
 
 export interface MockScenariosResponse {

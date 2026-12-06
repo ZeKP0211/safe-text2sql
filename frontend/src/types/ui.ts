@@ -30,3 +30,20 @@ export interface QueryHistoryEntry {
   /** 完成时间，毫秒时间戳。 */
   timestamp: number;
 }
+
+/**
+ * 历史列表行：把服务端摘要与本地会话记录统一成一种视图模型。
+ *
+ * `source` 决定卡片头的来源标识；`canView` 为 false 时（本地记录、或请求失败的
+ * 服务端记录）只允许重新执行，不能回看快照。
+ */
+export interface HistoryRow {
+  id: string;
+  question: string;
+  scenario: MockScenarioName | null;
+  status: HistoryStatus;
+  /** 完成时间，毫秒时间戳。 */
+  at: number;
+  source: "server" | "memory";
+  canView: boolean;
+}
