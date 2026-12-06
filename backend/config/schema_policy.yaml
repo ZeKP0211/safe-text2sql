@@ -1,0 +1,49 @@
+# Declarative schema access & safety policy (Phase 0 frozen baseline for dev_fixture.db).
+# Track A (SQLValidator / SQLiteAdapter) reads this policy dynamically instead of hardcoding table names.
+# Track B updates/adds a benchmark_db policy file when building the formal 5-8 table business database.
+
+dialect: sqlite
+database_name: dev_fixture
+
+allowed_tables:
+  - departments
+  - employees
+  - sales_records
+
+allowed_columns:
+  departments:
+    - id
+    - name
+    - region
+    - budget
+  employees:
+    - id
+    - name
+    - department_id
+    - title
+    - hire_date
+    - base_salary
+  sales_records:
+    - id
+    - employee_id
+    - department_id
+    - quarter
+    - product_line
+    - amount
+    - orders_count
+
+forbidden_tables:
+  - salary_secrets
+  - sqlite_master
+  - sqlite_schema
+  - sqlite_temp_master
+  - sqlite_temp_schema
+
+forbidden_columns:
+  employees:
+    - id_card
+
+limits:
+  max_rows: 100
+  query_timeout_seconds: 5.0
+  max_repair_attempts: 2
