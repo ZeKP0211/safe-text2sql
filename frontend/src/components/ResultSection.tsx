@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Alert,
   App as AntdApp,
@@ -14,6 +14,7 @@ import {
 import { copyText } from "../lib/clipboard";
 import { buildCsv, downloadTextFile, timestampedName } from "../lib/csv";
 import { formatCount, formatDateTime, formatDuration } from "../lib/format";
+import { pickDefaultOpenKey, pickJumpTarget } from "../lib/trace";
 import { ErrorAlert } from "./ErrorAlert";
 import { PipelineFlow } from "./PipelineFlow";
 import { ResultViewer } from "./ResultViewer";
@@ -270,9 +271,21 @@ function ResponseDetail({
   const data = response.data ?? null;
   const error = response.error ?? null;
 
+  const [openStepKey, setOpenStepKey] = useState<string | null>(() =>
+    pickDefaultOpenKey(response.trace, response.repair_history)
+  );
+  const pipelineRef = useRef<HTMLDivElement | null>(null);
+
+  const jump = response.trace.length > 0 ? pickJumpTarget(response.trace) : null;
+
+  const handleJump = (key: string) => {
+    setOpenStepKey(key);
+    pipelineRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  };
+
   return (
     <Space direction="vertical" size={18} style={{ width: "100%" }}>
-      <StatusStrip response={response} onRetry={onRetry} />
+      <StatusStrip response={response} onRetry={onRetry} jump={jump} onJump={handleJump} />
 
       {error ? <ErrorAlert error={error} /> : null}
 
@@ -295,8 +308,13 @@ function ResponseDetail({
         </Typography.Text>
       ) : null}
 
+      {response.sql ? (
+        <SqlPanel sql={response.sql} tone={response.status === "blocked" ? "danger" : "default"} />
+      ) : null}
+
       {response.trace.length > 0 ? (
         <div
+          ref={pipelineRef}
           style={{
             paddingTop: 16,
             borderTop: `1px solid ${token.colorBorderSecondary}`,
@@ -306,12 +324,10 @@ function ResponseDetail({
             events={response.trace}
             repairs={response.repair_history}
             totalMs={response.total_duration_ms}
+            openKey={openStepKey}
+            onOpenChange={setOpenStepKey}
           />
         </div>
-      ) : null}
-
-      {response.sql ? (
-        <SqlPanel sql={response.sql} tone={response.status === "blocked" ? "danger" : "default"} />
       ) : null}
     </Space>
   );
@@ -320,9 +336,14 @@ function ResponseDetail({
 function StatusStrip({
   response,
   onRetry,
+  jump,
+  onJump,
 }: {
   response: QueryResponse;
   onRetry?: () => void;
+  /** 管道里最值得看的一步；点击后滚到管道并展开。 */
+  jump: { key: string; label: string } | null;
+  onJump: (key: string) => void;
 }) {
   const { token } = theme.useToken();
   const { message } = AntdApp.useApp();
@@ -385,6 +406,12 @@ function StatusStrip({
       </div>
 
       <Space size={8} wrap>
+        {jump ? (
+          <Button size="small" type="text" onClick={() => onJump(jump.key)}>
+            {`${jump.label} ▸`}
+          </Button>
+        ) : null}
+
         {data && data.rows.length > 0 ? (
           <Tooltip title="导出为 CSV，Excel 可直接打开">
             <Button size="small" icon={<IconDownload size={14} />} onClick={handleExport}>

@@ -1,75 +1,55 @@
-import { Collapse, Popover, Space, Tag, theme, Typography } from "antd";
+import { useEffect, useState } from "react";
+import { Space, Tag, theme, Typography } from "antd";
 import { formatDuration } from "../lib/format";
-import { SqlPanel } from "./SqlPanel";
-import type {
-  RepairRecord,
-  StageName,
-  StageStatus,
-  TraceEvent,
-} from "../types/api";
-
-const STAGE_LABELS: Record<StageName, string> = {
-  schema_provider: "Schema",
-  sql_generator: "生成",
-  sql_validator: "校验",
-  query_executor: "执行",
-  sql_repairer: "修复",
-  result_presenter: "呈现",
-};
-
-const STATUS_LABELS: Record<StageStatus, string> = {
-  success: "成功",
-  failed: "失败",
-  blocked: "拦截",
-  skipped: "跳过",
-};
+import { STAGE_SHORT, repairForAttempt, sortEvents, traceKey } from "../lib/trace";
+import { StageDetail } from "./StageDetail";
+import type { RepairRecord, StageStatus, TraceEvent } from "../types/api";
 
 interface PipelineFlowProps {
   events: TraceEvent[];
   repairs: RepairRecord[];
   totalMs: number;
+  /** 当前展开的阶段键（`step_index-attempt`），null 表示全部收起。 */
+  openKey: string | null;
+  onOpenChange: (key: string | null) => void;
 }
 
 /**
- * 执行管道：把 trace 画成一条横向阶段流，顺序与架构图一致。
+ * 执行管道：横向阶段条 + 点击后在内联区域展开该阶段详情。
  *
- * - 每条阶段按状态着色，长度均分，耗时写在下方；
- * - 修复回溯的步骤带「第 N 次」标记，并用蓝色区分；
- * - 详细的输入/输出摘要放进 Popover，不再把机器摘要铺满主界面；
- * - 修复前后的 SQL 对照留在下方折叠区，答辩时需要摊开看。
+ * 用点击而不是 hover：内容长、需要选中复制、且触屏没有 hover。同一时刻只展开一段，
+ * 避免六个阶段同时摊开把页面拉成几屏。
  */
-export function PipelineFlow({ events, repairs, totalMs }: PipelineFlowProps) {
+export function PipelineFlow({
+  events,
+  repairs,
+  totalMs,
+  openKey,
+  onOpenChange,
+}: PipelineFlowProps) {
   const { token } = theme.useToken();
+  const [hoverKey, setHoverKey] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!openKey) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onOpenChange(null);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [openKey, onOpenChange]);
+
   if (events.length === 0) return null;
 
-  const sorted = [...events].sort((left, right) => left.step_index - right.step_index);
+  const sorted = sortEvents(events);
+  const openEvent = sorted.find((event) => traceKey(event) === openKey) ?? null;
+  const openRepair = openEvent ? repairForAttempt(repairs, openEvent.attempt) : null;
 
   const colorOf = (status: StageStatus) => {
     if (status === "success") return token.colorSuccess;
     if (status === "skipped") return token.colorTextQuaternary;
     return token.colorError;
   };
-
-  const repairItems = repairs.map((record) => ({
-    key: `repair-${record.attempt}`,
-    label: (
-      <Space size={8}>
-        <Tag color="processing" bordered={false}>
-          {`第 ${record.attempt} 次修复`}
-        </Tag>
-        <Typography.Text style={{ fontSize: 12 }}>{record.error_code}</Typography.Text>
-      </Space>
-    ),
-    children: (
-      <Space direction="vertical" size={12} style={{ width: "100%" }}>
-        <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-          {record.error_message}
-        </Typography.Text>
-        <SqlPanel sql={record.failed_sql} tone="danger" title="失败 SQL" />
-        <SqlPanel sql={record.repaired_sql} title="修复后 SQL" />
-      </Space>
-    ),
-  }));
 
   return (
     <div>
@@ -92,90 +72,87 @@ export function PipelineFlow({ events, repairs, totalMs }: PipelineFlowProps) {
         ) : null}
       </div>
 
-      <div
-        style={{
-          display: "flex",
-          gap: 10,
-          overflowX: "auto",
-          paddingBottom: 2,
-        }}
-      >
+      <div style={{ display: "flex", gap: 8, overflowX: "auto", paddingBottom: 4 }}>
         {sorted.map((event) => {
+          const key = traceKey(event);
+          const open = key === openKey;
           const retried = event.attempt > 0;
+
           return (
-            <Popover
-              key={`${event.step_index}-${event.attempt}`}
-              placement="bottomLeft"
-              title={`${STAGE_LABELS[event.stage] ?? event.stage} · 第 ${event.step_index} 步`}
-              content={<StepDetail event={event} />}
+            <button
+              key={key}
+              type="button"
+              aria-expanded={open}
+              aria-controls="pipeline-stage-detail"
+              onClick={() => onOpenChange(open ? null : key)}
+              onMouseEnter={() => setHoverKey(key)}
+              onMouseLeave={() => setHoverKey(null)}
+              style={{
+                flex: "1 0 92px",
+                minWidth: 92,
+                textAlign: "left",
+                padding: "8px 8px 10px",
+                border: "none",
+                borderRadius: token.borderRadiusSM,
+                background: open
+                  ? token.colorFillSecondary
+                  : hoverKey === key
+                    ? token.colorFillQuaternary
+                    : "transparent",
+                cursor: "pointer",
+                font: "inherit",
+                color: "inherit",
+                transition: "background .12s ease",
+              }}
             >
-              <div style={{ flex: "1 0 88px", minWidth: 88, cursor: "help" }}>
-                <div
+              <div
+                style={{
+                  height: 3,
+                  borderRadius: 2,
+                  background: retried ? token.colorInfo : colorOf(event.status),
+                  opacity: event.status === "skipped" ? 0.35 : 1,
+                }}
+              />
+              <div style={{ marginTop: 8, display: "flex", alignItems: "center", gap: 4 }}>
+                <span
                   style={{
-                    height: 3,
-                    borderRadius: 2,
-                    background: retried ? token.colorInfo : colorOf(event.status),
-                    opacity: event.status === "skipped" ? 0.35 : 1,
+                    fontSize: 12,
+                    fontWeight: 600,
+                    whiteSpace: "nowrap",
+                    overflow: "hidden",
+                    textOverflow: "ellipsis",
                   }}
-                />
-                <div style={{ marginTop: 8, display: "flex", alignItems: "center", gap: 4 }}>
-                  <span
-                    style={{
-                      fontSize: 12,
-                      fontWeight: 600,
-                      color: token.colorText,
-                      whiteSpace: "nowrap",
-                      overflow: "hidden",
-                      textOverflow: "ellipsis",
-                    }}
-                  >
-                    {STAGE_LABELS[event.stage] ?? event.stage}
-                  </span>
-                  {retried ? (
-                    <span style={{ fontSize: 10, color: token.colorInfo }}>{`#${event.attempt}`}</span>
-                  ) : null}
-                </div>
-                <div style={{ fontSize: 11, color: token.colorTextTertiary, marginTop: 2 }}>
-                  {formatDuration(event.duration_ms)}
-                </div>
+                >
+                  {STAGE_SHORT[event.stage] ?? event.stage}
+                </span>
+                {retried ? (
+                  <span style={{ fontSize: 10, color: token.colorInfo }}>{`#${event.attempt}`}</span>
+                ) : null}
               </div>
-            </Popover>
+              <div style={{ fontSize: 11, color: token.colorTextTertiary, marginTop: 2 }}>
+                {formatDuration(event.duration_ms)}
+              </div>
+            </button>
           );
         })}
       </div>
 
-      {repairItems.length > 0 ? (
-        <Collapse
-          size="small"
-          ghost
-          style={{ marginTop: 12 }}
-          items={repairItems}
-          defaultActiveKey={[`repair-${repairs[0].attempt}`]}
-        />
-      ) : null}
-    </div>
-  );
-}
-
-function StepDetail({ event }: { event: TraceEvent }) {
-  const { token } = theme.useToken();
-  const lineStyle = { fontSize: 12, lineHeight: 1.6, wordBreak: "break-all" as const };
-
-  return (
-    <div style={{ maxWidth: 320 }}>
-      <div style={{ marginBottom: 6 }}>
-        <Tag bordered={false}>{STATUS_LABELS[event.status]}</Tag>
-        <span style={{ fontSize: 12, color: token.colorTextTertiary }}>
-          {formatDuration(event.duration_ms)}
-        </span>
-      </div>
-      <div style={lineStyle}>输入：{event.input_summary}</div>
-      <div style={lineStyle}>输出：{event.output_summary}</div>
-      {event.error ? (
-        <div style={{ ...lineStyle, color: token.colorError }}>
-          {event.error.code}：{event.error.message}
+      {openEvent ? (
+        <div
+          id="pipeline-stage-detail"
+          style={{
+            marginTop: 12,
+            paddingTop: 14,
+            borderTop: `1px dashed ${token.colorBorderSecondary}`,
+          }}
+        >
+          <StageDetail event={openEvent} repair={openRepair} />
         </div>
-      ) : null}
+      ) : (
+        <Typography.Text type="secondary" style={{ fontSize: 11 }}>
+          点击阶段查看详情
+        </Typography.Text>
+      )}
     </div>
   );
 }

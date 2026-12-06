@@ -73,7 +73,26 @@
 | `duration_ms` | `N ms` | float，非负 |
 | `input_summary` / `output_summary` | 12px 次要文本 | 单行摘要；过长会撑高，建议后端裁剪 |
 | `error` | 错误码 + 消息 | 阶段失败时应有 |
-| `metadata` | 未展示 | 可暂不核对 |
+| `metadata` | 阶段详情里的模型信息与原文 | 自由 dict，key 约定见 5.1 |
+
+### 5.1 `metadata` 约定（自由 dict，按 key 约定）
+
+`metadata` 在契约里是 `dict[str, Any]`，由各阶段自行填写；前端按下列 key 消费，新增 key 请同步补进这张表。
+
+| key | 出现阶段 | 类型 | 前端用途 |
+|---|---|---|---|
+| `provider` / `model` | 生成、修复 | string | 阶段详情脚注 |
+| `latency_ms` | 生成、修复 | number | 阶段详情脚注 |
+| `total_tokens` | 生成、修复 | number | 阶段详情脚注 |
+| `prompt_version` | 生成、修复 | string | 阶段详情脚注 |
+| `attempt` | 修复 | number | 与 `repair_history[].attempt` 对齐 |
+| `raw_output` | 生成、修复 | string（可选） | **模型原始返回**，详情按纯文本展示；缺失时显示「本次未采集」 |
+| `dialect` / `allowed_tables` | Schema 加载 | string / string[] | 暂未展示 |
+| `referenced_tables` | 校验 | string[] | 暂未展示 |
+| `risk_warning_codes` | 执行 | string[] | 暂未展示 |
+| `row_count` / `truncated` | 呈现 | number / boolean | 暂未展示 |
+
+`raw_output` 由 `generator.py` / `repairer.py` 写入 `StageResult.metadata`，经编排层原样进入 `trace[]`，因此：失败分支也必须写入（失败时原文是唯一证据）；值不加工（保留围栏与解释文字）；前端只读不改，按文本节点渲染，不做 HTML 解析。
 
 ## 6. UI 区块 → 字段反向索引
 
@@ -86,7 +105,7 @@
 | SQL 面板 | `sql`、`status`（blocked 时红色） |
 | 结果视图 | `data.columns/rows/row_count/truncated/chart_config` |
 | 推荐展示文案 | `data.chart_config.chart_type/reason` |
-| 执行轨迹 | `trace[]`、`repair_history[]` |
+| 执行轨迹 | `trace[]`（含 `metadata.raw_output`）、`repair_history[]` |
 | 查询历史 | `GET /api/history` 摘要（`id`/`question`/`status`/`created_at`）+ `GET /api/history/{id}` 完整快照；接口不可用时降级为本地状态 |
 
 ## 7. 合流当天核对步骤
