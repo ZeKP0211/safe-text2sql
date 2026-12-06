@@ -20,5 +20,5 @@
 
 ## C · 后端扩展
 
-- 现状：合流点 1 完成（C10–C11、C20 `ResultPresenter`、C24 `backend/bootstrap.py` 真实 A+B+C 管道装配；全量 `pytest` 144 passed，真实管道 `c24-api-smoke.ps1` 58 项断言通过）
-- 下一步：C31–C32 第二模型适配器与配置切换、C33 第二次合流接入真实修复回路
+- 现状：C10/C11、C20、C24 完成——`bootstrap.py` 装配真实五阶段管道（IP1 无修复），真实管道 + StubLLM 冒烟 58 项通过
+- 下一步：配置 `OPENAI_API_KEY` 后用真实模型回归；C31/C32 第二适配器（第 3 周）

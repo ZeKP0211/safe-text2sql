@@ -21,6 +21,7 @@ from backend.config import (
     AppSettings,
     load_schema_policy,
 )
+from backend.orchestrator import PipelineOrchestrator
 from backend.contracts import (
     BaseDatabaseAdapter,
     BaseLLMAdapter,
