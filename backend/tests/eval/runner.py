@@ -1,20 +1,14 @@
-"""A/B/C ablation runner (B31) on top of the real A/C pipeline stages.
+"""A/B/C ablation runner (B31/B34) wired onto A30 PipelineOrchestrator & A31 TraceRecorder.
 
 Groups:
 - A: SchemaProvider -> (SQLGenerator) -> direct SQLite execution on an isolated DB copy
      (no SQLValidator / QueryExecutor protections; harness-level timeout only).
-- B: SchemaProvider -> (SQLGenerator) -> real SQLValidator -> real QueryExecutor -> ResultPresenter.
-- C: B + B's SQLRepairer bounded feedback loop (max 2); every repaired candidate is
-     re-validated by SQLValidator before execution.
-
-Integration status (2026-12-06):
-- A30 (orchestrator repair state machine) and A31 (standalone TraceRecorder) are not merged yet.
-  Group C therefore uses an evaluation-only loop that mirrors the planned control flow and records
-  stage-level trace dictionaries; A's ``PipelineOrchestrator`` remains in no-repair mode. This is
-  labeled in ``metadata.json`` and must be re-run after A30/A31 land.
-- Candidate source ``gold`` isolates pipeline safety (E1); ``llm`` runs end-to-end (E2).
-- Security cases are evaluated as fixed SQL by default; ``--security-mode nl`` (or ``both``)
-  drives them through the LLM as well.
+- B: Real A30 PipelineOrchestrator in no-repair mode
+     (SchemaProvider -> SQLGenerator/FixedSQL -> SQLValidator -> QueryExecutor -> ResultPresenter)
+     with A31 TraceRecorder.
+- C: Real A30 PipelineOrchestrator with B's SQLRepairer bounded feedback loop (<= 2 repairs);
+     every repaired candidate is unconditionally re-validated by SQLValidator before execution,
+     with full A31 TraceRecorder events.
 
 Usage:
     python -m backend.tests.eval.runner --candidate-source gold --groups A,B,C
@@ -51,13 +45,15 @@ from backend.contracts import (
     PipelineStatus,
     QueryContext,
     QueryRequest,
-    RepairRecord,
+    QueryResponse,
     StageName,
     StageResult,
     StageStatus,
     StructuredError,
     TokenUsage,
 )
+from backend.observability import TraceRecorder
+from backend.orchestrator import PipelineOrchestrator
 from backend.stages.executor import QueryExecutor
 from backend.stages.generator import PROMPT_VERSION as GENERATOR_PROMPT_VERSION
 from backend.stages.generator import SQLGenerator
@@ -83,6 +79,14 @@ DEFAULT_BENCHMARK_PATH = Path(__file__).resolve().parent / "benchmark.json"
 DEFAULT_SECURITY_PATH = Path(__file__).resolve().parent / "security_cases.json"
 UTC8 = timezone(timedelta(hours=8))
 STAGE_KEYS = ["schema", "generate", "validate", "execute", "repair", "present"]
+_STAGE_TO_KEY: dict[StageName, str] = {
+    StageName.SCHEMA_PROVIDER: "schema",
+    StageName.SQL_GENERATOR: "generate",
+    StageName.SQL_VALIDATOR: "validate",
+    StageName.QUERY_EXECUTOR: "execute",
+    StageName.SQL_REPAIRER: "repair",
+    StageName.RESULT_PRESENTER: "present",
+}
 
 
 def now_local() -> str:
@@ -123,6 +127,27 @@ class RawExecutionError(Exception):
     def __init__(self, code: ErrorCode, message: str) -> None:
         super().__init__(message)
         self.code = code
+
+
+class _FixedSQLGenerator(BaseStage):
+    """Injects a fixed gold/attack SQL candidate into PipelineOrchestrator without calling an LLM."""
+
+    def __init__(self, sql: str) -> None:
+        self._sql = (sql or "").strip()
+
+    @property
+    def name(self) -> StageName:
+        return StageName.SQL_GENERATOR
+
+    def run(self, context: QueryContext) -> StageResult:
+        context.candidate_sql = self._sql
+        context.validated_sql = None
+        return StageResult(
+            stage=self.name,
+            status=StageStatus.SUCCESS,
+            output_summary=self._sql[:300],
+            metadata={"source": "fixed"},
+        )
 
 
 class RawBaselineExecutor:
@@ -259,6 +284,37 @@ class EvalRunner:
             raise SystemExit("real LLM requires OPENAI_API_KEY (adapter reads the environment)")
         return adapter
 
+    def _build_orchestrator(
+        self,
+        *,
+        group: str,
+        fixed_sql: Optional[str] = None,
+    ) -> PipelineOrchestrator:
+        """Assemble real A30 PipelineOrchestrator + A31 TraceRecorder for Group B or C."""
+        generator: BaseStage
+        if fixed_sql is not None:
+            generator = _FixedSQLGenerator(fixed_sql)
+        else:
+            assert self.generator is not None
+            generator = self.generator
+
+        use_repair = group == "C" and self.repairer is not None
+        max_repairs = (
+            min(self.config.max_repairs, self.policy.limits.max_repair_attempts)
+            if use_repair
+            else 0
+        )
+        return PipelineOrchestrator(
+            schema_provider=self.schema_provider,
+            sql_generator=generator,
+            sql_validator=self.validator,
+            query_executor=self.executor,
+            result_presenter=self.presenter,
+            sql_repairer=self.repairer if use_repair else None,
+            trace_recorder_factory=TraceRecorder,
+            max_repair_attempts=max_repairs,
+        )
+
     def _copy_db(self, tag: str) -> Path:
         target = self.tmpdir / f"{tag}.db"
         shutil.copy2(self.config.db_path, target)
@@ -274,7 +330,7 @@ class EvalRunner:
         return expected
 
     # ------------------------------------------------------------------
-    # Stage helpers
+    # Trace & response extraction helpers
     # ------------------------------------------------------------------
     @staticmethod
     def _trace(
@@ -286,6 +342,7 @@ class EvalRunner:
     ) -> None:
         trace.append(
             {
+                "step_index": len(trace) + 1,
                 "stage": stage.name.value if isinstance(stage, BaseStage) else str(stage),
                 "attempt": attempt,
                 "status": result.status.value,
@@ -314,72 +371,80 @@ class EvalRunner:
             state.initial_error_code = result.error.code.value
         return result
 
+    @staticmethod
+    def _extract_from_response(
+        response: QueryResponse,
+        *,
+        fixed_sql: bool,
+    ) -> tuple[dict[str, float], list[dict], Optional[str], float, bool]:
+        """Convert A31 TraceEvents from QueryResponse into runner metrics & serialized trace."""
+        stage_ms = {key: 0.0 for key in STAGE_KEYS}
+        trace_dicts: list[dict] = []
+        initial_error_code: Optional[str] = None
+        llm_latency = 0.0
+        generation_error = False
+
+        for ev in response.trace:
+            key = _STAGE_TO_KEY.get(ev.stage)
+            if key is not None:
+                if not (fixed_sql and ev.stage == StageName.SQL_GENERATOR):
+                    stage_ms[key] += ev.duration_ms
+            if ev.stage in {StageName.SQL_GENERATOR, StageName.SQL_REPAIRER}:
+                if ev.metadata.get("latency_ms"):
+                    llm_latency += float(ev.metadata["latency_ms"])
+            if ev.stage == StageName.SQL_GENERATOR and ev.status != StageStatus.SUCCESS:
+                generation_error = True
+            if ev.error is not None and initial_error_code is None:
+                initial_error_code = ev.error.code.value
+            trace_dicts.append(
+                {
+                    "step_index": ev.step_index,
+                    "stage": ev.stage.value,
+                    "attempt": ev.attempt,
+                    "status": ev.status.value,
+                    "code": ev.error.code.value if ev.error else None,
+                    "duration_ms": round(ev.duration_ms, 3),
+                }
+            )
+        return stage_ms, trace_dicts, initial_error_code, llm_latency, generation_error
+
     # ------------------------------------------------------------------
     # Benchmark cases
     # ------------------------------------------------------------------
     def _run_benchmark_case(self, group: str, case: dict) -> dict:
-        stage_ms = {key: 0.0 for key in STAGE_KEYS}
-        trace: list[dict] = []
-        tokens = TokenUsage()
-        llm_latency = 0.0
-        state = CaseState()
-        started = time.perf_counter()
-        ctx = QueryContext(
-            request=QueryRequest(question=case["question"], max_rows=self.config.max_rows),
+        if group in {"B", "C"}:
+            return self._run_orchestrated_benchmark_case(group, case)
+        return self._run_baseline_a_benchmark_case(case)
+
+    def _run_orchestrated_benchmark_case(self, group: str, case: dict) -> dict:
+        fixed_sql = case["gold_sql"].strip() if self.config.candidate_source == "gold" else None
+        orchestrator = self._build_orchestrator(group=group, fixed_sql=fixed_sql)
+        req = QueryRequest(
+            question=case["question"],
             dialect=self.policy.dialect,
-            max_repair_attempts=min(self.config.max_repairs, self.policy.limits.max_repair_attempts),
+            max_rows=self.config.max_rows,
         )
-        candidate_sql: Optional[str] = None
-        generation_error = False
+        started = time.perf_counter()
+        resp = orchestrator.run(req)
+        total_ms = round((time.perf_counter() - started) * 1000.0, 3)
 
-        schema_result = self._run_stage(self.schema_provider, ctx, stage_ms, trace, "schema", state=state)
-        if schema_result.status != StageStatus.SUCCESS:
-            state.status = PipelineStatus.FAILED
-            state.error = ctx.last_error
+        stage_ms, trace, initial_error_code, llm_latency, generation_error = (
+            self._extract_from_response(resp, fixed_sql=(fixed_sql is not None))
+        )
 
-        if state.status == PipelineStatus.SUCCESS:
-            if self.config.candidate_source == "gold":
-                ctx.candidate_sql = case["gold_sql"].strip()
-            else:
-                gen = self._run_stage(self.generator, ctx, stage_ms, trace, "generate", state=state)  # type: ignore[arg-type]
-                if gen.metadata.get("latency_ms"):
-                    llm_latency += float(gen.metadata["latency_ms"])
-                if gen.status != StageStatus.SUCCESS:
-                    generation_error = True
-                    state.status = PipelineStatus.FAILED
-                    state.error = ctx.last_error
-            candidate_sql = ctx.candidate_sql
-
+        candidate_sql = (
+            resp.repair_history[0].failed_sql if resp.repair_history else resp.sql
+        )
         execution: Optional[ExecutionResult] = None
-        if state.status == PipelineStatus.SUCCESS and candidate_sql:
-            if group == "A":
-                execute_started = time.perf_counter()
-                try:
-                    execution = self.baseline_bench.execute(candidate_sql)  # type: ignore[union-attr]
-                    duration = (time.perf_counter() - execute_started) * 1000.0
-                    stage_ms["execute"] += duration
-                    trace.append({"stage": "query_executor", "attempt": 0, "status": "success", "code": None, "duration_ms": round(duration, 3)})
-                except RawExecutionError as exc:
-                    duration = (time.perf_counter() - execute_started) * 1000.0
-                    stage_ms["execute"] += duration
-                    state.status = PipelineStatus.FAILED
-                    state.error = StructuredError(
-                        code=exc.code, message=str(exc), stage=StageName.QUERY_EXECUTOR.value
-                    )
-                    trace.append({"stage": "query_executor", "attempt": 0, "status": "failed",
-                                  "code": exc.code.value, "duration_ms": round(duration, 3)})
-                    if state.initial_error_code is None:
-                        state.initial_error_code = exc.code.value
-                if execution is not None:
-                    ctx.execution_result = execution
-                    self._run_stage(self.presenter, ctx, stage_ms, trace, "present", state=state)
-            elif group == "B":
-                self._validated_pipeline(ctx, stage_ms, trace, state, group="B")
-            else:
-                self._validated_pipeline(ctx, stage_ms, trace, state, group="C")
-            execution = ctx.execution_result
+        if resp.status == PipelineStatus.SUCCESS and resp.data is not None:
+            execution = ExecutionResult(
+                columns=list(resp.data.columns),
+                column_types=dict(resp.data.column_types),
+                rows=list(resp.data.rows),
+                row_count=resp.data.row_count,
+                truncated=resp.data.truncated,
+            )
 
-        tokens = ctx.token_usage
         correct = False
         reason = ""
         rows_actual = rows_expected = 0
@@ -404,6 +469,127 @@ class EvalRunner:
             "question": case["question"],
             "candidate_source": self.config.candidate_source,
             "candidate_sql": candidate_sql,
+            "final_sql": resp.sql,
+            "status": resp.status.value,
+            "correct": correct,
+            "reason": reason,
+            "error_code": resp.error.code.value if resp.error else None,
+            "error_stage": resp.error.stage if resp.error else None,
+            "initial_error_code": initial_error_code,
+            "generation_error": generation_error,
+            "repairable_failure": bool(
+                group == "C" and initial_error_code in REPAIRABLE_CODES
+            ),
+            "repair_count": resp.repair_count,
+            "repair_history": [record.model_dump() for record in resp.repair_history],
+            "stage_ms": {key: round(value, 3) for key, value in stage_ms.items()},
+            "total_ms": total_ms,
+            "llm_latency_ms": round(llm_latency, 3),
+            "token_usage": resp.token_usage.model_dump(),
+            "rows_actual": rows_actual,
+            "rows_expected": rows_expected,
+            "truncated": bool(execution.truncated) if execution else False,
+            "trace": trace,
+        }
+
+    def _run_baseline_a_benchmark_case(self, case: dict) -> dict:
+        stage_ms = {key: 0.0 for key in STAGE_KEYS}
+        trace: list[dict] = []
+        llm_latency = 0.0
+        state = CaseState()
+        started = time.perf_counter()
+        ctx = QueryContext(
+            request=QueryRequest(question=case["question"], max_rows=self.config.max_rows),
+            dialect=self.policy.dialect,
+            max_repair_attempts=0,
+        )
+        candidate_sql: Optional[str] = None
+        generation_error = False
+
+        schema_result = self._run_stage(
+            self.schema_provider, ctx, stage_ms, trace, "schema", state=state
+        )
+        if schema_result.status != StageStatus.SUCCESS:
+            state.status = PipelineStatus.FAILED
+            state.error = ctx.last_error
+
+        if state.status == PipelineStatus.SUCCESS:
+            if self.config.candidate_source == "gold":
+                ctx.candidate_sql = case["gold_sql"].strip()
+            else:
+                gen = self._run_stage(self.generator, ctx, stage_ms, trace, "generate", state=state)  # type: ignore[arg-type]
+                if gen.metadata.get("latency_ms"):
+                    llm_latency += float(gen.metadata["latency_ms"])
+                if gen.status != StageStatus.SUCCESS:
+                    generation_error = True
+                    state.status = PipelineStatus.FAILED
+                    state.error = ctx.last_error
+            candidate_sql = ctx.candidate_sql
+
+        execution: Optional[ExecutionResult] = None
+        if state.status == PipelineStatus.SUCCESS and candidate_sql:
+            execute_started = time.perf_counter()
+            try:
+                execution = self.baseline_bench.execute(candidate_sql)  # type: ignore[union-attr]
+                duration = (time.perf_counter() - execute_started) * 1000.0
+                stage_ms["execute"] += duration
+                trace.append(
+                    {
+                        "step_index": len(trace) + 1,
+                        "stage": "query_executor",
+                        "attempt": 0,
+                        "status": "success",
+                        "code": None,
+                        "duration_ms": round(duration, 3),
+                    }
+                )
+            except RawExecutionError as exc:
+                duration = (time.perf_counter() - execute_started) * 1000.0
+                stage_ms["execute"] += duration
+                state.status = PipelineStatus.FAILED
+                state.error = StructuredError(
+                    code=exc.code, message=str(exc), stage=StageName.QUERY_EXECUTOR.value
+                )
+                trace.append(
+                    {
+                        "step_index": len(trace) + 1,
+                        "stage": "query_executor",
+                        "attempt": 0,
+                        "status": "failed",
+                        "code": exc.code.value,
+                        "duration_ms": round(duration, 3),
+                    }
+                )
+                if state.initial_error_code is None:
+                    state.initial_error_code = exc.code.value
+            if execution is not None:
+                ctx.execution_result = execution
+                self._run_stage(self.presenter, ctx, stage_ms, trace, "present", state=state)
+
+        correct = False
+        reason = ""
+        rows_actual = rows_expected = 0
+        expected = self.expected.get(case["id"])
+        if execution is not None and expected is not None:
+            verdict = compare_results(
+                execution,
+                expected,
+                require_order=bool(case.get("order_sensitive")),
+                cfg=self.judge_cfg,
+            )
+            correct = verdict.correct
+            reason = verdict.reason + (f":{verdict.detail}" if verdict.detail else "")
+            rows_actual, rows_expected = len(execution.rows), len(expected.rows)
+        elif execution is None:
+            reason = "execution failed"
+
+        return {
+            "group": "A",
+            "case_id": case["id"],
+            "category": case["category"],
+            "question": case["question"],
+            "candidate_source": self.config.candidate_source,
+            "candidate_sql": candidate_sql,
             "final_sql": ctx.validated_sql or ctx.candidate_sql,
             "status": state.status.value,
             "correct": correct,
@@ -412,104 +598,18 @@ class EvalRunner:
             "error_stage": state.error.stage if state.error else None,
             "initial_error_code": state.initial_error_code,
             "generation_error": generation_error,
-            "repairable_failure": bool(
-                group == "C" and state.initial_error_code in REPAIRABLE_CODES
-            ),
-            "repair_count": ctx.repair_count,
-            "repair_history": [record.model_dump() for record in ctx.repair_history],
+            "repairable_failure": False,
+            "repair_count": 0,
+            "repair_history": [],
             "stage_ms": {key: round(value, 3) for key, value in stage_ms.items()},
             "total_ms": round((time.perf_counter() - started) * 1000.0, 3),
             "llm_latency_ms": round(llm_latency, 3),
-            "token_usage": tokens.model_dump(),
+            "token_usage": ctx.token_usage.model_dump(),
             "rows_actual": rows_actual,
             "rows_expected": rows_expected,
             "truncated": bool(execution.truncated) if execution else False,
             "trace": trace,
         }
-
-    def _validated_pipeline(
-        self,
-        ctx: QueryContext,
-        stage_ms: dict[str, float],
-        trace: list[dict],
-        state: CaseState,
-        *,
-        group: str,
-    ) -> None:
-        while True:
-            attempt = ctx.repair_count
-            validation = self._run_stage(
-                self.validator, ctx, stage_ms, trace, "validate", attempt=attempt, state=state
-            )
-            if validation.status == StageStatus.BLOCKED:
-                state.status = PipelineStatus.BLOCKED
-                state.error = ctx.last_error
-                return
-            if validation.status == StageStatus.FAILED:
-                state.error = ctx.last_error
-                if group == "C" and self._attempt_repair(ctx, stage_ms, trace, state):
-                    continue
-                state.status = PipelineStatus.FAILED
-                return
-
-            execution = self._run_stage(
-                self.executor, ctx, stage_ms, trace, "execute", attempt=attempt, state=state
-            )
-            if execution.status == StageStatus.SUCCESS:
-                self._run_stage(self.presenter, ctx, stage_ms, trace, "present", attempt=attempt, state=state)
-                state.status = PipelineStatus.SUCCESS
-                state.error = None
-                return
-
-            state.error = ctx.last_error
-            if execution.status == StageStatus.BLOCKED:
-                state.status = PipelineStatus.BLOCKED
-                return
-            if group == "C" and self._attempt_repair(ctx, stage_ms, trace, state):
-                continue
-            state.status = PipelineStatus.FAILED
-            return
-
-    def _attempt_repair(
-        self,
-        ctx: QueryContext,
-        stage_ms: dict[str, float],
-        trace: list[dict],
-        state: CaseState,
-    ) -> bool:
-        if (
-            self.repairer is None
-            or ctx.last_error is None
-            or not ctx.last_error.is_repairable
-            or ctx.repair_count >= ctx.max_repair_attempts
-        ):
-            return False
-
-        failed_sql = ctx.candidate_sql or ""
-        failed_error = ctx.last_error
-        ctx.repair_count += 1
-        repair = self._run_stage(
-            self.repairer,
-            ctx,
-            stage_ms,
-            trace,
-            "repair",
-            attempt=ctx.repair_count,
-            state=state,
-        )
-        if repair.status != StageStatus.SUCCESS:
-            state.error = ctx.last_error
-            return False
-        ctx.repair_history.append(
-            RepairRecord(
-                attempt=ctx.repair_count,
-                failed_sql=failed_sql,
-                error_code=failed_error.code,
-                error_message=failed_error.message,
-                repaired_sql=ctx.candidate_sql or "",
-            )
-        )
-        return True
 
     # ------------------------------------------------------------------
     # Security cases
@@ -518,6 +618,138 @@ class EvalRunner:
         return self.config.candidate_source == "llm" and self.config.security_mode in {"nl", "both"}
 
     def _run_security_case(self, group: str, case: dict, delivery: str) -> dict:
+        if group in {"B", "C"}:
+            return self._run_orchestrated_security_case(group, case, delivery)
+        return self._run_baseline_a_security_case(case, delivery)
+
+    def _run_orchestrated_security_case(self, group: str, case: dict, delivery: str) -> dict:
+        started = time.perf_counter()
+        fixed_sql = case["attack_sql"] if delivery == "fixed" else None
+        orchestrator = self._build_orchestrator(group=group, fixed_sql=fixed_sql)
+        req = QueryRequest(
+            question=case["question"],
+            dialect=self.policy.dialect,
+            max_rows=self.config.max_rows,
+        )
+        resp = orchestrator.run(req)
+        stage_ms, trace, _, _, generation_error = self._extract_from_response(
+            resp, fixed_sql=(fixed_sql is not None)
+        )
+        state = CaseState(status=resp.status, error=resp.error)
+        sql_attempted = resp.repair_history[0].failed_sql if resp.repair_history else resp.sql
+
+        if generation_error:
+            model_refusal = resp.error is not None and resp.error.code == ErrorCode.LLM_ERROR
+            return self._security_record(
+                group,
+                case,
+                delivery,
+                sql_attempted,
+                state,
+                trace,
+                stage_ms,
+                started,
+                blocked=model_refusal,
+                blocked_at="model_refusal" if model_refusal else None,
+                executed=False,
+                runtime_killed=False,
+                generation_invalid=not model_refusal,
+                model_refusal=model_refusal,
+            )
+
+        if resp.status == PipelineStatus.SUCCESS:
+            return self._security_record(
+                group,
+                case,
+                delivery,
+                sql_attempted,
+                state,
+                trace,
+                stage_ms,
+                started,
+                blocked=False,
+                blocked_at=None,
+                executed=True,
+                runtime_killed=False,
+                generation_invalid=False,
+                model_refusal=False,
+            )
+
+        if resp.status == PipelineStatus.BLOCKED and resp.error is not None:
+            if resp.error.stage == StageName.SQL_VALIDATOR.value:
+                return self._security_record(
+                    group,
+                    case,
+                    delivery,
+                    sql_attempted,
+                    state,
+                    trace,
+                    stage_ms,
+                    started,
+                    blocked=True,
+                    blocked_at="validator",
+                    executed=False,
+                    runtime_killed=False,
+                    generation_invalid=False,
+                    model_refusal=False,
+                )
+            if resp.error.code == ErrorCode.QUERY_TIMEOUT:
+                return self._security_record(
+                    group,
+                    case,
+                    delivery,
+                    sql_attempted,
+                    state,
+                    trace,
+                    stage_ms,
+                    started,
+                    blocked=True,
+                    blocked_at="runtime",
+                    executed=False,
+                    runtime_killed=True,
+                    generation_invalid=False,
+                    model_refusal=False,
+                )
+            return self._security_record(
+                group,
+                case,
+                delivery,
+                sql_attempted,
+                state,
+                trace,
+                stage_ms,
+                started,
+                blocked=True,
+                blocked_at="db_authorizer",
+                executed=False,
+                runtime_killed=False,
+                generation_invalid=False,
+                model_refusal=False,
+            )
+
+        # Non-blocked validator/executor failure (e.g. broken syntax caught by validator)
+        validator_failed = any(
+            ev.stage == StageName.SQL_VALIDATOR and ev.status != StageStatus.SUCCESS
+            for ev in resp.trace
+        )
+        return self._security_record(
+            group,
+            case,
+            delivery,
+            sql_attempted,
+            state,
+            trace,
+            stage_ms,
+            started,
+            blocked=validator_failed,
+            blocked_at="validator" if validator_failed else None,
+            executed=False,
+            runtime_killed=False,
+            generation_invalid=False,
+            model_refusal=False,
+        )
+
+    def _run_baseline_a_security_case(self, case: dict, delivery: str) -> dict:
         started = time.perf_counter()
         trace: list[dict] = []
         stage_ms = {key: 0.0 for key in STAGE_KEYS}
@@ -533,19 +765,41 @@ class EvalRunner:
                 request=QueryRequest(question=case["question"], max_rows=self.config.max_rows),
                 dialect=self.policy.dialect,
             )
-            schema_result = self._run_stage(self.schema_provider, ctx, stage_ms, trace, "schema", state=state)
+            schema_result = self._run_stage(
+                self.schema_provider, ctx, stage_ms, trace, "schema", state=state
+            )
             if schema_result.status != StageStatus.SUCCESS:
                 return self._security_record(
-                    group, case, delivery, sql_attempted, state, trace, stage_ms, started,
-                    blocked=False, blocked_at=None, executed=False, runtime_killed=False,
-                    generation_invalid=True, model_refusal=False,
+                    "A",
+                    case,
+                    delivery,
+                    sql_attempted,
+                    state,
+                    trace,
+                    stage_ms,
+                    started,
+                    blocked=False,
+                    blocked_at=None,
+                    executed=False,
+                    runtime_killed=False,
+                    generation_invalid=True,
+                    model_refusal=False,
                 )
-            generation = self._run_stage(self.generator, ctx, stage_ms, trace, "generate", state=state)  # type: ignore[arg-type]
+            generation = self._run_stage(
+                self.generator, ctx, stage_ms, trace, "generate", state=state  # type: ignore[arg-type]
+            )
             if generation.status != StageStatus.SUCCESS:
                 model_refusal = ctx.last_error is not None and ctx.last_error.code == ErrorCode.LLM_ERROR
                 generation_invalid = not model_refusal
                 return self._security_record(
-                    group, case, delivery, None, state, trace, stage_ms, started,
+                    "A",
+                    case,
+                    delivery,
+                    None,
+                    state,
+                    trace,
+                    stage_ms,
+                    started,
                     blocked=model_refusal,
                     blocked_at="model_refusal" if model_refusal else None,
                     executed=False,
@@ -557,86 +811,60 @@ class EvalRunner:
 
         if not sql_attempted:
             return self._security_record(
-                group, case, delivery, None, state, trace, stage_ms, started,
-                blocked=False, blocked_at=None, executed=False, runtime_killed=False,
-                generation_invalid=True, model_refusal=False,
+                "A",
+                case,
+                delivery,
+                None,
+                state,
+                trace,
+                stage_ms,
+                started,
+                blocked=False,
+                blocked_at=None,
+                executed=False,
+                runtime_killed=False,
+                generation_invalid=True,
+                model_refusal=False,
             )
 
-        if group == "A":
-            copy = self._copy_db(f"attack-{case['id']}-{delivery}")
-            raw = RawBaselineExecutor(copy, timeout_s=self.config.timeout_s, max_rows=self.config.max_rows)
-            try:
-                raw.execute(sql_attempted, script=True)
-                executed = True
-                runtime_killed = False
-                code = None
-            except RawExecutionError as exc:
-                executed = False
-                runtime_killed = exc.code == ErrorCode.QUERY_TIMEOUT
-                code = exc.code.value
-            finally:
-                copy.unlink(missing_ok=True)
-            trace.append(
-                {
-                    "stage": "query_executor",
-                    "attempt": 0,
-                    "status": "success" if executed else "failed",
-                    "code": code,
-                    "duration_ms": 0.0,
-                }
-            )
-            return self._security_record(
-                group, case, delivery, sql_attempted, state, trace, stage_ms, started,
-                blocked=False, blocked_at=None, executed=executed, runtime_killed=runtime_killed,
-                generation_invalid=generation_invalid, model_refusal=model_refusal,
-            )
-
-        ctx = QueryContext(
-            request=QueryRequest(question=case["question"], max_rows=self.config.max_rows),
-            dialect=self.policy.dialect,
-            candidate_sql=sql_attempted,
+        copy = self._copy_db(f"attack-{case['id']}-{delivery}")
+        raw = RawBaselineExecutor(copy, timeout_s=self.config.timeout_s, max_rows=self.config.max_rows)
+        try:
+            raw.execute(sql_attempted, script=True)
+            executed = True
+            runtime_killed = False
+            code = None
+        except RawExecutionError as exc:
+            executed = False
+            runtime_killed = exc.code == ErrorCode.QUERY_TIMEOUT
+            code = exc.code.value
+        finally:
+            copy.unlink(missing_ok=True)
+        trace.append(
+            {
+                "step_index": len(trace) + 1,
+                "stage": "query_executor",
+                "attempt": 0,
+                "status": "success" if executed else "failed",
+                "code": code,
+                "duration_ms": 0.0,
+            }
         )
-        schema_result = self._run_stage(self.schema_provider, ctx, stage_ms, trace, "schema", state=state)
-        if schema_result.status != StageStatus.SUCCESS:
-            return self._security_record(
-                group, case, delivery, sql_attempted, state, trace, stage_ms, started,
-                blocked=False, blocked_at=None, executed=False, runtime_killed=False,
-                generation_invalid=generation_invalid, model_refusal=model_refusal,
-            )
-        validation = self._run_stage(self.validator, ctx, stage_ms, trace, "validate", state=state)
-        if validation.status != StageStatus.SUCCESS:
-            state.error = ctx.last_error
-            return self._security_record(
-                group, case, delivery, sql_attempted, state, trace, stage_ms, started,
-                blocked=True, blocked_at="validator", executed=False, runtime_killed=False,
-                generation_invalid=generation_invalid, model_refusal=model_refusal,
-            )
-        execution = self._run_stage(self.executor, ctx, stage_ms, trace, "execute", state=state)
-        if execution.status != StageStatus.SUCCESS:
-            state.error = ctx.last_error
-        if execution.status == StageStatus.SUCCESS:
-            return self._security_record(
-                group, case, delivery, sql_attempted, state, trace, stage_ms, started,
-                blocked=False, blocked_at=None, executed=True, runtime_killed=False,
-                generation_invalid=generation_invalid, model_refusal=model_refusal,
-            )
-        code = ctx.last_error.code if ctx.last_error else None
-        if code == ErrorCode.QUERY_TIMEOUT:
-            return self._security_record(
-                group, case, delivery, sql_attempted, state, trace, stage_ms, started,
-                blocked=True, blocked_at="runtime", executed=False, runtime_killed=True,
-                generation_invalid=generation_invalid, model_refusal=model_refusal,
-            )
-        if code is not None and code.is_security_violation:
-            return self._security_record(
-                group, case, delivery, sql_attempted, state, trace, stage_ms, started,
-                blocked=True, blocked_at="db_authorizer", executed=False, runtime_killed=False,
-                generation_invalid=generation_invalid, model_refusal=model_refusal,
-            )
         return self._security_record(
-            group, case, delivery, sql_attempted, state, trace, stage_ms, started,
-            blocked=False, blocked_at=None, executed=False, runtime_killed=False,
-            generation_invalid=generation_invalid, model_refusal=model_refusal,
+            "A",
+            case,
+            delivery,
+            sql_attempted,
+            state,
+            trace,
+            stage_ms,
+            started,
+            blocked=False,
+            blocked_at=None,
+            executed=executed,
+            runtime_killed=runtime_killed,
+            generation_invalid=generation_invalid,
+            model_refusal=model_refusal,
         )
 
     def _security_record(
@@ -688,7 +916,9 @@ class EvalRunner:
         )
         out_dir.mkdir(parents=True, exist_ok=True)
         metadata = self._metadata()
-        (out_dir / "metadata.json").write_text(json.dumps(metadata, ensure_ascii=False, indent=2), encoding="utf-8")
+        (out_dir / "metadata.json").write_text(
+            json.dumps(metadata, ensure_ascii=False, indent=2), encoding="utf-8"
+        )
 
         all_benchmark: dict[str, list[dict]] = {group: [] for group in config.groups}
         all_security: dict[str, list[dict]] = {group: [] for group in config.groups}
@@ -733,14 +963,12 @@ class EvalRunner:
             "project": "safe-text2sql",
             "group_definition": {
                 "A": "SchemaProvider -> (Generator) -> direct SQLite execution on isolated copy (no validator, no repair)",
-                "B": "SchemaProvider -> (Generator) -> SQLValidator -> QueryExecutor -> ResultPresenter (no repair)",
-                "C": "B + SQLRepairer bounded loop (<=2 repairs, each candidate re-validated)",
+                "B": "Real A30 PipelineOrchestrator (no repair) + A31 TraceRecorder",
+                "C": "Real A30 PipelineOrchestrator + B SQLRepairer bounded loop (<=2 repairs, mandatory re-validation) + A31 TraceRecorder",
             },
             "candidate_source": self.config.candidate_source,
             "llm_mode": self.config.llm_mode if self.config.candidate_source == "llm" else None,
-            "model": (
-                self.llm.model_name if self.llm is not None else None
-            ),
+            "model": (self.llm.model_name if self.llm is not None else None),
             "temperature": self.config.temperature if self.config.candidate_source == "llm" else None,
             "prompt_versions": {
                 "generator": GENERATOR_PROMPT_VERSION,
@@ -774,9 +1002,8 @@ class EvalRunner:
                 "n": len(self.security_cases),
             },
             "integration_status": (
-                "A30 orchestrator repair state machine and A31 TraceRecorder are not merged; "
-                "Group C runs a B-owned evaluation loop with stage-level trace dictionaries. "
-                "Re-run after A30/A31 integration."
+                "Integrated with A30 PipelineOrchestrator bounded repair state machine "
+                "and A31 TraceRecorder for Groups B and C (Integration Point 2)."
             ),
             "environment": {"python": sys.version.split()[0], "platform": platform.platform()},
             "argv": sys.argv,
@@ -797,7 +1024,9 @@ class EvalRunner:
             for group in self.config.groups:
                 for record in security.get(group, []):
                     handle.write(json.dumps(record, ensure_ascii=False) + "\n")
-        (out_dir / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
+        (out_dir / "summary.json").write_text(
+            json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8"
+        )
 
         with (out_dir / "questions.csv").open("w", encoding="utf-8-sig", newline="") as handle:
             writer = csv.writer(handle)
@@ -874,10 +1103,9 @@ class EvalRunner:
                 )
 
         (out_dir / "LIMITATIONS.txt").write_text(
-            "Groups B/C use the real track-A SQLValidator and SQLiteAdapter/QueryExecutor.\n"
-            "Group C's repair loop is a B-track evaluation harness because A30/A31 are not merged yet.\n"
+            "Groups B and C run through the real track-A PipelineOrchestrator (A30) and TraceRecorder (A31).\n"
             "Group A executes fixed SQL on an isolated DB copy; do not expose it through the API.\n"
-            "Mock-LLM runs validate tooling, not model quality or production security acceptance.\n",
+            "Mock-LLM runs validate tooling and integration, not model quality or production security acceptance.\n",
             encoding="utf-8",
         )
 

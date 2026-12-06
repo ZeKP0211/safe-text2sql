@@ -275,6 +275,15 @@ class SQLValidator(BaseStage):
                     stage=self.name.value,
                     details={"blocked_tables": [forbidden_tbl]},
                 )
+        for tbl, cols in self._forbidden_columns.items():
+            for forbidden_col in cols:
+                if re.search(rf"\b{re.escape(forbidden_col)}\b", lower_stripped):
+                    return StructuredError(
+                        code=ErrorCode.FORBIDDEN_COLUMN_ACCESS,
+                        message=f"安全拦截：禁止访问敏感列 '{tbl}.{forbidden_col}'。",
+                        stage=self.name.value,
+                        details={"table": tbl, "blocked_column": forbidden_col},
+                    )
         return None
 
     def _validate_root_and_global_rules(self, root: exp.Expression) -> None:
