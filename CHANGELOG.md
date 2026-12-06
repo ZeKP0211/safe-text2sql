@@ -70,3 +70,9 @@
 - 新增：`backend/tests/api/test_bootstrap_wiring.py` 8 条（Mock 不变、真实适配器、OpenAI 适配器构造、成功/拦截/行数限制端到端）
 - 变更：`backend/tests/pipeline/test_phase0_baseline.py` 非 Mock 分支由「断言 NotImplementedError」改为「断言真实编排器」
 - 验收：`python -m pytest -q` 147 passed；真实管道（`LLM_PROVIDER=stub`）下 `docs/demo/c24-api-smoke.ps1` 58 项断言通过、退出码 0；无 Key 时返回结构化 `LLM_ERROR`（status=failed，HTTP 200）
+
+## 2026-12-06 · 合流冲突修复（C24 装配丢失）
+
+- 变更：`backend/bootstrap.py` 恢复为完整装配版本——`create_orchestrator` 支持注入 `db_adapter` / `llm_adapter` / `policy`，真实模式装配五阶段管道；未知 provider 抛 `ValueError` 而非 `NotImplementedError`
+- 说明：`5c1dc26` 合并 `main` 时该文件取了旧版（仍抛 `NotImplementedError`），导致 `main` 上 11 条测试失败（真实管道、ABC 合流点 1、bootstrap 装配）
+- 验收：`python -m pytest -q` → 152 passed（含架构守护 6 条、ABC 合流点 1 三条）
