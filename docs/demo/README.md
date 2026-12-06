@@ -7,6 +7,8 @@
 | [contract-mapping.md](contract-mapping.md) | 响应契约逐字段核对表：字段 → UI 展示点 → 可空性 → 合流风险，合流当天按表验收 |
 | [c24-api-smoke.ps1](c24-api-smoke.ps1) | C24 API 冒烟脚本：按契约断言 4 类请求（普通 / JOIN / 聚合 / 安全拦截），支持 Mock 自检与真实管道核对 |
 | [c33-repair-smoke.ps1](c33-repair-smoke.ps1) | C33 有界修复冒烟脚本：8 个场景、65 项断言（首次成功 / 一轮修复×2 / 安全拦截 / 越权表 / 两次修复失败 `MAX_REPAIR_EXCEEDED` / 运行时超时 `QUERY_TIMEOUT` / 修复产出越权 SQL 被重检拦截） |
+| [c30-history-api.md](c30-history-api.md) | C30 历史持久化接口说明：三端点、快照回看、保留策略、配置项与已知限制（无鉴权、单进程） |
+| [c30-history-smoke.ps1](c30-history-smoke.ps1) | C30 历史冒烟脚本：查询自动入档 → 列表 → 详情快照 → 未知 id 404 → 清空，18 项断言 |
 | [c20-presenter-spec.md](c20-presenter-spec.md) | C20 `ResultPresenter` 设计清单与实现记录（已实施：`backend/stages/presenter.py`） |
 | [llm_check.py](llm_check.py) | LLM 连通性自检：打印「实际生效」的 provider/model/endpoint/key 指纹，真实发一次最小请求，并把 401/403/402/429/代理错误翻译成可执行结论 |
 | [extension-evidence.md](extension-evidence.md) | C31/C32 扩展实证页：配置级替换（换端点+模型，核心 0 行改动）的统计、实测记录与复现步骤，供 C40 与答辩引用 |

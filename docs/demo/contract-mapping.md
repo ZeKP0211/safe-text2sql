@@ -87,7 +87,7 @@
 | 结果视图 | `data.columns/rows/row_count/truncated/chart_config` |
 | 推荐展示文案 | `data.chart_config.chart_type/reason` |
 | 执行轨迹 | `trace[]`、`repair_history[]` |
-| 查询历史 | 本地状态（`question` + 场景 + `status` 结局），不依赖响应其他字段 |
+| 查询历史 | `GET /api/history` 摘要（`id`/`question`/`status`/`created_at`）+ `GET /api/history/{id}` 完整快照；接口不可用时降级为本地状态 |
 
 ## 7. 合流当天核对步骤
 
@@ -98,6 +98,7 @@
 - [ ] 聚合查询：数值列在表格中右对齐前的原始值可读（前端不做本地化）
 - [ ] 安全拦截：`blocked`、`data=null`、`error.category=security_violation`、SQL 仍展示、无表格
 - [ ] 修复路径：`repair_history` 两轮、`sql_repairer` 后紧跟 `sql_validator`、最终 SQL 为修复后版本
+- [ ] 历史：`GET /api/history` 有当次记录，`GET /api/history/{id}` 快照可重渲染（表格/SQL/Trace）
 - [ ] 空结果：`success` + `rows=[]` → Empty 文案
 - [ ] 截断：`truncated=true` → 黄色提示（真实管道需构造小 `max_rows` 才可触发）
 - [ ] `pwsh -File docs/demo/c24-api-smoke.ps1` 退出码 0
@@ -113,6 +114,7 @@
 | `token_usage` 全 0 | 无模型调用时为 0 | 前端未展示，不影响 |
 | `trace_id` 固定 | Mock 固定，`ResultViewer` 的 key 依赖它重置视图 | 真实唯一即可；若重复，图表视图不会重置 |
 | `metadata` 未消费 | 前端没有读取任何 `metadata` | C22/C23 之外暂不核对 |
+| 历史接口无鉴权 | 能访问后端端口的人都能读列表、看详情、清空历史 | 课程单机范围接受，已列入 [c30-history-api.md](c30-history-api.md) 的已知限制 |
 
 ## 9. 前端硬编码假设清单（合流时逐条确认）
 
