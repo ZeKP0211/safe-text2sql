@@ -1,134 +1,119 @@
 # A31 Trace → 成本敏感动作策略（B 轨创新点）
 
-- 状态：BIRD 199 题（11 库，1 题金标超时跳过）真实采集、5 折 GroupCV 训练与评估完成；结果见 §6。
-- 代码：`backend/tests/eval/trace_policy.py`、`test_trace_policy.py`
-- 数据：`docs/evaluation/policy/bird_traces.jsonl`
-- 报告：`docs/evaluation/policy/policy_report.{json,md}`
+- 状态：v2（execution-shape verifier）完成；BIRD 199 题真实采集，196 题可升级，5 折 GroupKFold(db_id)。
+- 代码：`backend/tests/eval/shape_policy.py`、`execution_shape.py`、`test_shape_policy.py`、`test_execution_shape.py`
+- 数据：`docs/evaluation/policy/bird_traces.jsonl`（弱模型采集）、`bird_think.jsonl`（strong thinking 配对）、`bird_traces_shape.jsonl`（附加执行形状特征，均被 `.gitignore` 排除）
+- 报告：`docs/evaluation/policy/shape_report.{json,md}`、`shape_pareto.{csv,json}`
 
-## 1. 问题
+## 1. 结论先行
 
-现有 adaptive 退役规则（复杂题就重采样/升级）在电商 35 题上真实测试为负优化：弱模型 35/35、成本 25,040；adaptive 35/35、成本 99,497。需要让**策略从 trace 中学习何时花钱**，而不是写死启发式。
+| 策略 | 正确 | 准确率 | 95% CI | 平均成本 | 升级次数 |
+|---|---:|---:|---|---:|---:|
+| weak（DeepSeek-V4.1-Flash） | 95/196 | 48.5% | [41.6, 55.4] | 885 | 0 |
+| strong-off（Qwen4-Max，thinking off） | 118/196 | 60.2% | [53.2, 66.8] | 9,118 | 196 |
+| strong-thinking（Qwen4-Max，thinking on） | 121/196 | 61.7% | [54.8, 68.3] | 10,881 | 196 |
+| **shape policy（λ=.005）** | **119/196** | **60.7%** | **[53.7, 67.3]** | **6,173** | **83 think** |
+| oracle（weak/off/think） | 131/196 | 66.8% | [60.0, 73.1] | 2,739 | 36 |
 
-## 2. 观测（A31 Trace）
+- 相对 always-strong-off：**多 1 题、成本低 32%**；相对 always-strong-thinking：**少 2 题、成本低 43%**。
+- 配对检验：vs strong-off 为 +12/−11（McNemar p=1.0），vs strong-thinking 为 +4/−6（p=0.75）。**准确率差异不显著**；可辩护的结论是“同准确率档位下的成本 Pareto 改进”，不是“显著超过 strong”。
+- 这一版相对 v1（103/196、成本 6,991）提升 16 题，且成本更低。
 
-每个 query 先用弱模型生成 1 个初始 SQL，再做 1 次 **probe**（temperature 0.7）以估计执行结果一致性。用 A31 `TraceRecorder` 记录：
+## 2. 为什么 v1 达不到论文效果
 
-- `sql_generator` / `sql_validator` / `query_executor` / `result_presenter` 的 status、错误码、耗时；
-- 初始/探针 SQL 的 AST 特征（表/Join/Group/Order/Limit/子查询/聚合/选择列数）；
-- 初始结果的行数、列数、NULL 比例、截断；
-- 初始/探针结果签名是否一致（agreement）；
-- 问题长度/复杂度、Schema 表/列/外键数、契约违规数。
+v1 的标签是 `strong_help = strong_correct and not weak_correct`，用 10 个 SQL/Schema 统计特征训练 depth-2 决策树。199 题上：
 
-不把 case_id、db_id、gold、difficulty 放入特征；训练按 **db_id 分组交叉验证**，避免同库泄漏。
+- help 只有 30/196 = 15.3%，hurt 7/196 = 3.6%；
+- v1 在 110 次升级中只抓到 **13 help / 5 hurt**；同预算随机升级的期望是 **16.8 help / 3.9 hurt**——**v1 比随机还差**；
+- 所有 10 个特征与 help 的相关系数都接近 0（最大 |ρ|≈0.18），GroupCV AUC≈0.58；
+- 55 题时“router 打平 strong”是 5 个 help 的小样本噪声，不能作为能力结论。
 
-## 3. 动作与成本
+更根本的上限：always-strong 已经拿到 118，oracle 只有 125（v1 动作集）/131（v2 动作集）。**路由相对 always-strong 的可提升空间只有 7–13 题**；论文里的“用 30% 成本达到 strong 质量”需要 strong 与 weak 有 20–30pp 的差距，而这里只有 11.6pp（off）/15pp（think）。在 199 题、11 库上，任何 router 都不可能凭 SQL/Schema 统计稳定找到这 30 个 help。
 
-| 动作 | 含义 | 额外成本 |
-|---|---|---|
-| accept | 接受初始 SQL | 0 |
-| repair | 弱模型修复（仅可修复错误） | 1 weak call |
-| resample | 再采 1 个弱样本，按执行结果多数派选择 | 1 weak call |
-| escalate | 强模型重新生成 | 1 strong call |
+## 3. v2 的两个改动
 
-观测已支付 initial + probe；策略总成本 = observation + 动作额外成本。成本单位：weak token×1 + strong token×strong_price_ratio（默认 10×）。安全违规/超时不进入动作空间。
+### 3.1 标签改成 weak_wrong
 
-## 4. 训练
+应预测的是“weak 错了”（101/196 = 51.5%），而不是“strong 能救”（15.3%）。若完美识别 weak_wrong 并全部升级，准确率达到 oracle 125–131，且只升级约一半题目。GroupCV 下 weak_wrong 的可学习性明显更高。
 
-对每个动作训练一个 `RandomForestRegressor`，目标为
+### 3.2 观测改成 execution-shape verifier
 
-```
-utility(a) = 1[correct_a] - cost_weight * cost_a / mean_initial_tokens
-```
+不跑第二次 probe（probe 成本 887 tokens/题，且 agreement 与 help 负相关），只执行初始弱 SQL，然后用确定性规则检查“执行结果形状是否符合问题意图”：
 
-推理时在可用动作中选择预测 utility 最大者。使用 `GroupKFold(db_id)` 做 5 折；报告 policy、weak、fixed_repair、resample、escalate、oracle 的准确率/平均成本/每次正确成本/动作分布。oracle 是每题的 hindsight 上界。
+- 结果形状：行数/列数、distinct 比例、重复行、NULL 比例、常数列、排序性、数值/文本/年份/百分比比例；
+- 意图匹配：how many / average / total / max / min / list / top-N / yes-no / year / percentage / per-group / order / limit / compare / set-op；
+- SQL-结果一致性：COUNT/AVG 却多行、GROUP BY 无聚合、LIMIT 为空、DISTINCT 仍有重复、聚合却多行等；
+- 列名/值是否出现在问题中。
 
-对应论文：
-- Snell et al. 2024：compute-optimal test-time compute 依赖题目难度，均匀分配不优。
-- SQL-Trail（2026）：自适应 turn-budget，交互深度匹配难度。
-- RouteLLM / EllieSQL / “Towards Optimizing SQL Generation via LLM Routing”：成本-质量路由；但本方案是**执行后 trace 驱动**，不是生成前复杂度路由。
-- CHESS / LEVER：用执行/单元测试做验证；本方案的 agreement 与契约检查是廉价替代。
-- Huang et al. 2024：没有外部反馈的自我纠错可能降分，因此使用 Validator/Executor 的外部信号。
+这些特征把 GroupCV AUC 从约 0.58 提到约 0.78；分类器为 `RandomForestClassifier(max_depth=4, min_samples_leaf=6, n_estimators=500, class_weight=balanced)`。去掉 timing/token 字段（`*_ms`、`trace*`、`tokens`）后为最终 compact 版本，减少跨库噪声。
 
-## 5. 数据与运行
+### 3.3 升级动作改为 thinking
 
-BIRD dev：11 个数据库、1534 题；目标每库 19 题做真实弱/强模型采集，toxicology 仅 10 题、采集中 1 条金标超时跳过，最终 199 条；schema linking top-6。
+同一批 196 题上，strong 开 thinking 相对关闭是 123 vs 118（199 题口径；196 题上 121 vs 118），净 +5 题、成本 +22%。策略在升级时调用 thinking；是否升级由 weak_wrong 分类器决定。
+
+### 3.4 训练与成本
+
+- 5 折 `GroupKFold(db_id)`，阈值在每折训练集上按 `accuracy - λ · cost / mean_initial_tokens` 选择；
+- 成本单位：weak token×1 + strong token×10；`λ=0.005` 为主结果；
+- 观测成本只计初始弱调用（不再计 probe）。
+
+## 4. Pareto（compact + thinking）
+
+| cost_weight | 正确 | 准确率 | 平均成本 | 动作 |
+|---|---:|---:|---:|---|
+| 0.0 | 120/196 | 61.2% | 9,621 | think 149 / accept 47 |
+| 0.002 | 119/196 | 60.7% | 8,450 | think 123 / accept 73 |
+| **0.005 / 0.01** | **119/196** | **60.7%** | **6,173** | **think 83 / accept 113** |
+| 0.02 | 112/196 | 57.1% | 5,381 | think 66 / accept 130 |
+| weak（参考） | 95/196 | 48.5% | 885 | accept 196 |
+| strong-off（参考） | 118/196 | 60.2% | 9,118 | — |
+| strong-thinking（参考） | 121/196 | 61.7% | 10,881 | — |
+
+λ=0 的 120/9,621 仍比 always-strong-thinking 便宜 12%，且比 strong-off 多 2 题；λ=0.005 是“同准确率、成本低 32%”的点。
+
+补充：两阶段 gate（先 weak_wrong 粗筛，再 help 分类器）在探索中可到 **114/196、成本 3,316** 的更低成本点，但比单阶段少 5 题且实现更复杂，未纳入主结果。
+
+## 5. 失败/负结果（同样重要）
+
+- **通用 strong verifier/repair**：让 strong 看弱 SQL + 执行结果后 KEEP 或修正，12 题分层试点只有 4/12，低于 weak 5/12 和 strong 7/12；它把错的 KEEP、把对的改错，符合 Huang et al. “无外部真值的自纠错会降分”。
+- **shape-guided strong retry**：只对 105 个被 shape checker 标出的 strong 输出做一次“带具体违规原因的 KEEP/fix”。60 题试点（40 错 + 20 对）净修 +4（5 fixes / 1 break），但平均额外成本 17.6k，单位修复成本远高于直接升级，**不纳入策略**。
+- **schema linking 漏表**：196 题中仅 10 题的 gold 表被 top-6 linking 漏掉；不是 strong 错误的主因（76 个 strong 错误中约 6 个）。
+- **模型能力**：`GET /models` 显示同一 endpoint 还有 `deepseek-v4-pro`、`deepseek-v4-pro-0813`、`glm-5.4`、`qwen3.8-max` 等。40 题分层对比已启动但因 BIRD gold 执行慢（部分题 30s 超时）未完成；这是下一步最可能提升上限的方向。
+
+## 6. 为什么仍不是“论文级”结果
+
+- oracle 131 vs strong-thinking 121：路由相对最强单动作只剩 **10 题**空间；shape policy 119，差 12 题。
+- 83 次 thinking 调用中仍有大量 both_wrong（strong 本身也错）；这是成本的主要浪费，不是 router 能解决的。
+- 196 题 / 11 库，GroupCV 每折仅 2–3 个库；weak_wrong 的 AUC 0.78 已是这组特征的上限附近。
+- 要接近论文的“30% 成本 ≈ strong 质量”，需要同时满足：更大的模型能力差（当前 weak→strong 仅 +23 题）、更强的语义 verifier（当前确定性 shape + 树模型）、以及 500–1000 题级训练数据。
+
+## 7. 复现
 
 ```bash
-# 采集（真实 API；需要 key/base_url/两个模型）
-python -m backend.tests.eval.trace_policy collect --dataset bird --bird-dir data/bird \
-    --per-db 5 --llm real --weak-model <weak> --strong-model <strong> \
-    --schema-linking --out docs/evaluation/policy/bird_traces.jsonl
-
-# 训练 + 分组评估
-python -m backend.tests.eval.trace_policy train \
+# 1) 给已有 trace 附加执行形状特征（本地执行，无 API）
+python -m backend.tests.eval.shape_policy enrich \
     --data docs/evaluation/policy/bird_traces.jsonl \
-    --out docs/evaluation/policy --folds 5 --cost-weight 0.05
+    --bird-dir data/bird \
+    --out docs/evaluation/policy/bird_traces_shape.jsonl
+
+# 2) 训练 + GroupCV 报告（需要 bird_think.jsonl）
+python -m backend.tests.eval.shape_policy train \
+    --data docs/evaluation/policy/bird_traces_shape.jsonl \
+    --think docs/evaluation/policy/bird_think.jsonl \
+    --out docs/evaluation/policy --cost-weight 0.005 --compact
+
+# 3) 成本权重 Pareto
+python -m backend.tests.eval.shape_policy sweep \
+    --data docs/evaluation/policy/bird_traces_shape.jsonl \
+    --think docs/evaluation/policy/bird_think.jsonl \
+    --out docs/evaluation/policy --compact
 ```
 
-依赖：`pip install -r backend/tests/eval/requirements-policy.txt`（scikit-learn/numpy）。
+依赖：`pip install -r backend/tests/eval/requirements-policy.txt`（scikit-learn/numpy/scipy）。
 
-## 6. 结果（BIRD 199 题，真实 API）
+## 8. 局限
 
-设置：BIRD dev 11 库（每库 19 题，最终 199 条）；weak=`deepseek-v4.1-flash-1017`，strong=`qwen4-max`；`enable_thinking=false`；schema linking top-6；5 折 **GroupKFold(db_id)**；成本单位 weak token×1 + strong token×10。
-
-动作统计：
-
-| 动作 | 可用 | 正确 | 平均额外成本 |
-|---|---:|---:|---:|
-| accept（初始弱模型） | 199 | 95/199 = 47.7% | 0 |
-| repair | **3** | 1 次改善 | — |
-| resample（+1 弱样本多数派） | 196 | 94/196 | ≈886 |
-| escalate（强模型） | 196 | 118/196 = 60.2% | ≈9,071 |
-
-弱模型初始 95/199，强模型 118/199；**oracle（每题可选 accept/escalate/repair/resample）125/199 = 62.8%**。repair 仅 3 题可用，resample 没有净增益。
-
-### 学习到的 router
-
-决策树 `max_depth=2`，特征：`schema_tables, schema_columns, sql_tables, sql_joins, sql_group_by, sql_aggregates, agreement, initial_valid, row_count, contract_violations`。学到的规则（全量模型）是：
-
-```text
-row_count > 0.5                                      -> accept
-row_count <= 0.5 & schema_columns > 104.5            -> accept
-row_count <= 0.5 & schema_columns <= 104.5           -> escalate
-```
-
-即 199 题上树主要学到了“初始结果为空且 schema 不太宽时升级”；它可解释、可部署，但只覆盖少部分 help 正例（30 个中大部分发生在非空初始结果上），说明现有特征不足以定位强模型真正有帮助的题。
-
-### GroupCV 指标
-
-| 策略 | 正确 | 准确率 | 95% CI | 平均成本 | 成本/正确 | 动作 |
-|---|---:|---:|---|---:|---:|---|
-| weak | 95/199 | 47.7% | [40.9, 54.7] | 883 | 1,850 | accept 199 |
-| strong | 118/199 | 59.3% | [52.4, 65.9] | 8,991 | 15,163 | escalate 196 / accept 3 |
-| fixed_repair | 96/199 | 48.2% | — | 890 | 1,845 | accept 196 / repair 3 |
-| resample | 94/199 | 47.2% | — | 2,629 | 5,566 | resample 196 / accept 3 |
-| escalate | 118/199 | 59.3% | — | 10,737 | 18,108 | escalate 196 / accept 3 |
-| **router (cost_weight=.01)** | **103/199** | **51.8%** | [44.9, 58.6] | **6,991** | **13,506** | escalate 110 / accept 89 |
-| router (fixed th=.5) | 99/199 | 49.8% | [42.9, 56.6] | 5,012 | 10,074 | escalate 80 / accept 119 |
-| oracle | 125/199 | 62.8% | [55.9, 69.2] | 3,083 | 4,908 | escalate 28 / accept 168 |
-
-**结论**：199 题上 router 只比 weak 多 8 题（103 vs 95），却贵约 7.9×；比 always-strong 少 15 题，成本低约 22%。oracle 125/199，router 差 22 题。训练能力**有限**：30 个 help 正例、7 个 hurt，跨库特征不足以稳定区分；55 题上“router 打平 strong”是小样本乐观结果，不能作为能力结论。
-
-### 成本权重 Pareto
-
-| cost_weight | 正确率 | 平均成本 | 动作 |
-|---|---:|---:|---|
-| 0.0 | 110/199 = 55.3% | 9,463 | escalate 171 / accept 28 |
-| 0.005 | 108/199 = 54.3% | 8,829 | escalate 149 / accept 50 |
-| 0.01 | 103/199 = 51.8% | 6,991 | escalate 110 / accept 89 |
-| 0.02 | 98/199 = 49.2% | 3,724 | escalate 46 / accept 153 |
-| 0.05 | 95/199 = 47.7% | 1,757 | accept 199 |
-| weak（参考） | 95/199 | 883 | accept 199 |
-| strong（参考） | 118/199 | 8,991 | escalate 196 |
-
-`cost_weight` 越大越保守；0.05 时 router 完全不升级，但因 probe 成本仍高于 weak（1,757 vs 883），说明**探针也应按需触发**，不能对所有题都做第二次采样。
-
-原始文件：`docs/evaluation/policy/policy_report.{json,md}`、`policy_pareto.{json,csv}`、`policy_tree.txt`、`bird_traces.jsonl`。
-
-## 7. 局限
-
-- 199 题、11 库仍不足以稳定学习 30 个 help / 7 个 hurt；论文级需要更多题和更强的语义 verifier。
-- action outcome 是离线 counterfactual replay；真实部署只执行被选动作，需要在线验证。
-- 成本为 token 单位与 10× 假设，不是美元账单；强/弱模型价格需用实际价目表换算。
-- 执行结果一致不代表语义正确；需要 learned verifier/unit tests 补足。
-- BIRD 结果比较沿用本地 judge（列按位置）；正式报告需对齐官方 EX 口径。
+- 离线 counterfactual replay：真实部署只执行被选动作，阈值漂移需要在线校准。
+- 成本是 token 单位与 10× 价格假设，不是美元账单；thinking 的 token 计价需按实际价目表换算。
+- 本地 judge 按列位置/行多重集比较，未完全对齐 BIRD 官方 EX。
+- strong-thinking 只采集了 199 题；模型对比未完成，不能声称已选到最优 strong。

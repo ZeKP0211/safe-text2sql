@@ -1,0 +1,112 @@
+[
+  {
+    "cost_weight": 0.0,
+    "correct": 120,
+    "accuracy": 0.6122,
+    "accuracy_ci95": [
+      0.5425,
+      0.6777
+    ],
+    "avg_cost": 9621.31,
+    "cost_per_correct": 15714.81,
+    "actions": {
+      "think": 149,
+      "accept": 47
+    },
+    "thresholds": [
+      0.35,
+      0.3,
+      0.35,
+      0.3,
+      0.35
+    ]
+  },
+  {
+    "cost_weight": 0.002,
+    "correct": 119,
+    "accuracy": 0.6071,
+    "accuracy_ci95": [
+      0.5373,
+      0.6728
+    ],
+    "avg_cost": 8449.68,
+    "cost_per_correct": 13917.12,
+    "actions": {
+      "think": 123,
+      "accept": 73
+    },
+    "thresholds": [
+      0.35,
+      0.45,
+      0.45,
+      0.35,
+      0.35
+    ]
+  },
+  {
+    "cost_weight": 0.005,
+    "correct": 119,
+    "accuracy": 0.6071,
+    "accuracy_ci95": [
+      0.5373,
+      0.6728
+    ],
+    "avg_cost": 6173.05,
+    "cost_per_correct": 10167.37,
+    "actions": {
+      "think": 83,
+      "accept": 113
+    },
+    "thresholds": [
+      0.55,
+      0.45,
+      0.45,
+      0.5,
+      0.5
+    ]
+  },
+  {
+    "cost_weight": 0.01,
+    "correct": 119,
+    "accuracy": 0.6071,
+    "accuracy_ci95": [
+      0.5373,
+      0.6728
+    ],
+    "avg_cost": 6173.05,
+    "cost_per_correct": 10167.37,
+    "actions": {
+      "think": 83,
+      "accept": 113
+    },
+    "thresholds": [
+      0.55,
+      0.45,
+      0.45,
+      0.5,
+      0.5
+    ]
+  },
+  {
+    "cost_weight": 0.02,
+    "correct": 112,
+    "accuracy": 0.5714,
+    "accuracy_ci95": [
+      0.5014,
+      0.6387
+    ],
+    "avg_cost": 5381.01,
+    "cost_per_correct": 9416.76,
+    "actions": {
+      "think": 66,
+      "accept": 130
+    },
+    "thresholds": [
+      0.55,
+      0.75,
+      0.55,
+      0.5,
+      0.5
+    ]
+  }
+]

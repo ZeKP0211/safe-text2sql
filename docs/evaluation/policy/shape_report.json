@@ -1,0 +1,285 @@
+{
+  "n": 196,
+  "folds": 5,
+  "db_count": 11,
+  "label": "weak_wrong",
+  "action": "think",
+  "cost_weight": 0.005,
+  "observation": "initial weak SQL only (no probe); deterministic execution-shape features",
+  "compact": true,
+  "model": {
+    "type": "RandomForestClassifier",
+    "depth": 4,
+    "min_samples_leaf": 6,
+    "n_estimators": 500,
+    "class_weight": "balanced"
+  },
+  "features": [
+    "col_count",
+    "contract_violations",
+    "full_tables",
+    "initial_valid",
+    "is_complex",
+    "null_ratio",
+    "question_chars",
+    "question_words",
+    "row_count",
+    "schema_columns",
+    "schema_fks",
+    "schema_tables",
+    "sql_aggregates",
+    "sql_group_by",
+    "sql_joins",
+    "sql_limit",
+    "sql_order_by",
+    "sql_select_exprs",
+    "sql_star",
+    "sql_subqueries",
+    "sql_tables",
+    "truncated",
+    "shape_empty",
+    "shape_empty_noncount",
+    "shape_m_agg",
+    "shape_m_avg",
+    "shape_m_compare",
+    "shape_m_distinct_dup",
+    "shape_m_group",
+    "shape_m_group_agg",
+    "shape_m_howmany",
+    "shape_m_limit",
+    "shape_m_limit_short",
+    "shape_m_list",
+    "shape_m_max",
+    "shape_m_min",
+    "shape_m_no_group_multi",
+    "shape_m_order",
+    "shape_m_pct",
+    "shape_m_setop",
+    "shape_m_sum",
+    "shape_m_topn",
+    "shape_m_year",
+    "shape_m_yesno",
+    "shape_q_avg",
+    "shape_q_compare",
+    "shape_q_group",
+    "shape_q_howmany",
+    "shape_q_list",
+    "shape_q_max",
+    "shape_q_min",
+    "shape_q_order",
+    "shape_q_pct",
+    "shape_q_setop",
+    "shape_q_sum",
+    "shape_q_topn",
+    "shape_q_topn_n",
+    "shape_q_year",
+    "shape_q_yesno",
+    "shape_res_col_q_cov",
+    "shape_res_cols",
+    "shape_res_const",
+    "shape_res_dup",
+    "shape_res_first_unique",
+    "shape_res_null",
+    "shape_res_num_cols",
+    "shape_res_numeric_frac",
+    "shape_res_pct_range",
+    "shape_res_rows",
+    "shape_res_sorted",
+    "shape_res_str_frac",
+    "shape_res_text_cols",
+    "shape_res_trunc",
+    "shape_res_val_q_cov",
+    "shape_res_year_frac",
+    "shape_sql_aggs",
+    "shape_sql_cte",
+    "shape_sql_distinct",
+    "shape_sql_group_by",
+    "shape_sql_ineq",
+    "shape_sql_joins",
+    "shape_sql_limit",
+    "shape_sql_order_by",
+    "shape_sql_setop",
+    "shape_sql_star",
+    "shape_sql_subq",
+    "shape_sql_where"
+  ],
+  "thresholds_per_fold": [
+    0.55,
+    0.45,
+    0.45,
+    0.5,
+    0.5
+  ],
+  "policy": {
+    "strategy": "policy",
+    "n": 196,
+    "correct": 119,
+    "accuracy": 0.6071,
+    "accuracy_ci95": [
+      0.5373,
+      0.6728
+    ],
+    "avg_cost": 6173.05,
+    "cost_per_correct": 10167.37,
+    "action_counts": {
+      "think": 83,
+      "accept": 113
+    }
+  },
+  "baselines": {
+    "weak": {
+      "strategy": "weak",
+      "n": 196,
+      "correct": 95,
+      "accuracy": 0.4847,
+      "accuracy_ci95": [
+        0.4157,
+        0.5543
+      ],
+      "avg_cost": 885.49,
+      "cost_per_correct": 1826.92,
+      "action_counts": {
+        "accept": 196
+      }
+    },
+    "strong_off": {
+      "strategy": "strong_off",
+      "n": 196,
+      "correct": 118,
+      "accuracy": 0.602,
+      "accuracy_ci95": [
+        0.5322,
+        0.668
+      ],
+      "avg_cost": 9117.96,
+      "cost_per_correct": 15145.08,
+      "action_counts": {
+        "strong_off": 196
+      }
+    },
+    "strong_think": {
+      "strategy": "strong_think",
+      "n": 196,
+      "correct": 121,
+      "accuracy": 0.6173,
+      "accuracy_ci95": [
+        0.5477,
+        0.6825
+      ],
+      "avg_cost": 10881.28,
+      "cost_per_correct": 17625.87,
+      "action_counts": {
+        "strong_think": 196
+      }
+    },
+    "oracle": {
+      "strategy": "oracle",
+      "n": 196,
+      "correct": 131,
+      "accuracy": 0.6684,
+      "accuracy_ci95": [
+        0.5998,
+        0.7305
+      ],
+      "avg_cost": 2738.66,
+      "cost_per_correct": 4097.53,
+      "action_counts": {
+        "accept": 160,
+        "strong_think": 6,
+        "strong_off": 30
+      }
+    }
+  },
+  "paired_vs_strong_off": {
+    "policy_only": 12,
+    "baseline_only": 11,
+    "p_value": 1.0
+  },
+  "paired_vs_strong_think": {
+    "policy_only": 4,
+    "baseline_only": 6,
+    "p_value": 0.7539
+  },
+  "top_features": [
+    {
+      "feature": "shape_res_first_unique",
+      "importance": 0.5498
+    },
+    {
+      "feature": "sql_select_exprs",
+      "importance": 0.3154
+    },
+    {
+      "feature": "col_count",
+      "importance": 0.3117
+    },
+    {
+      "feature": "shape_res_dup",
+      "importance": 0.3038
+    },
+    {
+      "feature": "shape_res_cols",
+      "importance": 0.2969
+    },
+    {
+      "feature": "shape_res_null",
+      "importance": 0.2072
+    },
+    {
+      "feature": "shape_sql_order_by",
+      "importance": 0.1806
+    },
+    {
+      "feature": "question_chars",
+      "importance": 0.1707
+    },
+    {
+      "feature": "sql_order_by",
+      "importance": 0.1699
+    },
+    {
+      "feature": "shape_res_rows",
+      "importance": 0.1676
+    },
+    {
+      "feature": "row_count",
+      "importance": 0.1646
+    },
+    {
+      "feature": "schema_columns",
+      "importance": 0.1568
+    },
+    {
+      "feature": "question_words",
+      "importance": 0.1415
+    },
+    {
+      "feature": "schema_tables",
+      "importance": 0.1312
+    },
+    {
+      "feature": "schema_fks",
+      "importance": 0.1133
+    },
+    {
+      "feature": "shape_res_col_q_cov",
+      "importance": 0.1078
+    },
+    {
+      "feature": "shape_res_str_frac",
+      "importance": 0.1041
+    },
+    {
+      "feature": "shape_res_numeric_frac",
+      "importance": 0.1021
+    },
+    {
+      "feature": "full_tables",
+      "importance": 0.0978
+    },
+    {
+      "feature": "shape_res_num_cols",
+      "importance": 0.0856
+    }
+  ]
+}

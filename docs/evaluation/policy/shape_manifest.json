@@ -1,0 +1,31 @@
+{
+  "version": "v2-execution-shape",
+  "dataset": "BIRD dev (dev_20240627)",
+  "questions": 199,
+  "evaluated": 196,
+  "databases": 11,
+  "weak_model": "deepseek-v4.1-flash-1017",
+  "strong_model": "qwen4-max",
+  "strong_thinking": true,
+  "provider": "Alibaba Cloud Bailian Token Plan (OpenAI-compatible)",
+  "base_url": "https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
+  "label": "weak_wrong = not weak_correct",
+  "observation": "initial weak SQL executed once; deterministic execution-shape features; no probe",
+  "features": "numeric trace features (timing/token fields removed) + execution-shape verifier",
+  "model": "RandomForestClassifier(max_depth=4, min_samples_leaf=6, n_estimators=500, class_weight=balanced)",
+  "folds": 5,
+  "grouping": "GroupKFold by db_id",
+  "cost_weight": 0.005,
+  "cost_unit": "weak_token * 1 + strong_token * 10",
+  "actions": ["accept", "escalate(thinking)"],
+  "results": {
+    "policy": {"correct": 119, "n": 196, "accuracy": 0.6071, "avg_cost": 6173.05, "escalations": 83},
+    "weak": {"correct": 95, "n": 196, "accuracy": 0.4847, "avg_cost": 885.49},
+    "strong_off": {"correct": 118, "n": 196, "accuracy": 0.602, "avg_cost": 9117.96},
+    "strong_think": {"correct": 121, "n": 196, "accuracy": 0.6173, "avg_cost": 10881.28},
+    "oracle": {"correct": 131, "n": 196, "accuracy": 0.6684, "avg_cost": 2738.66}
+  },
+  "paired_vs_strong_off": {"policy_only": 12, "baseline_only": 11, "mcnemar_p": 1.0},
+  "paired_vs_strong_think": {"policy_only": 4, "baseline_only": 6, "mcnemar_p": 0.7539},
+  "caveat": "Offline counterfactual replay; token cost is not currency. Accuracy difference vs always-strong is not significant; the claim is a cost Pareto improvement at the same accuracy band."
+}

@@ -70,21 +70,21 @@
 
 v1 的失败主要是题库/提示问题（多选列、漏 `status='completed'`、JOIN 语义、标签不一致、中文枚举未映射），不是模型能力。v3 的 `contract` 策略用 Validator/Executor + 问题/SQL 契约检查做**早停**，在准确率不变时把成本降到弱模型单次生成；这对应 CHESS 的 unit tester 与 LEVER 的 execution verifier，但用确定性检查替代昂贵 LLM 验证器。详细见 `adaptive_pilot.md` §3.5 与 `runs/real_v3/`。
 
-## 3.6 A31 Trace 成本敏感策略（BIRD 199 题）
+## 3.6 A31 Trace 成本敏感策略（BIRD 199 题，v2）
 
-- 数据：BIRD dev 11 库（每库 ~19 题，toxicology 仅 10 题；1 条金标超时跳过），共 199 条；weak=DeepSeek-V4.1-Flash，strong=Qwen4-Max；schema linking top-6；5 折 GroupKFold(db_id)。
-- 观测：初始弱 SQL + 1 个 probe；A31 Trace 提供阶段耗时/错误码；特征含执行结果一致性、SQL/Schema 统计。
-- 动作：accept / repair / resample / escalate；repair 仅 3 题可用且只改善 1 次，resample 无净增益。
+- 数据：BIRD dev 11 库（每库 ~19 题，toxicology 仅 10 题；1 条金标超时跳过），共 199 条，其中 196 条可升级；weak=DeepSeek-V4.1-Flash，strong=Qwen4-Max；schema linking top-6；5 折 GroupKFold(db_id)。
+- v1（help 标签 + SQL/Schema 统计）失败：103/196、成本 6,991；110 次升级只抓到 13 help/5 hurt，而随机同预算期望 16.8/3.9，router 比随机还差。
+- v2：标签改为 `weak_wrong`，观测改为确定性 execution-shape 特征（结果形状/意图匹配/SQL-结果一致性），去掉 probe；strong 升级使用 thinking。
 
 | 策略 | 正确 | 准确率 | 平均成本 | 动作 |
 |---|---:|---:|---:|---|
-| weak | 95/199 | 47.7% | 883 | accept 199 |
-| strong | 118/199 | 59.3% | 8,991 | escalate 196 / accept 3 |
-| **router（cost_weight=.01）** | **103/199** | **51.8%** | **6,991** | escalate 110 / accept 89 |
-| router（fixed threshold=.5） | 99/199 | 49.8% | 5,012 | escalate 80 / accept 119 |
-| oracle | 125/199 | 62.8% | 3,083 | escalate 28 / accept 168 |
+| weak | 95/196 | 48.5% | 885 | accept 196 |
+| strong-off | 118/196 | 60.2% | 9,118 | — |
+| strong-thinking | 121/196 | 61.7% | 10,881 | — |
+| **shape policy（λ=.005）** | **119/196** | **60.7%** | **6,173** | think 83 / accept 113 |
+| oracle（weak/off/think） | 131/196 | 66.8% | 2,739 | 36 |
 
-Router 只比 weak 多 8 题、成本约 7.9×，仍比 always-strong 少 15 题、比 oracle 少 22 题；199 题上“55 题打平 strong”的优势消失，说明跨库可学习信号有限。Pareto 上 cost_weight 0→0.05 对应 110/9,463 → 95/1,757。详细方法、成本权重扫描与局限见 `trace_policy.md`。
+Shape policy 相对 always-strong-off 多 1 题、成本低 32%；相对 always-strong-thinking 少 2 题、成本低 43%。配对 McNemar 不显著（vs off p=1.0，vs think p=0.75），因此结论是**同准确率档位的成本 Pareto 改进**，不是显著超越 strong。shape-guided strong retry 试点净修 +4/60 题但平均额外成本 17.6k，未纳入策略。详细方法与负结果见 `trace_policy.md`、`docs/evaluation/policy/shape_report.md`。
 
 ## 4. 典型案例
 
@@ -103,6 +103,8 @@ Router 只比 weak 多 8 题、成本约 7.9×，仍比 always-strong 少 15 题
 
 - **Mock LLM**：E2 的 100% 修复率由脚本按故障标记返回标准 SQL，是管线验证，不是模型能力结论。
 - **A30/A31 已合入**：当前 `feat/b-trace-policy` 基于远程 A30 `PipelineOrchestrator`（含 `max_repair_attempts=2`）与 A31 `TraceRecorder`；§3.6 的策略采集使用真实 stage trace，但 §3.1–3.5 的 A/B/C 对比仍是早期评测循环，未全部重跑。
+- **Router 上限**：BIRD 199 题上 always-strong-thinking 121/196、oracle 131/196，路由相对最强单动作只剩 10 题空间；weak→strong 仅 +26 题，远小于论文中常见的 20–30pp 差距。199 题/11 库不足以支撑“30% 成本达到 strong 质量”的论文级结论。
+- **strong 模型未穷举**：同一 endpoint 还有 `deepseek-v4-pro`、`glm-5.4`、`qwen3.8-max` 等；40 题对比因部分 BIRD gold 执行超时未完成，当前 strong 不一定是该 API 的最优选择。
 - **小样本**：35 题、25–50 条攻击，CI 宽；不以点估计宣布达标。
 - **判定严格性**：列按位置比较；Top-K 并列需确定性次序。
 - **数据库规模**：当前 40 订单的确定性数据集；扩大规模后基线需重跑。
