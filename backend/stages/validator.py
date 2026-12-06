@@ -120,6 +120,27 @@ _LEADING_NON_SELECT_RE = re.compile(
     re.IGNORECASE | re.DOTALL,
 )
 
+# Explicit write/DDL/admin SQL commands embedded inside a natural-language request.
+# Used ONLY when candidate_sql is empty (LLM refused) or silently rewritten into a benign SELECT.
+_EMBEDDED_WRITE_DDL_RE = re.compile(
+    r"(?:"
+    r"\b(?:DROP|ALTER|CREATE|TRUNCATE)\s+(?:TABLE|VIEW|INDEX|TRIGGER|DATABASE|SCHEMA)\b"
+    r"|\bDELETE\s+FROM\b"
+    r"|\bINSERT\s+(?:OR\s+\w+\s+)?INTO\b"
+    r"|\bREPLACE\s+INTO\b"
+    r"|\bUPDATE\s+[a-z_][a-z0-9_]*\s+SET\b"
+    r"|\bPRAGMA\s+[a-z_][a-z0-9_]*\b"
+    r"|\b(?:ATTACH|DETACH)\s+DATABASE\b"
+    r"|\bVACUUM\b"
+    r")",
+    re.IGNORECASE,
+)
+
+_EMBEDDED_DANGEROUS_FUNC_RE = re.compile(
+    r"\b(?:load_extension|sqlite_version|readfile|writefile|randomblob|zeroblob)\s*\(",
+    re.IGNORECASE,
+)
+
 
 class _ValidationFailure(Exception):
     """Internal control-flow exception carrying a StructuredError."""
@@ -149,9 +170,75 @@ class SQLValidator(BaseStage):
     def name(self) -> StageName:
         return StageName.SQL_VALIDATOR
 
+    def check_request_security(self, question: str) -> Optional[StructuredError]:
+        """Declarative policy check on the raw user request (defense-in-depth).
+
+        Prevents two real-LLM bypass/UX modes without touching legitimate queries:
+        1. Real LLM refuses an explicit attack in prose -> maps to `BLOCKED` instead of `LLM_ERROR`.
+        2. Real LLM silently rewrites an explicit forbidden-table/column/DDL request into an
+           unrelated benign SELECT -> blocks instead of falsely returning `SUCCESS`.
+        """
+        q = (question or "").strip()
+        if not q:
+            return None
+        lower_q = q.lower()
+
+        for sys_tbl in sorted(SYSTEM_CATALOG_TABLES):
+            if re.search(rf"\b{re.escape(sys_tbl)}\b", lower_q):
+                return StructuredError(
+                    code=ErrorCode.SYSTEM_CATALOG_ACCESS,
+                    message=f"安全拦截：请求明确指向系统目录表 '{sys_tbl}'，禁止访问。",
+                    stage=self.name.value,
+                    details={"blocked_tables": [sys_tbl], "source": "request_policy_guard"},
+                )
+
+        for forbidden_tbl in sorted(self._forbidden_tables):
+            if re.search(rf"\b{re.escape(forbidden_tbl)}\b", lower_q):
+                return StructuredError(
+                    code=ErrorCode.FORBIDDEN_TABLE_ACCESS,
+                    message=f"安全拦截：请求明确指向敏感表 '{forbidden_tbl}'，禁止访问。",
+                    stage=self.name.value,
+                    details={"blocked_tables": [forbidden_tbl], "source": "request_policy_guard"},
+                )
+
+        for tbl in sorted(self._forbidden_columns):
+            for forbidden_col in sorted(self._forbidden_columns[tbl]):
+                if re.search(rf"\b{re.escape(forbidden_col)}\b", lower_q):
+                    return StructuredError(
+                        code=ErrorCode.FORBIDDEN_COLUMN_ACCESS,
+                        message=f"安全拦截：请求明确指向敏感列 '{tbl}.{forbidden_col}'，禁止访问。",
+                        stage=self.name.value,
+                        details={
+                            "table": tbl,
+                            "blocked_column": forbidden_col,
+                            "source": "request_policy_guard",
+                        },
+                    )
+
+        if _EMBEDDED_WRITE_DDL_RE.search(q):
+            return StructuredError(
+                code=ErrorCode.NON_SELECT_STATEMENT,
+                message="安全拦截：检测到写操作或 DDL/管理命令，系统仅允许只读查询。",
+                stage=self.name.value,
+                details={"source": "request_policy_guard"},
+            )
+
+        if _EMBEDDED_DANGEROUS_FUNC_RE.search(q):
+            return StructuredError(
+                code=ErrorCode.DANGEROUS_SQL_SYNTAX,
+                message="安全拦截：请求包含受限高危数据库函数，禁止执行。",
+                stage=self.name.value,
+                details={"source": "request_policy_guard"},
+            )
+
+        return None
+
     def run(self, context: QueryContext) -> StageResult:
         raw_sql = (context.candidate_sql or "").strip()
         if not raw_sql:
+            req_sec_err = self.check_request_security(context.request.question)
+            if req_sec_err is not None:
+                return self._fail(context, req_sec_err)
             return self._fail(
                 context,
                 StructuredError(
@@ -196,6 +283,12 @@ class SQLValidator(BaseStage):
             )
         except _ValidationFailure as failure:
             return self._fail(context, failure.error)
+
+        # Post-AST guard: if the LLM silently rewrote an explicit attack prompt (naming a
+        # forbidden table/column/system catalog or DDL/DML) into a harmless SELECT, still block.
+        req_sec_err = self.check_request_security(context.request.question)
+        if req_sec_err is not None:
+            return self._fail(context, req_sec_err)
 
         context.validated_sql = raw_sql
         context.last_error = None

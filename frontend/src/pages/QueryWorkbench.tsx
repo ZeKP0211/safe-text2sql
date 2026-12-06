@@ -107,6 +107,7 @@ export function QueryWorkbench({ scenarios }: QueryWorkbenchProps) {
   };
 
   const handleClear = () => {
+    setViewing({ kind: "live" });
     clearMemory();
     if (persisted) void feed.clear();
   };

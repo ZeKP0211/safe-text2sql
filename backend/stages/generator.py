@@ -176,6 +176,7 @@ class SQLGenerator(BaseStage):
                 details={
                     "provider": llm_response.provider,
                     "model": llm_response.model,
+                    "reason": "no_sql_extracted",
                 },
             )
             context.candidate_sql = None

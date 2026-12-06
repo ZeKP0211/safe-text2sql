@@ -31,7 +31,13 @@ const CATEGORY_HINTS: Record<ErrorCategory, string> = {
 
 const DETAIL_LABELS: Record<string, string> = {
   blocked_tables: "被拦截的表",
+  blocked_column: "被拦截的列",
+  blocked_columns: "被拦截的列",
   allowed_tables: "允许访问的表",
+  table: "目标表",
+  endpoint: "服务端点",
+  max_repair_attempts: "最大修复次数",
+  repair_count: "已修复次数",
 };
 
 const MAX_DETAIL_LINES = 6;
