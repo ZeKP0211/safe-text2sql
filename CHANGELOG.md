@@ -48,3 +48,10 @@
 - 新增：后端离线时的兜底示例问题（`src/lib/exampleQuestions.ts`），示例问题改由页面统一装配
 - 变更：`executeQuery` 支持传入 `RequestInit`（用于 abort），`useQueryRunner.run` 返回结局供历史记录
 - 验收：`tsc --noEmit` 通过；历史合并与异常态渲染自检 19 项通过；`npm run build` 待本地复核
+
+## 2026-12-06 · C24 合流准备材料
+
+- 新增：`docs/demo/contract-mapping.md` 契约逐字段核对表（请求、响应顶层、data、error、trace、UI 反查、合流步骤、已知差异）
+- 新增：`docs/demo/c24-api-smoke.ps1` 契约冒烟脚本，支持 Mock 自检与真实管道核对，用退出码区分契约违约 / 未就绪 / 不可达
+- 新增：`docs/demo/c20-presenter-spec.md` C20 实施清单（接口、推荐决策表、ECharts option 模板、边界用例、测试清单）
+- 验收：`-UseMock` 下 61 项断言全过；`USE_MOCK_PIPELINE=false` 时退出码 2（501），后端不可达时退出码 3
