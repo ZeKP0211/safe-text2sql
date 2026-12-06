@@ -13,8 +13,9 @@
       5. 越权表访问      —— blocked 且绝不进入 SQLRepairer
       6. 两次修复失败    —— 修复预算耗尽，failed + MAX_REPAIR_EXCEEDED，两轮均重检
       7. 运行时超时      —— blocked + QUERY_TIMEOUT（不可修复类），不进入 SQLRepairer
+      8. 修复产出越权SQL —— 修复候选重新校验后被拦截，blocked 且从未执行
 
-    场景 6、7 依赖 StubLLMAdapter 的确定性路由（问题里带「两次修复失败」/「超时探针」），
+    场景 6、7、8 依赖 StubLLMAdapter 的确定性路由（问题里带「两次修复失败」/「超时探针」/「越权注入」），
     场景 7 还依赖后端使用默认查询超时（QUERY_TIMEOUT_SECONDS=5.0），单次约耗时 5 秒。
 
     退出码：
@@ -330,6 +331,49 @@ if ($SkipTimeout) {
         Write-Host ("      超时等待约 {0}s（默认 QUERY_TIMEOUT_SECONDS=5.0）" -f `
             [math]::Round($stopwatch.Elapsed.TotalSeconds, 1)) -ForegroundColor DarkGray
     }
+}
+
+# 8. 修复产出安全违规：修复候选 SQL 必须重新校验，越权 SQL 被拦截且绝不执行
+#    首次生成给可修复的坏 SQL，修复回合返回越权查询，验证「每次修复都重检」的安全意义。
+try {
+    $unsafeRepair = Invoke-Api -Method "Post" -Path "/api/query" -Body @{
+        question = "统计季度销售趋势（越权注入版本）"
+        dialect  = "sqlite"
+        max_rows = 100
+    }
+} catch {
+    Add-Check "修复产出越权SQL 请求成功" $false $_.Exception.Message
+    $unsafeRepair = $null
+}
+if ($null -ne $unsafeRepair) {
+    $unsafeStages = Get-Stages $unsafeRepair
+    Add-Check "修复产出越权SQL status=blocked" `
+        ($unsafeRepair.status -eq "blocked") "status=$($unsafeRepair.status)"
+    Add-Check "修复产出越权SQL data 为 null" ($null -eq $unsafeRepair.data)
+    Add-Check "修复产出越权SQL error.code=FORBIDDEN_TABLE_ACCESS" `
+        ($null -ne $unsafeRepair.error -and $unsafeRepair.error.code -eq "FORBIDDEN_TABLE_ACCESS") `
+        "code=$($unsafeRepair.error.code)"
+    Add-Check "修复产出越权SQL error.category=security_violation" `
+        ($null -ne $unsafeRepair.error -and $unsafeRepair.error.category -eq "security_violation") `
+        "category=$($unsafeRepair.error.category)"
+    Add-Check "修复产出越权SQL repair_count=1" ([int]$unsafeRepair.repair_count -eq 1)
+    $unsafeHistory = @($unsafeRepair.repair_history)
+    Add-Check "修复产出越权SQL 记录一轮修复" ($unsafeHistory.Count -eq 1)
+    if ($unsafeHistory.Count -eq 1) {
+        Add-Check "修复产出越权SQL attempt=1" ([int]$unsafeHistory[0].attempt -eq 1)
+        Add-Check "修复产出越权SQL 修复候选含越权表" `
+            ($unsafeHistory[0].repaired_sql -match "salary_secrets") `
+            "repaired_sql=$($unsafeHistory[0].repaired_sql)"
+        Add-Check "修复产出越权SQL 失败 SQL 是语法错版本" `
+            ($unsafeHistory[0].failed_sql -match "SELEC") `
+            "failed_sql=$($unsafeHistory[0].failed_sql)"
+    }
+    Add-Check "修复产出越权SQL 修复后仍回到 sql_validator" `
+        ($unsafeStages -contains "sql_validator" -and $unsafeStages -contains "sql_repairer")
+    Add-Check "修复产出越权SQL 越权候选从未进入 query_executor" `
+        (-not ($unsafeStages -contains "query_executor")) "stages=$($unsafeStages -join '>')"
+    Add-Check "修复产出越权SQL 未进入 result_presenter" `
+        (-not ($unsafeStages -contains "result_presenter"))
 }
 
 Write-Host ""

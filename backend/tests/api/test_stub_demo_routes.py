@@ -43,6 +43,21 @@ def test_timeout_probe_route_returns_slow_scan_sql() -> None:
     assert "sales_records sr9" in content
 
 
+def test_unsafe_repair_route_only_fails_on_repair_turn() -> None:
+    """首次生成必须是可修复的坏 SQL，越权 SQL 只能在修复回合产出。
+
+    否则场景 8 会在生成阶段就被安全拦截，`repair_count` 为 0，测不到「修复候选重新校验」。
+    """
+    adapter = StubLLMAdapter()
+    question = "统计季度销售趋势（越权注入版本）"
+
+    generated = _generate(adapter, f"User Question:\n{question}\nSQL:")
+    repaired = _generate(adapter, f"Repair the SQL.\nOriginal User Question:\n{question}\n")
+
+    assert generated == PRESET_SQL_RESPONSES["syntax_error_sql"]
+    assert repaired == PRESET_SQL_RESPONSES["malicious_sql"]
+
+
 def test_existing_demo_routes_unchanged() -> None:
     adapter = StubLLMAdapter()
 

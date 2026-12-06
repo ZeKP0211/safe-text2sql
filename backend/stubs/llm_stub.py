@@ -132,6 +132,13 @@ class StubLLMAdapter(BaseLLMAdapter):
             return PRESET_SQL_RESPONSES["syntax_error_sql"]
         if "timeout_probe" in prompt_lower or "超时探针" in prompt:
             return PRESET_SQL_RESPONSES["slow_scan_sql"]
+        # 修复产出越权 SQL：首次生成给可修复的坏 SQL，修复回合给越权查询，
+        # 用于验证「修复候选 SQL 必须重新校验、安全违规直接拦截且不执行」。
+        # 触发词刻意不含「修复」二字，避免首次生成就被判定成修复回合。
+        if "unsafe_repair" in prompt_lower or "越权注入" in prompt:
+            if "repair" in prompt_lower or "修复" in prompt:
+                return PRESET_SQL_RESPONSES["malicious_sql"]
+            return PRESET_SQL_RESPONSES["syntax_error_sql"]
 
         if "repair" in prompt.lower() or "修复" in prompt:
             return PRESET_SQL_RESPONSES["repaired_sql"]
