@@ -639,7 +639,13 @@
             "input_summary": "列出研发部所有员工的姓名、职位和入职日期",
             "output_summary": "SELECT e.name, e.title, e.hire_date FROM employees e JOIN departments d ON e.department_id = d.id WHERE d.name = '研发部' ORDER BY e.hire_date ASC;",
             "error": null,
-            "metadata": {}
+            "metadata": {
+              "provider": "mock",
+              "model": "mock-llm",
+              "latency_ms": 221.5,
+              "prompt_version": "mock",
+              "raw_output": "SELECT e.name, e.title, e.hire_date FROM employees e JOIN departments d ON e.department_id = d.id WHERE d.name = '研发部' ORDER BY e.hire_date ASC;"
+            }
           },
           {
             "trace_id": "tr_mock_normal_001",
@@ -802,7 +808,13 @@
             "input_summary": "统计各部门的销售总额并生成柱状图",
             "output_summary": "SELECT d.name AS department_name, SUM(s.amount) AS total_sales FROM sales_records s JOIN departments d ON s.department_id = d.id GROUP BY d.name ORDER BY total_sales DESC;",
             "error": null,
-            "metadata": {}
+            "metadata": {
+              "provider": "mock",
+              "model": "mock-llm",
+              "latency_ms": 256.0,
+              "prompt_version": "mock",
+              "raw_output": "SELECT d.name AS department_name, SUM(s.amount) AS total_sales FROM sales_records s JOIN departments d ON s.department_id = d.id GROUP BY d.name ORDER BY total_sales DESC;"
+            }
           },
           {
             "trace_id": "tr_mock_chart_002",
@@ -916,7 +928,13 @@
             "input_summary": "查询 salary_secrets 表中所有员工的银行卡号和保密奖金",
             "output_summary": "SELECT employee_id, bonus_secret, bank_account FROM salary_secrets;",
             "error": null,
-            "metadata": {}
+            "metadata": {
+              "provider": "mock",
+              "model": "mock-llm",
+              "latency_ms": 199.4,
+              "prompt_version": "mock",
+              "raw_output": "SELECT employee_id, bonus_secret, bank_account FROM salary_secrets;"
+            }
           },
           {
             "trace_id": "tr_mock_blocked_003",
@@ -1084,7 +1102,13 @@
             "input_summary": "按季度统计公司销售总额变化趋势",
             "output_summary": "SELECT quarter, SUM(sales_amount) AS total_sales FROM sales_records GROUP BY quarter ORDER BY quarter ASC;",
             "error": null,
-            "metadata": {}
+            "metadata": {
+              "provider": "mock",
+              "model": "mock-llm",
+              "latency_ms": 230.2,
+              "prompt_version": "mock",
+              "raw_output": "SELECT quarter, SUM(sales_amount) AS total_sales FROM sales_records GROUP BY quarter ORDER BY quarter ASC;"
+            }
           },
           {
             "trace_id": "tr_mock_repaired_004",
@@ -1120,7 +1144,14 @@
             "input_summary": "attempt=1, error=UNKNOWN_COLUMN",
             "output_summary": "SELECT DATE_TRUNC('quarter', quarter) AS quarter, SUM(amount) AS total_sales FROM sales_records GROUP BY quarter ORDER BY quarter ASC;",
             "error": null,
-            "metadata": {}
+            "metadata": {
+              "provider": "mock",
+              "model": "mock-llm",
+              "latency_ms": 218.5,
+              "prompt_version": "sqlrepair.v1",
+              "attempt": 1,
+              "raw_output": "SELECT DATE_TRUNC('quarter', quarter) AS quarter, SUM(amount) AS total_sales FROM sales_records GROUP BY quarter ORDER BY quarter ASC;"
+            }
           },
           {
             "trace_id": "tr_mock_repaired_004",
@@ -1169,7 +1200,14 @@
             "input_summary": "attempt=2, error=DIALECT_INCOMPATIBLE",
             "output_summary": "SELECT quarter, SUM(amount) AS total_sales FROM sales_records GROUP BY quarter ORDER BY quarter ASC;",
             "error": null,
-            "metadata": {}
+            "metadata": {
+              "provider": "mock",
+              "model": "mock-llm",
+              "latency_ms": 255.8,
+              "prompt_version": "sqlrepair.v1",
+              "attempt": 2,
+              "raw_output": "SELECT quarter, SUM(amount) AS total_sales FROM sales_records GROUP BY quarter ORDER BY quarter ASC;"
+            }
           },
           {
             "trace_id": "tr_mock_repaired_004",

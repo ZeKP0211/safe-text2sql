@@ -247,6 +247,13 @@ def test_stub_orchestrator_covers_all_four_phase0_scenarios() -> None:
         if st == StageName.SQL_REPAIRER:
             assert stages_order[idx + 1] == StageName.SQL_VALIDATOR
 
+    # Mock workbench must also demo the raw-output block, not show "未采集".
+    for response in (r_normal, r_chart, r_blocked, r_repaired):
+        for event in response.trace:
+            if event.stage in {StageName.SQL_GENERATOR, StageName.SQL_REPAIRER}:
+                assert isinstance(event.metadata.get("raw_output"), str)
+                assert event.metadata.get("provider") == "mock"
+
 
 def test_docs_api_mock_json_matches_frozen_pydantic_contracts() -> None:
     mock_path = Path(PROJECT_ROOT) / "docs" / "api_mock.json"
