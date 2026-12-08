@@ -167,3 +167,28 @@ def test_sql_generator_independent_verification_on_ten_nl_benchmark_queries() ->
         assert ctx.candidate_sql == case["gold_sql"]
         exec_res = db.execute_readonly(ctx.candidate_sql)
         assert exec_res.row_count >= 1, f"Expected rows for {case['id']}"
+
+
+def test_sql_generator_records_unprocessed_raw_output_on_success_and_failure() -> None:
+    """C workbench consumes trace[].metadata.raw_output; it must be the model reply verbatim."""
+    schema = _load_ecommerce_schema()
+
+    raw_success = "SQL: ```sql\nSELECT id, name FROM categories;\n```\n以上是查询。"
+    generator = SQLGenerator(StubLLMAdapter(responses=[raw_success]))
+    ctx = QueryContext(
+        request=QueryRequest(question="列出所有商品类目"),
+        schema_metadata=schema,
+    )
+    res = generator.run(ctx)
+    assert res.status == StageStatus.SUCCESS
+    assert res.metadata["raw_output"] == raw_success
+    assert res.metadata["provider"] == "stub"
+    assert res.metadata["model"] == "stub-llm-v1"
+
+    raw_failure = "抱歉，我无法生成 SQL。"
+    failed = SQLGenerator(StubLLMAdapter(responses=[raw_failure])).run(
+        QueryContext(request=QueryRequest(question="无关问题"), schema_metadata=schema)
+    )
+    assert failed.status == StageStatus.FAILED
+    assert failed.metadata["raw_output"] == raw_failure
+    assert failed.metadata["provider"] == "stub"
