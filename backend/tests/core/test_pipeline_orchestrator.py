@@ -201,3 +201,53 @@ def test_orchestrator_catches_unhandled_stage_exception() -> None:
     assert response.error.code == ErrorCode.INTERNAL_ERROR
     assert len(response.trace) == 2
     assert response.trace[-1].status == StageStatus.FAILED
+
+
+def test_orchestrator_propagates_generator_raw_output_into_trace() -> None:
+    """End-to-end: the real SQLGenerator's metadata.raw_output reaches response.trace[]."""
+    from backend.contracts import ColumnSchema, SchemaMetadata, TableSchema
+    from backend.stages.generator import SQLGenerator
+
+    schema = SchemaMetadata(
+        dialect="sqlite",
+        tables=[TableSchema(name="t", columns=[ColumnSchema(name="id", data_type="INTEGER")])],
+        allowed_tables=["t"],
+        allowed_columns={"t": ["id"]},
+    )
+    raw = "SQL:\n```sql\nSELECT id FROM t;\n```\n以上是查询。"
+    llm = StubLLMAdapter(responses=[raw])
+
+    def _schema(ctx: QueryContext) -> StageResult:
+        ctx.schema_metadata = schema
+        return StageResult(stage=StageName.SCHEMA_PROVIDER, status=StageStatus.SUCCESS)
+
+    def _val(ctx: QueryContext) -> StageResult:
+        ctx.validated_sql = ctx.candidate_sql
+        return StageResult(stage=StageName.SQL_VALIDATOR, status=StageStatus.SUCCESS)
+
+    def _exec(ctx: QueryContext) -> StageResult:
+        ctx.execution_result = ExecutionResult(
+            columns=["id"], column_types={"id": "INTEGER"}, rows=[{"id": 1}], row_count=1
+        )
+        return StageResult(stage=StageName.QUERY_EXECUTOR, status=StageStatus.SUCCESS)
+
+    def _pres(ctx: QueryContext) -> StageResult:
+        ctx.presentation = PresentationResult(
+            columns=["id"], column_types={"id": "INTEGER"}, rows=[{"id": 1}], row_count=1,
+            recommended_chart=ChartType.TABLE,
+        )
+        return StageResult(stage=StageName.RESULT_PRESENTER, status=StageStatus.SUCCESS)
+
+    orchestrator = PipelineOrchestrator(
+        schema_provider=StubStage(StageName.SCHEMA_PROVIDER, handler=_schema),
+        sql_generator=SQLGenerator(llm),
+        sql_validator=StubStage(StageName.SQL_VALIDATOR, handler=_val),
+        query_executor=StubStage(StageName.QUERY_EXECUTOR, handler=_exec),
+        result_presenter=StubStage(StageName.RESULT_PRESENTER, handler=_pres),
+    )
+    response = orchestrator.run(QueryRequest(question="列出 t 的 id"))
+    assert response.status == PipelineStatus.SUCCESS
+    generator_event = next(event for event in response.trace if event.stage == StageName.SQL_GENERATOR)
+    assert generator_event.metadata["raw_output"] == raw
+    assert generator_event.metadata["provider"] == "stub"
+    assert generator_event.metadata["model"] == "stub-llm-v1"

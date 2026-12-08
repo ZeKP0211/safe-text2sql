@@ -186,6 +186,15 @@ class SQLGenerator(BaseStage):
                 status=StageStatus.FAILED,
                 output_summary="Failed: empty or unextractable LLM SQL output",
                 error=err,
+                metadata={
+                    "provider": llm_response.provider,
+                    "model": llm_response.model,
+                    "latency_ms": llm_response.latency_ms,
+                    "total_tokens": llm_response.usage.total_tokens,
+                    "prompt_version": PROMPT_VERSION,
+                    # Keep the unprocessed model reply even when no SQL can be extracted.
+                    "raw_output": llm_response.content,
+                },
             )
 
         context.candidate_sql = extracted_sql
@@ -201,6 +210,7 @@ class SQLGenerator(BaseStage):
                 "latency_ms": llm_response.latency_ms,
                 "total_tokens": llm_response.usage.total_tokens,
                 "prompt_version": PROMPT_VERSION,
+                "raw_output": llm_response.content,
             },
         )
 

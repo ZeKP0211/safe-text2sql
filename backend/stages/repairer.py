@@ -221,6 +221,16 @@ class SQLRepairer(BaseStage):
                 status=StageStatus.FAILED,
                 output_summary=f"Failed: model declined/empty repair output ({original_code.value})",
                 error=err,
+                metadata={
+                    "provider": llm_response.provider,
+                    "model": llm_response.model,
+                    "latency_ms": llm_response.latency_ms,
+                    "total_tokens": llm_response.usage.total_tokens,
+                    "prompt_version": PROMPT_VERSION,
+                    "attempt": context.repair_count + 1,
+                    # Keep the unprocessed model reply even when it declines to repair.
+                    "raw_output": llm_response.content,
+                },
             )
 
         context.candidate_sql = repaired_sql
@@ -237,6 +247,7 @@ class SQLRepairer(BaseStage):
                 "total_tokens": llm_response.usage.total_tokens,
                 "prompt_version": PROMPT_VERSION,
                 "attempt": context.repair_count + 1,
+                "raw_output": llm_response.content,
             },
         )
 

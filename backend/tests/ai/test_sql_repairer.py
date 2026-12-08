@@ -177,3 +177,33 @@ def test_sql_repairer_preserves_repairable_code_when_model_gives_no_sql(
     assert res.error.code == ErrorCode.UNKNOWN_COLUMN
     assert res.error.stage == StageName.SQL_REPAIRER.value
     assert ctx.validated_sql == "SHOULD_BE_CLEARED"
+
+
+def test_sql_repairer_records_unprocessed_raw_output_on_success_and_decline() -> None:
+    """Repairer raw_output must survive both a usable SQL reply and a model refusal."""
+    raw_success = "修复如下：\n```sql\nSELECT SUM(total_amount) FROM orders;\n```"
+    repairer = SQLRepairer(StubLLMAdapter(responses=[raw_success]))
+    ctx = _make_context_with_error(
+        question="统计订单金额",
+        failed_sql="SELECT SUM(order_amount) FROM orders;",
+        error_code=ErrorCode.UNKNOWN_COLUMN,
+        error_message="未知字段 order_amount",
+    )
+    res = repairer.run(ctx)
+    assert res.status == StageStatus.SUCCESS
+    assert res.metadata["raw_output"] == raw_success
+    assert res.metadata["provider"] == "stub"
+    assert res.metadata["model"] == "stub-llm-v1"
+    assert res.metadata["attempt"] == 1
+
+    refused = SQLRepairer(StubLLMAdapter(responses=["UNREPAIRABLE"])).run(
+        _make_context_with_error(
+            question="统计订单金额",
+            failed_sql="SELECT SUM(order_amount) FROM orders;",
+            error_code=ErrorCode.UNKNOWN_COLUMN,
+            error_message="未知字段 order_amount",
+        )
+    )
+    assert refused.status == StageStatus.FAILED
+    assert refused.metadata["raw_output"] == "UNREPAIRABLE"
+    assert refused.metadata["attempt"] == 1
