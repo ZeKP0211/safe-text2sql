@@ -6,7 +6,7 @@ import sqlite3
 from pathlib import Path
 
 from backend.adapters.history import SqliteHistoryStore
-from backend.contracts import PipelineStatus, QueryRequest, QueryResponse
+from backend.contracts import PipelineStatus, QueryRequest, QueryResponse, StageName
 from backend.stubs import StubPipelineOrchestrator
 
 
@@ -50,6 +50,11 @@ def test_get_returns_full_response_snapshot(tmp_path: Path) -> None:
     assert detail.response.data is not None
     assert detail.response.data.columns == response.data.columns  # type: ignore[union-attr]
     assert detail.response.data.rows == response.data.rows  # type: ignore[union-attr]
+    # The C workbench re-reads model raw text from history snapshots.
+    original_event = next(ev for ev in response.trace if ev.stage == StageName.SQL_GENERATOR)
+    restored_event = next(ev for ev in detail.response.trace if ev.stage == StageName.SQL_GENERATOR)
+    assert restored_event.metadata["raw_output"] == original_event.metadata["raw_output"]
+    assert isinstance(restored_event.metadata["raw_output"], str)
     assert store.get("does-not-exist") is None
 
 

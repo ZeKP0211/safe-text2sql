@@ -92,7 +92,7 @@
 | `risk_warning_codes` | 执行 | string[] | 暂未展示 |
 | `row_count` / `truncated` | 呈现 | number / boolean | 暂未展示 |
 
-`raw_output` 由 `generator.py` / `repairer.py` 写入 `StageResult.metadata`，经编排层原样进入 `trace[]`，因此：失败分支也必须写入（失败时原文是唯一证据）；值不加工（保留围栏与解释文字）；前端只读不改，按文本节点渲染，不做 HTML 解析。
+`raw_output` 由 `generator.py` / `repairer.py` 写入 `StageResult.metadata`，经编排层原样进入 `trace[]`，因此：只要模型返回了文本，成功和失败分支都必须写入（失败时原文是唯一证据）；网络/适配器异常没有返回文本时省略，前端显示「本次未采集」。值不加工（保留围栏与解释文字）；前端只读不改，按文本节点渲染，不做 HTML 解析。
 
 ## 6. UI 区块 → 字段反向索引
 
@@ -111,7 +111,7 @@
 ## 7. 合流当天核对步骤
 
 - [ ] `GET /health` 返回 `use_mock_pipeline=false`
-- [ ] `POST /api/query` 返回 200（当前非 Mock 分支会 501，见 [bootstrap.py](../../backend/bootstrap.py#L51-L61)）
+- [ ] `POST /api/query` 返回 200（非 Mock 模式需配置 `OPENAI_API_KEY` / `LLM_MODEL` / `DB_PATH`；若返回 501 说明 composition root 未装配）
 - [ ] 普通查询：`success`、有 `data`、列序与 SQL 一致
 - [ ] JOIN 查询：多表结果正常、无重复列名导致的覆盖
 - [ ] 聚合查询：数值列在表格中右对齐前的原始值可读（前端不做本地化）
