@@ -53,9 +53,9 @@ export function executeQuery(
   });
 }
 
-/** C30：拉取持久化历史列表（摘要）。 */
-export function fetchHistory(limit = 20): Promise<HistoryListResponse> {
-  return requestJson<HistoryListResponse>(`/api/history?limit=${limit}`);
+/** C30：拉取持久化历史列表（摘要）；`offset` 用于「加载更多」。 */
+export function fetchHistory(limit = 20, offset = 0): Promise<HistoryListResponse> {
+  return requestJson<HistoryListResponse>(`/api/history?limit=${limit}&offset=${offset}`);
 }
 
 /** C30：按 id 取完整快照，用于回看而不重新执行。 */

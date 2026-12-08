@@ -4,7 +4,7 @@
 
 - 冻结契约：[models.py](../../backend/contracts/models.py)、[errors.py](../../backend/contracts/errors.py)
 - Mock 样例：[api_mock.json](../api_mock.json)
-- 前端消费点：[ResultSection.tsx](../../frontend/src/components/ResultSection.tsx)、[ErrorAlert.tsx](../../frontend/src/components/ErrorAlert.tsx)、[Warnings.tsx](../../frontend/src/components/Warnings.tsx)、[ResultViewer.tsx](../../frontend/src/components/ResultViewer.tsx)、[ResultTable.tsx](../../frontend/src/components/ResultTable.tsx)、[TraceTimeline.tsx](../../frontend/src/components/TraceTimeline.tsx)、[SqlPanel.tsx](../../frontend/src/components/SqlPanel.tsx)
+- 前端消费点：[ResultSection.tsx](../../frontend/src/components/ResultSection.tsx)、[ErrorAlert.tsx](../../frontend/src/components/ErrorAlert.tsx)、[Warnings.tsx](../../frontend/src/components/Warnings.tsx)、[ResultViewer.tsx](../../frontend/src/components/ResultViewer.tsx)、[ResultTable.tsx](../../frontend/src/components/ResultTable.tsx)、[PipelineFlow.tsx](../../frontend/src/components/PipelineFlow.tsx)、[SqlPanel.tsx](../../frontend/src/components/SqlPanel.tsx)
 
 用法：C24 接入真实管道后，逐行核对「前端假设」是否成立；任何一行不成立，先判断是前端改还是后端改，不要静默兜底。
 
@@ -30,11 +30,11 @@
 | `data` | `ResultViewer` | 是 | 仅 `success` 非空；`blocked` / `failed` 必须为 null |
 | `error` | `ErrorAlert` | 是 | `blocked` / `failed` 必有；`success` 应为 null |
 | `risk_warnings` | `Warnings` | 否（可为空数组） | 空数组时前端整行隐藏 |
-| `repair_count` | 结果区 Tag「修复 N 次」 | 否 | 应等于 `repair_history.length` |
-| `repair_history` | `TraceTimeline` 折叠面板 | 否（可为空数组） | `attempt` 从 1 递增；失败 SQL 与修复 SQL 都要有 |
-| `total_duration_ms` | 结果区 Tag「耗时 N ms」 | 否 | float；真实值可能 <1 ms |
+| `repair_count` | 结果区概览「修复 N 次」 | 否 | 应等于 `repair_history.length` |
+| `repair_history` | `PipelineFlow` 折叠区 | 否（可为空数组） | `attempt` 从 1 递增；失败 SQL 与修复 SQL 都要有 |
+| `total_duration_ms` | 结果区概览「耗时 N ms」 | 否 | float；真实值可能 <1 ms |
 | `token_usage` | 未展示 | 否 | 无 LLM 参与时应为 0，不得为 null |
-| `trace` | `TraceTimeline` | 否（应非空） | 按 `step_index` 升序；见第 5 节 |
+| `trace` | `PipelineFlow` 横向阶段流 | 否（应非空） | 按 `step_index` 升序；见第 5 节 |
 
 ## 3. `data`（PresentationResult）
 
@@ -73,7 +73,26 @@
 | `duration_ms` | `N ms` | float，非负 |
 | `input_summary` / `output_summary` | 12px 次要文本 | 单行摘要；过长会撑高，建议后端裁剪 |
 | `error` | 错误码 + 消息 | 阶段失败时应有 |
-| `metadata` | 未展示 | 可暂不核对 |
+| `metadata` | 阶段详情里的模型信息与原文 | 自由 dict，key 约定见 5.1 |
+
+### 5.1 `metadata` 约定（自由 dict，按 key 约定）
+
+`metadata` 在契约里是 `dict[str, Any]`，由各阶段自行填写；前端按下列 key 消费，新增 key 请同步补进这张表。
+
+| key | 出现阶段 | 类型 | 前端用途 |
+|---|---|---|---|
+| `provider` / `model` | 生成、修复 | string | 阶段详情脚注 |
+| `latency_ms` | 生成、修复 | number | 阶段详情脚注 |
+| `total_tokens` | 生成、修复 | number | 阶段详情脚注 |
+| `prompt_version` | 生成、修复 | string | 阶段详情脚注 |
+| `attempt` | 修复 | number | 与 `repair_history[].attempt` 对齐 |
+| `raw_output` | 生成、修复 | string（可选） | **模型原始返回**，详情按纯文本展示；缺失时显示「本次未采集」 |
+| `dialect` / `allowed_tables` | Schema 加载 | string / string[] | 暂未展示 |
+| `referenced_tables` | 校验 | string[] | 暂未展示 |
+| `risk_warning_codes` | 执行 | string[] | 暂未展示 |
+| `row_count` / `truncated` | 呈现 | number / boolean | 暂未展示 |
+
+`raw_output` 由 `generator.py` / `repairer.py` 写入 `StageResult.metadata`，经编排层原样进入 `trace[]`，因此：失败分支也必须写入（失败时原文是唯一证据）；值不加工（保留围栏与解释文字）；前端只读不改，按文本节点渲染，不做 HTML 解析。
 
 ## 6. UI 区块 → 字段反向索引
 
@@ -86,7 +105,7 @@
 | SQL 面板 | `sql`、`status`（blocked 时红色） |
 | 结果视图 | `data.columns/rows/row_count/truncated/chart_config` |
 | 推荐展示文案 | `data.chart_config.chart_type/reason` |
-| 执行轨迹 | `trace[]`、`repair_history[]` |
+| 执行轨迹 | `trace[]`（含 `metadata.raw_output`）、`repair_history[]` |
 | 查询历史 | `GET /api/history` 摘要（`id`/`question`/`status`/`created_at`）+ `GET /api/history/{id}` 完整快照；接口不可用时降级为本地状态 |
 
 ## 7. 合流当天核对步骤

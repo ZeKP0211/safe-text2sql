@@ -1,22 +1,34 @@
-import { Button, Input, Space, Tooltip, Typography } from "antd";
+import type { KeyboardEvent } from "react";
+import { Button, Input, Tooltip, Typography } from "antd";
+import { IconSearch } from "./icons";
 import type { ExampleItem } from "../lib/exampleQuestions";
 import type { MockScenarioName } from "../types/api";
+import type { QueryMode } from "../types/ui";
 
 interface QueryComposerProps {
   question: string;
   selectedScenario: MockScenarioName | null;
   examples: ExampleItem[];
+  mode: QueryMode;
   loading: boolean;
   onQuestionChange: (value: string) => void;
   onExampleSelect: (item: ExampleItem) => void;
   onSubmit: () => void;
 }
 
-/** 问题输入区：示例问题填充、问题文本框、提交按钮。 */
+/**
+ * 提问区：文本框 + 示例 + 提交。
+ *
+ * - `Ctrl / ⌘ + Enter` 提交，避免长问题必须去点按钮；
+ * - 示例与提交按钮同排，省一行高度，把纵向空间留给结果；
+ * - Mock 模式下示例绑定固定场景（会随请求发送 `mock_scenario`），真实模式下只当普通例句，
+ *   两种模式的文案分开，避免用户以为按钮是「安全开关」。
+ */
 export function QueryComposer({
   question,
   selectedScenario,
   examples,
+  mode,
   loading,
   onQuestionChange,
   onExampleSelect,
@@ -24,35 +36,84 @@ export function QueryComposer({
 }: QueryComposerProps) {
   const canSubmit = !loading && question.trim().length > 0;
 
-  return (
-    <Space direction="vertical" size="middle" style={{ width: "100%" }}>
-      <Space wrap size={[8, 8]}>
-        <Typography.Text type="secondary">示例问题：</Typography.Text>
-        {examples.map((item) => (
-          <Tooltip key={item.key} title={item.question}>
-            <Button
-              size="small"
-              type={item.scenario !== null && selectedScenario === item.scenario ? "primary" : "default"}
-              onClick={() => onExampleSelect(item)}
-            >
-              {item.label}
-            </Button>
-          </Tooltip>
-        ))}
-      </Space>
+  const handleKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
+    if ((event.metaKey || event.ctrlKey) && event.key === "Enter") {
+      event.preventDefault();
+      if (canSubmit) onSubmit();
+    }
+  };
 
+  return (
+    <div>
       <Input.TextArea
         value={question}
         onChange={(event) => onQuestionChange(event.target.value)}
-        placeholder="用自然语言描述你想查询的数据，例如：列出研发部所有员工的姓名、职位和入职日期"
-        autoSize={{ minRows: 3, maxRows: 6 }}
+        onKeyDown={handleKeyDown}
+        placeholder="用一句话描述想查的数据，例如：列出研发部所有员工的姓名、职位和入职日期"
+        autoSize={{ minRows: 3, maxRows: 8 }}
         maxLength={1000}
-        showCount
+        autoFocus
       />
 
-      <Button type="primary" loading={loading} disabled={!canSubmit} onClick={onSubmit}>
-        {loading ? "查询中…" : "查询"}
-      </Button>
-    </Space>
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          gap: 12,
+          marginTop: 12,
+          flexWrap: "wrap",
+        }}
+      >
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: 8,
+            flex: 1,
+            minWidth: 200,
+            flexWrap: "wrap",
+          }}
+        >
+          {examples.length > 0 ? (
+            <>
+              <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+                {mode === "mock" ? "演示场景" : "示例"}
+              </Typography.Text>
+              {examples.map((item) => (
+                <Tooltip key={item.key} title={item.question}>
+                  <Button
+                    size="small"
+                    type={
+                      item.scenario !== null && selectedScenario === item.scenario
+                        ? "primary"
+                        : "default"
+                    }
+                    onClick={() => onExampleSelect(item)}
+                    style={{ borderRadius: 999, paddingInline: 12 }}
+                  >
+                    {item.label}
+                  </Button>
+                </Tooltip>
+              ))}
+            </>
+          ) : null}
+        </div>
+
+        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+          <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+            Ctrl / ⌘ + Enter
+          </Typography.Text>
+          <Button
+            type="primary"
+            icon={<IconSearch size={15} />}
+            loading={loading}
+            disabled={!canSubmit}
+            onClick={onSubmit}
+          >
+            {loading ? "查询中" : "查询"}
+          </Button>
+        </div>
+      </div>
+    </div>
   );
 }

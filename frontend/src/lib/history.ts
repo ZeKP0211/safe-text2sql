@@ -22,7 +22,8 @@ export function mergeHistory(
 /**
  * 服务端历史摘要 → 列表行。
  *
- * 服务端条目一定带完整快照（连越权/失败的记录也存了当时的响应），所以可以回看。
+ * 服务端条目一定带完整快照（连越权/失败的记录也存了当时的响应），所以可以回看；
+ * 摘要里的行数、耗时、修复次数、错误码全部带过来，历史行才能一眼看出「当时发生了什么」。
  */
 export function toHistoryRow(remote: HistoryListItem): HistoryRow {
   return {
@@ -33,6 +34,10 @@ export function toHistoryRow(remote: HistoryListItem): HistoryRow {
     at: Date.parse(remote.created_at),
     source: "server",
     canView: true,
+    rowCount: remote.row_count,
+    durationMs: remote.duration_ms,
+    repairCount: remote.repair_count,
+    errorCode: remote.error_code,
   };
 }
 
@@ -46,5 +51,9 @@ export function toHistoryRowFromMemory(entry: QueryHistoryEntry): HistoryRow {
     at: entry.timestamp,
     source: "memory",
     canView: false,
+    rowCount: null,
+    durationMs: null,
+    repairCount: null,
+    errorCode: null,
   };
 }
