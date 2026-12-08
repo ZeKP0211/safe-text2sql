@@ -154,6 +154,13 @@ class StubPipelineOrchestrator(BasePipelineOrchestrator):
                     duration_ms=221.5,
                     input_summary=request.question,
                     output_summary=sql,
+                    metadata={
+                        "provider": "mock",
+                        "model": "mock-llm",
+                        "latency_ms": 221.5,
+                        "prompt_version": "mock",
+                        "raw_output": sql,
+                    },
                 ),
                 TraceEvent(
                     trace_id=trace_id,
@@ -276,6 +283,13 @@ class StubPipelineOrchestrator(BasePipelineOrchestrator):
                     duration_ms=256.0,
                     input_summary=request.question,
                     output_summary=sql,
+                    metadata={
+                        "provider": "mock",
+                        "model": "mock-llm",
+                        "latency_ms": 256.0,
+                        "prompt_version": "mock",
+                        "raw_output": sql,
+                    },
                 ),
                 TraceEvent(
                     trace_id=trace_id,
@@ -365,6 +379,13 @@ class StubPipelineOrchestrator(BasePipelineOrchestrator):
                     duration_ms=199.4,
                     input_summary=request.question,
                     output_summary=blocked_sql,
+                    metadata={
+                        "provider": "mock",
+                        "model": "mock-llm",
+                        "latency_ms": 199.4,
+                        "prompt_version": "mock",
+                        "raw_output": blocked_sql,
+                    },
                 ),
                 TraceEvent(
                     trace_id=trace_id,
@@ -501,6 +522,13 @@ class StubPipelineOrchestrator(BasePipelineOrchestrator):
                     duration_ms=230.2,
                     input_summary=request.question,
                     output_summary=sql_attempt_0,
+                    metadata={
+                        "provider": "mock",
+                        "model": "mock-llm",
+                        "latency_ms": 230.2,
+                        "prompt_version": "mock",
+                        "raw_output": sql_attempt_0,
+                    },
                 ),
                 TraceEvent(
                     trace_id=trace_id,
@@ -524,6 +552,14 @@ class StubPipelineOrchestrator(BasePipelineOrchestrator):
                     duration_ms=218.5,
                     input_summary="attempt=1, error=UNKNOWN_COLUMN",
                     output_summary=sql_attempt_1,
+                    metadata={
+                        "provider": "mock",
+                        "model": "mock-llm",
+                        "latency_ms": 218.5,
+                        "prompt_version": "sqlrepair.v1",
+                        "attempt": 1,
+                        "raw_output": sql_attempt_1,
+                    },
                 ),
                 TraceEvent(
                     trace_id=trace_id,
@@ -558,6 +594,14 @@ class StubPipelineOrchestrator(BasePipelineOrchestrator):
                     duration_ms=255.8,
                     input_summary="attempt=2, error=DIALECT_INCOMPATIBLE",
                     output_summary=sql_final,
+                    metadata={
+                        "provider": "mock",
+                        "model": "mock-llm",
+                        "latency_ms": 255.8,
+                        "prompt_version": "sqlrepair.v1",
+                        "attempt": 2,
+                        "raw_output": sql_final,
+                    },
                 ),
                 TraceEvent(
                     trace_id=trace_id,
