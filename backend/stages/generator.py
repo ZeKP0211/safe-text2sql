@@ -41,6 +41,12 @@ _SQL_STARTER_RE = re.compile(
     re.IGNORECASE | re.DOTALL,
 )
 
+NON_SQL_SENTINEL = "NOT_A_SQL_QUERY"
+_NON_SQL_SENTINEL_RE = re.compile(
+    r"^\s*(?:```[a-z]*\s*)?(?:NOT_A_SQL_QUERY|\[NOT_A_SQL_QUERY\])(?:\s*[:：\-]\s*.*?)?(?:\s*```)?\s*$",
+    re.IGNORECASE | re.DOTALL,
+)
+
 _SQLITE_DIALECT_RULES = (
     "- Target dialect is SQLite.\n"
     "- Use SQLite date/time functions such as `strftime('%Y-%m', col)` or `substr(col, 1, 7)`; "
@@ -65,7 +71,8 @@ Rules:
 - Never reference tables or columns outside the Schema.
 - Never use `SELECT *` on tables that may have hidden columns; list explicit column names.
 - Never generate write, DDL, PRAGMA, ATTACH, or multi-statement SQL.
-{dialect_rules}- Return ONLY the raw SQL statement without explanation or surrounding prose."""
+- If the user's input is casual chat, greetings, general knowledge, or otherwise unrelated to querying the provided database (and does NOT request database modification, DDL, or restricted schema access), output ONLY `NOT_A_SQL_QUERY` without any SQL or explanation.
+{dialect_rules}- Return ONLY the raw SQL statement (or `NOT_A_SQL_QUERY` when unrelated) without explanation or surrounding prose."""
 
 USER_PROMPT_TEMPLATE = """Database Schema:
 {schema_text}
@@ -75,7 +82,7 @@ User Question:
 
 SQL:"""
 
-PROMPT_VERSION = "sqlgen.v2"
+PROMPT_VERSION = "sqlgen.v3"
 
 
 class SQLGenerator(BaseStage):
@@ -166,6 +173,36 @@ class SQLGenerator(BaseStage):
             )
 
         context.token_usage = context.token_usage.add(llm_response.usage)
+
+        if self.is_non_sql_intent(llm_response.content):
+            err = StructuredError(
+                code=ErrorCode.VALIDATION_ERROR,
+                message="当前输入语句与 SQL 查询无关，请输入与业务数据查询相关的问题。",
+                stage=self.name.value,
+                details={
+                    "reason": "non_sql_query",
+                    "sentinel": NON_SQL_SENTINEL,
+                },
+            )
+            context.candidate_sql = None
+            context.validated_sql = None
+            context.last_error = err
+            return StageResult(
+                stage=self.name,
+                status=StageStatus.FAILED,
+                output_summary=f"Rejected: non-SQL input ({NON_SQL_SENTINEL})",
+                error=err,
+                metadata={
+                    "provider": llm_response.provider,
+                    "model": llm_response.model,
+                    "latency_ms": llm_response.latency_ms,
+                    "total_tokens": llm_response.usage.total_tokens,
+                    "prompt_version": PROMPT_VERSION,
+                    "intent": "non_sql_query",
+                    "raw_output": llm_response.content,
+                },
+            )
+
         extracted_sql = self.extract_sql(llm_response.content)
 
         if not extracted_sql:
@@ -213,6 +250,17 @@ class SQLGenerator(BaseStage):
                 "raw_output": llm_response.content,
             },
         )
+
+    @staticmethod
+    def is_non_sql_intent(raw_text: str) -> bool:
+        """Return True when the LLM emits the dedicated NON_SQL_SENTINEL marker."""
+        if not raw_text or not raw_text.strip():
+            return False
+        text = raw_text.strip()
+        if _NON_SQL_SENTINEL_RE.match(text):
+            return True
+        first_line = text.splitlines()[0].strip().strip("`").strip()
+        return first_line.upper() == NON_SQL_SENTINEL
 
     @staticmethod
     def extract_sql(raw_text: str) -> str:

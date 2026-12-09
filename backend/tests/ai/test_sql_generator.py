@@ -192,3 +192,44 @@ def test_sql_generator_records_unprocessed_raw_output_on_success_and_failure() -
     assert failed.status == StageStatus.FAILED
     assert failed.metadata["raw_output"] == raw_failure
     assert failed.metadata["provider"] == "stub"
+
+
+@pytest.mark.parametrize(
+    ("raw_output", "expected"),
+    [
+        ("NOT_A_SQL_QUERY", True),
+        ("  not_a_sql_query  ", True),
+        ("```\nNOT_A_SQL_QUERY\n```", True),
+        ("NOT_A_SQL_QUERY: casual greeting", True),
+        ("SELECT id, name FROM categories;", False),
+        ("", False),
+        ("抱歉，我无法生成 SQL。", False),
+    ],
+)
+def test_sql_generator_detects_non_sql_sentinel(raw_output: str, expected: bool) -> None:
+    assert SQLGenerator.is_non_sql_intent(raw_output) is expected
+
+
+def test_sql_generator_returns_clear_error_for_non_sql_input() -> None:
+    schema = _load_ecommerce_schema()
+    llm = StubLLMAdapter(responses=["NOT_A_SQL_QUERY"])
+    generator = SQLGenerator(llm)
+    ctx = QueryContext(
+        request=QueryRequest(question="今天天气怎么样？"),
+        schema_metadata=schema,
+    )
+
+    res = generator.run(ctx)
+
+    assert "NOT_A_SQL_QUERY" in llm.calls[0]["system_prompt"]
+    assert res.status == StageStatus.FAILED
+    assert ctx.candidate_sql is None
+    assert ctx.validated_sql is None
+    assert res.error is not None
+    assert res.error.code == ErrorCode.VALIDATION_ERROR
+    assert res.error.is_repairable is False
+    assert "与 SQL 查询无关" in res.error.message
+    assert res.error.details["reason"] == "non_sql_query"
+    assert res.error.details["sentinel"] == "NOT_A_SQL_QUERY"
+    assert res.metadata["raw_output"] == "NOT_A_SQL_QUERY"
+    assert res.metadata["intent"] == "non_sql_query"

@@ -348,7 +348,13 @@ function StatusStrip({
   const { token } = theme.useToken();
   const { message } = AntdApp.useApp();
   const data = response.data ?? null;
-  const meta = STATUS_META[response.status];
+  const isNonSql =
+    response.status === "failed" &&
+    response.error?.code === "VALIDATION_ERROR" &&
+    response.error?.details?.reason === "non_sql_query";
+  const meta = isNonSql
+    ? { badge: "default" as BadgeStatus, label: "与 SQL 查询无关" }
+    : STATUS_META[response.status];
 
   const metrics: Array<{ label: string; value: string }> = [];
   if (data) metrics.push({ label: "行数", value: formatCount(data.rows.length) });
@@ -372,7 +378,7 @@ function StatusStrip({
     });
   };
 
-  const showRetry = onRetry !== undefined && response.status !== "blocked";
+  const showRetry = onRetry !== undefined && response.status !== "blocked" && !isNonSql;
 
   return (
     <div
