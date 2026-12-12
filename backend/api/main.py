@@ -75,6 +75,10 @@ def _auto_should_escalate(
         return True, "弱模型未返回结果集"
 
     rows = data.row_count
+    if "人均" in request.question:
+        weak_sql = (response.sql or "").upper()
+        if "EMPLOYEES" in weak_sql and "SALES_RECORDS" in weak_sql:
+            return True, "人均指标存在 JOIN 放大风险"
     group = expected_group_count(settings, request.question)
     if group is not None:
         label, expected = group
