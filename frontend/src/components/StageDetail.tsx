@@ -1,6 +1,6 @@
 import { Tag, theme, Typography } from "antd";
 import { formatDuration } from "../lib/format";
-import { STAGE_LABELS, STATUS_LABELS } from "../lib/trace";
+import { expectsModelCall, STAGE_LABELS, STATUS_LABELS } from "../lib/trace";
 import { ErrorAlert } from "./ErrorAlert";
 import { RawOutputBlock } from "./RawOutputBlock";
 import { SqlPanel } from "./SqlPanel";
@@ -72,7 +72,7 @@ export function StageDetail({ event, repair }: StageDetailProps) {
         </div>
       ) : null}
 
-      <RawOutputBlock event={event} />
+      {expectsModelCall(event.stage) ? <RawOutputBlock event={event} /> : null}
     </div>
   );
 }

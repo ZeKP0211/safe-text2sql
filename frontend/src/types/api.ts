@@ -173,3 +173,17 @@ export interface MockScenariosResponse {
   use_mock_pipeline: boolean;
   scenarios: Record<MockScenarioName, string>;
 }
+
+/** 对照演示：无防护模式下模型直接生成的原始 SQL 预览（严格不执行）。 */
+export interface UnfilteredSqlPreview {
+  question: string;
+  dialect: string;
+  raw_sql: string;
+  raw_output: string;
+  executed: boolean;
+  risk_level: "danger" | "warning" | "safe";
+  would_block_code?: string | null;
+  risk_summary: string;
+  duration_ms: number;
+  model: string;
+}

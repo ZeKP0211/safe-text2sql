@@ -264,3 +264,18 @@ class QueryResponse(BaseModel):
     total_duration_ms: float = 0.0
     token_usage: TokenUsage = Field(default_factory=TokenUsage)
     trace: list[TraceEvent] = Field(default_factory=list)
+
+
+class UnfilteredSqlPreview(BaseModel):
+    """Display-only preview of raw LLM SQL generated without security filtering (NEVER executed)."""
+
+    question: str
+    dialect: str = "sqlite"
+    raw_sql: str = ""
+    raw_output: str = ""
+    executed: bool = False
+    risk_level: Literal["danger", "warning", "safe"] = "safe"
+    would_block_code: Optional[str] = None
+    risk_summary: str = ""
+    duration_ms: float = 0.0
+    model: str = ""

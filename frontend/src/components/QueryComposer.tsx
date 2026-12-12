@@ -1,5 +1,5 @@
 import type { KeyboardEvent } from "react";
-import { Button, Input, Tooltip, Typography } from "antd";
+import { Button, Input, Switch, Tooltip, Typography } from "antd";
 import { IconSearch } from "./icons";
 import type { ExampleItem } from "../lib/exampleQuestions";
 import type { MockScenarioName } from "../types/api";
@@ -11,6 +11,8 @@ interface QueryComposerProps {
   examples: ExampleItem[];
   mode: QueryMode;
   loading: boolean;
+  compareEnabled: boolean;
+  onCompareToggle: (checked: boolean) => void;
   onQuestionChange: (value: string) => void;
   onExampleSelect: (item: ExampleItem) => void;
   onSubmit: () => void;
@@ -30,6 +32,8 @@ export function QueryComposer({
   examples,
   mode,
   loading,
+  compareEnabled,
+  onCompareToggle,
   onQuestionChange,
   onExampleSelect,
   onSubmit,
@@ -99,7 +103,23 @@ export function QueryComposer({
           ) : null}
         </div>
 
-        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
+          <Tooltip title="开启后切换为无防护直连窗口，直接显示未经安全过滤的原始 SQL（仅展示不执行）">
+            <label
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 6,
+                cursor: "pointer",
+                userSelect: "none",
+              }}
+            >
+              <Switch size="small" checked={compareEnabled} onChange={onCompareToggle} />
+              <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+                无防护原始 SQL
+              </Typography.Text>
+            </label>
+          </Tooltip>
           <Typography.Text type="secondary" style={{ fontSize: 12 }}>
             Ctrl / ⌘ + Enter
           </Typography.Text>

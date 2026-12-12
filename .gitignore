@@ -38,3 +38,9 @@ docs/evaluation/policy/*.jsonl
 
 # Query history runtime database (C30; snapshots contain result rows, never commit)
 data/runtime/
+
+# Local course project report Word document and presentation (not committed)
+/Safe-Text2SQL_软件体系结构课程项目报告.docx
+/Safe-Text2SQL_课程汇报PPT.pptx
+~$*.docx
+~$*.pptx
