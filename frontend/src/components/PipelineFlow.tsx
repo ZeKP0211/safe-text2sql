@@ -1,7 +1,13 @@
 import { useEffect, useState } from "react";
-import { Space, Tag, theme, Typography } from "antd";
+import { Button, Space, Tag, theme, Typography } from "antd";
 import { formatDuration } from "../lib/format";
-import { STAGE_SHORT, repairForAttempt, sortEvents, traceKey } from "../lib/trace";
+import {
+  STAGE_SHORT,
+  STATUS_LABELS,
+  repairForAttempt,
+  sortEvents,
+  traceKey,
+} from "../lib/trace";
 import { StageDetail } from "./StageDetail";
 import type { RepairRecord, StageStatus, TraceEvent } from "../types/api";
 
@@ -29,6 +35,7 @@ export function PipelineFlow({
 }: PipelineFlowProps) {
   const { token } = theme.useToken();
   const [hoverKey, setHoverKey] = useState<string | null>(null);
+  const [showFullChain, setShowFullChain] = useState(false);
 
   useEffect(() => {
     if (!openKey) return;
@@ -52,7 +59,7 @@ export function PipelineFlow({
   };
 
   return (
-    <div>
+    <div id="pipeline-flow">
       <div
         style={{
           display: "flex",
@@ -67,10 +74,74 @@ export function PipelineFlow({
             {`${sorted.length} 步 · ${formatDuration(totalMs)}`}
           </Typography.Text>
         </Space>
-        {repairs.length > 0 ? (
-          <Tag color="processing" bordered={false}>{`修复 ${repairs.length} 次`}</Tag>
-        ) : null}
+        <Space size={8} align="center">
+          {repairs.length > 0 ? (
+            <Tag color="processing" bordered={false}>{`修复 ${repairs.length} 次`}</Tag>
+          ) : null}
+          <Button size="small" type={showFullChain ? "primary" : "default"} onClick={() => setShowFullChain((value) => !value)}>
+            {showFullChain ? "收起全链路" : "全链路检查"}
+          </Button>
+        </Space>
       </div>
+
+      {showFullChain ? (
+        <div
+          style={{
+            marginBottom: 12,
+            padding: "10px 12px",
+            borderRadius: token.borderRadius,
+            border: `1px solid ${token.colorBorderSecondary}`,
+            background: token.colorFillQuaternary,
+          }}
+        >
+          <Typography.Text strong style={{ fontSize: 13 }}>
+            全链路检查
+          </Typography.Text>
+          <div style={{ marginTop: 8, display: "flex", flexDirection: "column", gap: 6 }}>
+            {sorted.map((event) => {
+              const detail = event.error
+                ? `${event.error.code}: ${event.error.message}`
+                : event.output_summary || "—";
+              return (
+                <div
+                  key={`full-${traceKey(event)}`}
+                  style={{
+                    display: "grid",
+                    gridTemplateColumns: "92px 56px 64px minmax(0, 1fr)",
+                    alignItems: "baseline",
+                    gap: 8,
+                    fontSize: 11,
+                  }}
+                >
+                  <span style={{ fontWeight: 600 }}>
+                    {STAGE_SHORT[event.stage] ?? event.stage}
+                    {event.attempt > 0 ? ` #${event.attempt}` : ""}
+                  </span>
+                  <Tag
+                    color={event.status === "success" ? "success" : event.status === "skipped" ? "default" : "error"}
+                    bordered={false}
+                    style={{ margin: 0 }}
+                  >
+                    {STATUS_LABELS[event.status]}
+                  </Tag>
+                  <span style={{ color: token.colorTextTertiary }}>{formatDuration(event.duration_ms)}</span>
+                  <span
+                    style={{
+                      color: event.error ? token.colorError : token.colorTextSecondary,
+                      overflow: "hidden",
+                      textOverflow: "ellipsis",
+                      whiteSpace: "nowrap",
+                    }}
+                    title={detail}
+                  >
+                    {detail}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      ) : null}
 
       <div style={{ display: "flex", gap: 8, overflowX: "auto", paddingBottom: 4 }}>
         {sorted.map((event) => {
