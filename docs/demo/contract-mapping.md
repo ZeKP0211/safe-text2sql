@@ -17,6 +17,7 @@
 | `max_rows` | `1..1000`，默认 100 | 固定 `100` | 与 `settings.max_rows` 一致，超出应自行截断 |
 | `preferred_chart` | `table/bar/line/pie` 或 null | 不传（null） | C20 presenter 可忽略 |
 | `mock_scenario` | 仅 Mock 模式的场景名 | 点击示例时传场景名，否则 null | **真实编排器必须忽略该字段，而不是 422 拒绝** |
+| `model_tier` | `default` / `weak` / `strong` / `auto`，可选 | 顶部“模型”分段选择器；默认 `auto` | `weak`=DeepSeek；`strong`=Qwen4-Max + thinking；`auto` 先跑弱模型，覆盖率/形状检查失败才升级 |
 
 ## 2. 响应顶层
 
@@ -35,6 +36,8 @@
 | `total_duration_ms` | 结果区概览「耗时 N ms」 | 否 | float；真实值可能 <1 ms |
 | `token_usage` | 未展示 | 否 | 无 LLM 参与时应为 0，不得为 null |
 | `trace` | `PipelineFlow` 横向阶段流 | 否（应非空） | 按 `step_index` 升序；见第 5 节 |
+| `routed_tier` | 自动路由徽标 | 是 | 仅 `model_tier=auto` 时返回 `weak` / `strong` |
+| `route_reason` | 自动路由徽标 Tooltip | 是 | 例如“部门覆盖不完整：3/4” |
 
 ## 3. `data`（PresentationResult）
 

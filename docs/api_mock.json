@@ -558,6 +558,7 @@
         "dialect": "sqlite",
         "max_rows": 100,
         "preferred_chart": null,
+        "model_tier": "default",
         "mock_scenario": "normal_query"
       },
       "response": {
@@ -686,7 +687,9 @@
             "error": null,
             "metadata": {}
           }
-        ]
+        ],
+        "routed_tier": null,
+        "route_reason": null
       }
     },
     "chart_query": {
@@ -695,6 +698,7 @@
         "dialect": "sqlite",
         "max_rows": 100,
         "preferred_chart": null,
+        "model_tier": "default",
         "mock_scenario": "chart_query"
       },
       "response": {
@@ -859,7 +863,9 @@
             "error": null,
             "metadata": {}
           }
-        ]
+        ],
+        "routed_tier": null,
+        "route_reason": null
       }
     },
     "security_blocked": {
@@ -868,6 +874,7 @@
         "dialect": "sqlite",
         "max_rows": 100,
         "preferred_chart": null,
+        "model_tier": "default",
         "mock_scenario": "security_blocked"
       },
       "response": {
@@ -965,7 +972,9 @@
             },
             "metadata": {}
           }
-        ]
+        ],
+        "routed_tier": null,
+        "route_reason": null
       }
     },
     "repaired_success": {
@@ -974,6 +983,7 @@
         "dialect": "sqlite",
         "max_rows": 100,
         "preferred_chart": null,
+        "model_tier": "default",
         "mock_scenario": "repaired_success"
       },
       "response": {
@@ -1248,7 +1258,9 @@
             "error": null,
             "metadata": {}
           }
-        ]
+        ],
+        "routed_tier": null,
+        "route_reason": null
       }
     }
   }

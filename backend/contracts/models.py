@@ -219,6 +219,13 @@ class QueryRequest(BaseModel):
     dialect: str = "sqlite"
     max_rows: int = Field(default=100, ge=1, le=1000)
     preferred_chart: Optional[ChartType] = None
+    model_tier: Literal["default", "weak", "strong", "auto"] = Field(
+        default="default",
+        description=(
+            "Model tier for the real pipeline: default | weak | strong | auto. "
+            "auto runs weak first, then escalates to strong when coverage/shape checks fail."
+        ),
+    )
     mock_scenario: Optional[str] = Field(
         default=None,
         description=(
@@ -264,3 +271,6 @@ class QueryResponse(BaseModel):
     total_duration_ms: float = 0.0
     token_usage: TokenUsage = Field(default_factory=TokenUsage)
     trace: list[TraceEvent] = Field(default_factory=list)
+    # Set only for model_tier="auto": which tier actually answered and why.
+    routed_tier: Optional[Literal["weak", "strong"]] = None
+    route_reason: Optional[str] = None

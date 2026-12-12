@@ -7,6 +7,7 @@ import {
   Empty,
   Space,
   Spin,
+  Tag,
   theme,
   Tooltip,
   Typography,
@@ -388,6 +389,16 @@ function StatusStrip({
         <Space size={8} align="center">
           <Badge status={meta.badge} />
           <span style={{ fontWeight: 600, fontSize: 15 }}>{meta.label}</span>
+          {response.routed_tier ? (
+            <Tooltip title={response.route_reason ?? ""}>
+              <Tag
+                color={response.routed_tier === "strong" ? "blue" : "green"}
+                bordered={false}
+              >
+                {`自动路由 · ${response.routed_tier === "strong" ? "升级强模型" : "采用弱模型"}`}
+              </Tag>
+            </Tooltip>
+          ) : null}
         </Space>
 
         {metrics.map((metric) => (

@@ -11,7 +11,7 @@ import { FALLBACK_EXAMPLES, SCENARIO_LABELS } from "../lib/exampleQuestions";
 import { toHistoryRow, toHistoryRowFromMemory } from "../lib/history";
 import { SIDEBAR_WIDTH } from "../theme";
 import type { ExampleItem } from "../lib/exampleQuestions";
-import type { HistoryDetail, MockScenarioName, QueryRequest } from "../types/api";
+import type { HistoryDetail, MockScenarioName, ModelTier, QueryRequest } from "../types/api";
 import type { HistoryRow, QueryMode } from "../types/ui";
 
 interface QueryWorkbenchProps {
@@ -36,6 +36,7 @@ export function QueryWorkbench({ scenarios, mode, collapsed, twoColumn }: QueryW
   const { message } = AntdApp.useApp();
 
   const [question, setQuestion] = useState("");
+  const [modelTier, setModelTier] = useState<ModelTier>("auto");
   const [selectedScenario, setSelectedScenario] = useState<MockScenarioName | null>(null);
   const [lastPayload, setLastPayload] = useState<QueryRequest | null>(null);
   const [viewing, setViewing] = useState<ViewTarget>({ kind: "live" });
@@ -96,6 +97,7 @@ export function QueryWorkbench({ scenarios, mode, collapsed, twoColumn }: QueryW
       question: trimmed,
       dialect: "sqlite",
       max_rows: 100,
+      model_tier: modelTier,
       mock_scenario: mode === "mock" ? selectedScenario : null,
     });
   };
@@ -115,6 +117,7 @@ export function QueryWorkbench({ scenarios, mode, collapsed, twoColumn }: QueryW
         question: row.question,
         dialect: "sqlite",
         max_rows: 100,
+        model_tier: modelTier,
         mock_scenario: row.scenario,
       });
       return;
@@ -187,7 +190,9 @@ export function QueryWorkbench({ scenarios, mode, collapsed, twoColumn }: QueryW
       selectedScenario={selectedScenario}
       examples={examples}
       mode={mode}
+      modelTier={modelTier}
       loading={loading}
+      onModelTierChange={setModelTier}
       onQuestionChange={(value) => {
         setQuestion(value);
         setSelectedScenario(null);

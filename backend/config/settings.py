@@ -70,6 +70,11 @@ class AppSettings(BaseModel):
     llm_model: str = "gpt-4o-mini"
     llm_enable_thinking: Optional[bool] = None
     llm_thinking_effort: Optional[ThinkingEffort] = None
+    # Optional per-tier overrides used by QueryRequest.model_tier. Empty means "reuse
+    # llm_model"; this keeps the default single-model deployment unchanged.
+    weak_llm_model: str = ""
+    strong_llm_model: str = ""
+    strong_llm_enable_thinking: bool = True
     schema_policy_path: str = str(DEFAULT_POLICY_PATH)
     max_repair_attempts: int = 2
     max_rows: int = 100
@@ -133,6 +138,11 @@ def get_settings() -> AppSettings:
         llm_model=os.getenv("LLM_MODEL", "gpt-4o-mini"),
         llm_enable_thinking=_parse_optional_bool(os.getenv("LLM_ENABLE_THINKING")),
         llm_thinking_effort=_parse_thinking_effort(os.getenv("LLM_THINKING_EFFORT")),
+        weak_llm_model=os.getenv("WEAK_LLM_MODEL", ""),
+        strong_llm_model=os.getenv("STRONG_LLM_MODEL", ""),
+        strong_llm_enable_thinking=_parse_bool(
+            os.getenv("STRONG_LLM_ENABLE_THINKING"), default=True
+        ),
         schema_policy_path=os.getenv("SCHEMA_POLICY_PATH", str(DEFAULT_POLICY_PATH)),
         max_repair_attempts=int(os.getenv("MAX_REPAIR_ATTEMPTS", "2")),
         max_rows=int(os.getenv("MAX_ROWS", "100")),

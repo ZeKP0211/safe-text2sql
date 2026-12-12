@@ -43,6 +43,8 @@ export type ErrorCode =
   | "VALIDATION_ERROR"
   | "INTERNAL_ERROR";
 
+export type ModelTier = "default" | "weak" | "strong" | "auto";
+
 export type MockScenarioName =
   | "normal_query"
   | "chart_query"
@@ -115,6 +117,7 @@ export interface QueryRequest {
   dialect?: string;
   max_rows?: number;
   preferred_chart?: ChartType | null;
+  model_tier?: ModelTier;
   mock_scenario?: MockScenarioName | null;
 }
 
@@ -132,6 +135,9 @@ export interface QueryResponse {
   total_duration_ms: number;
   token_usage: TokenUsage;
   trace: TraceEvent[];
+  /** `模型路由=自动` 时实际采用的档位与原因；手动选择时为 null。 */
+  routed_tier?: "weak" | "strong" | null;
+  route_reason?: string | null;
 }
 
 export interface HealthResponse {

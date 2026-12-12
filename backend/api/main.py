@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import logging
 import os
+import re
 from typing import Optional
 from urllib.parse import urlparse
 
@@ -21,6 +22,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from backend.bootstrap import (
     create_history_store,
     create_orchestrator,
+    expected_group_count,
     get_mock_scenario_prompts,
 )
 from backend.config import AppSettings, get_settings
@@ -29,6 +31,7 @@ from backend.contracts import (
     BasePipelineOrchestrator,
     HistoryDetail,
     HistoryListResponse,
+    PipelineStatus,
     QueryRequest,
     QueryResponse,
 )
@@ -51,6 +54,42 @@ def _llm_endpoint_host() -> str:
         return parsed.netloc or raw
     except ValueError:
         return raw
+
+
+def _auto_should_escalate(
+    request: QueryRequest, response: QueryResponse, settings: AppSettings
+) -> tuple[bool, str]:
+    """Deterministic auto-router: reject only clear coverage/shape failures.
+
+    This is the deployable counterpart of the offline execution-shape verifier. It
+    never escalates a security block, and it only spends a strong call when the weak
+    answer is structurally incomplete for the question.
+    """
+    if response.status == PipelineStatus.BLOCKED:
+        return False, "安全拦截，不升级"
+    if response.status != PipelineStatus.SUCCESS:
+        return True, "弱模型未成功，升级重试"
+
+    data = response.data
+    if data is None:
+        return True, "弱模型未返回结果集"
+
+    rows = data.row_count
+    group = expected_group_count(settings, request.question)
+    if group is not None:
+        label, expected = group
+        if rows < expected:
+            return True, f"{label}覆盖不完整：{rows}/{expected}"
+
+    match = re.search(r"前\s*(\d+)|top\s*(\d+)", request.question, re.IGNORECASE)
+    if match:
+        expected = int(match.group(1) or match.group(2))
+        if rows < expected:
+            return True, f"Top-N 行数不足：{rows}/{expected}"
+
+    if rows == 0 and any(token in request.question for token in ("列出", "哪些", "每个", "各", "前")):
+        return True, "列表类问题返回空结果"
+    return False, "覆盖率与结果形状检查通过"
 
 
 def create_app(
@@ -94,6 +133,11 @@ def create_app(
             "db_provider": resolved_settings.db_provider,
             "llm_provider": resolved_settings.llm_provider,
             "llm_model": resolved_settings.llm_model,
+            "llm_models": {
+                "default": resolved_settings.llm_model,
+                "weak": resolved_settings.weak_llm_model or resolved_settings.llm_model,
+                "strong": resolved_settings.strong_llm_model or resolved_settings.llm_model,
+            },
             "llm_endpoint": _llm_endpoint_host(),
             "llm_key_configured": bool(os.getenv("OPENAI_API_KEY", "").strip()),
             "history_enabled": store is not None,
@@ -106,7 +150,15 @@ def create_app(
             "scenarios": get_mock_scenario_prompts(),
         }
 
-    cached_orchestrator: Optional[BasePipelineOrchestrator] = orchestrator
+    orchestrators: dict[str, BasePipelineOrchestrator] = {}
+    if orchestrator is not None:
+        orchestrators["default"] = orchestrator
+
+    def _orchestrator_for(model_tier: str) -> BasePipelineOrchestrator:
+        tier = model_tier or "default"
+        if tier not in orchestrators:
+            orchestrators[tier] = create_orchestrator(resolved_settings, model_tier=tier)
+        return orchestrators[tier]
 
     @app.get("/api/history", response_model=HistoryListResponse)
     def list_history(
@@ -136,16 +188,38 @@ def create_app(
 
     @app.post("/api/query", response_model=QueryResponse)
     def execute_query(request: QueryRequest) -> QueryResponse:
-        nonlocal cached_orchestrator
-        if cached_orchestrator is None:
-            try:
-                cached_orchestrator = create_orchestrator(resolved_settings)
-            except NotImplementedError as exc:
-                raise HTTPException(status_code=501, detail=str(exc)) from exc
-            except ValueError as exc:
-                raise HTTPException(status_code=500, detail=str(exc)) from exc
-
-        response = cached_orchestrator.run(request)
+        try:
+            if request.model_tier == "auto":
+                weak_response = _orchestrator_for("weak").run(request)
+                escalate, reason = _auto_should_escalate(
+                    request, weak_response, resolved_settings
+                )
+                if not escalate:
+                    response = weak_response.model_copy(
+                        update={"routed_tier": "weak", "route_reason": reason}
+                    )
+                else:
+                    strong_response = _orchestrator_for("strong").run(request)
+                    if (
+                        strong_response.status == PipelineStatus.SUCCESS
+                        or weak_response.status != PipelineStatus.SUCCESS
+                    ):
+                        response = strong_response.model_copy(
+                            update={"routed_tier": "strong", "route_reason": reason}
+                        )
+                    else:
+                        response = weak_response.model_copy(
+                            update={
+                                "routed_tier": "weak",
+                                "route_reason": f"{reason}；强模型失败，回退弱模型",
+                            }
+                        )
+            else:
+                response = _orchestrator_for(request.model_tier).run(request)
+        except NotImplementedError as exc:
+            raise HTTPException(status_code=501, detail=str(exc)) from exc
+        except ValueError as exc:
+            raise HTTPException(status_code=500, detail=str(exc)) from exc
 
         # Recording must never affect the query result: a full disk or a locked
         # database degrades to "this query was not archived", not a 500.

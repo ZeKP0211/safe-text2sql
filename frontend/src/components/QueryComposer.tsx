@@ -1,8 +1,8 @@
 import type { KeyboardEvent } from "react";
-import { Button, Input, Tooltip, Typography } from "antd";
+import { Button, Input, Segmented, Tooltip, Typography } from "antd";
 import { IconSearch } from "./icons";
 import type { ExampleItem } from "../lib/exampleQuestions";
-import type { MockScenarioName } from "../types/api";
+import type { MockScenarioName, ModelTier } from "../types/api";
 import type { QueryMode } from "../types/ui";
 
 interface QueryComposerProps {
@@ -10,7 +10,9 @@ interface QueryComposerProps {
   selectedScenario: MockScenarioName | null;
   examples: ExampleItem[];
   mode: QueryMode;
+  modelTier: ModelTier;
   loading: boolean;
+  onModelTierChange: (value: ModelTier) => void;
   onQuestionChange: (value: string) => void;
   onExampleSelect: (item: ExampleItem) => void;
   onSubmit: () => void;
@@ -29,7 +31,9 @@ export function QueryComposer({
   selectedScenario,
   examples,
   mode,
+  modelTier,
   loading,
+  onModelTierChange,
   onQuestionChange,
   onExampleSelect,
   onSubmit,
@@ -45,6 +49,37 @@ export function QueryComposer({
 
   return (
     <div>
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          gap: 10,
+          marginBottom: 10,
+          flexWrap: "wrap",
+        }}
+      >
+        <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+          模型
+        </Typography.Text>
+        <Segmented
+          size="small"
+          value={modelTier === "strong" ? "strong" : modelTier === "auto" ? "auto" : "weak"}
+          onChange={(value) => onModelTierChange(value as ModelTier)}
+          options={[
+            { label: "自动路由", value: "auto" },
+            { label: "弱模型 · DeepSeek", value: "weak" },
+            { label: "强模型 · Qwen4-Max", value: "strong" },
+          ]}
+        />
+        <Typography.Text type="secondary" style={{ fontSize: 11 }}>
+          {modelTier === "auto"
+            ? "先跑弱模型，覆盖率不足时自动升级强模型"
+            : modelTier === "strong"
+              ? "thinking 升级，适合复杂题"
+              : "成本优先，适合简单题"}
+        </Typography.Text>
+      </div>
+
       <Input.TextArea
         value={question}
         onChange={(event) => onQuestionChange(event.target.value)}
