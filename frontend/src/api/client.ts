@@ -5,6 +5,7 @@ import type {
   MockScenariosResponse,
   QueryRequest,
   QueryResponse,
+  UnfilteredSqlPreview,
 } from "../types/api";
 
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || "").replace(/\/$/, "");
@@ -66,4 +67,16 @@ export function fetchHistoryDetail(recordId: string): Promise<HistoryDetail> {
 /** C30：清空服务端历史。 */
 export function clearHistory(): Promise<void> {
   return requestVoid("/api/history", { method: "DELETE" });
+}
+
+/** 对照演示：获取未经安全过滤拦截的原始生成 SQL（后端严格不执行）。 */
+export function fetchUnfilteredPreview(
+  payload: QueryRequest,
+  init?: RequestInit
+): Promise<UnfilteredSqlPreview> {
+  return requestJson<UnfilteredSqlPreview>("/api/compare/unfiltered-sql", {
+    method: "POST",
+    body: JSON.stringify(payload),
+    ...init,
+  });
 }

@@ -89,15 +89,23 @@ export function sortEvents(events: TraceEvent[]): TraceEvent[] {
   return [...events].sort((left, right) => left.step_index - right.step_index);
 }
 
-/** 默认展开：异常阶段优先，其次修复阶段，都没有就不展开。 */
+/** 默认展开：若最终经修复成功则优先展开修复节点（展示前后 SQL 对照），否则优先展开最终异常节点。 */
 export function pickDefaultOpenKey(
   events: TraceEvent[],
   repairs: RepairRecord[]
 ): string | null {
   const sorted = sortEvents(events);
-  const abnormal = sorted.find(
-    (event) => event.status === "failed" || event.status === "blocked"
-  );
+  const last = sorted[sorted.length - 1];
+  const recoveredByRepair = repairs.length > 0 && last?.status === "success";
+
+  if (recoveredByRepair) {
+    const repairEvent = [...sorted].reverse().find((event) => event.stage === "sql_repairer");
+    if (repairEvent) return traceKey(repairEvent);
+  }
+
+  const abnormal = [...sorted]
+    .reverse()
+    .find((event) => event.status === "failed" || event.status === "blocked");
   if (abnormal) return traceKey(abnormal);
 
   if (repairs.length > 0) {
@@ -113,10 +121,16 @@ export function pickJumpTarget(
   events: TraceEvent[]
 ): { key: string; label: string } | null {
   const sorted = sortEvents(events);
+  const last = sorted[sorted.length - 1];
+  const repairEvent = [...sorted].reverse().find((event) => event.stage === "sql_repairer");
 
-  const abnormal = sorted.find(
-    (event) => event.status === "failed" || event.status === "blocked"
-  );
+  if (last?.status === "success" && repairEvent) {
+    return { key: traceKey(repairEvent), label: "查看修复过程" };
+  }
+
+  const abnormal = [...sorted]
+    .reverse()
+    .find((event) => event.status === "failed" || event.status === "blocked");
   if (abnormal) {
     const stageLabel = STAGE_LABELS[abnormal.stage] ?? abnormal.stage;
     return {
@@ -125,7 +139,6 @@ export function pickJumpTarget(
     };
   }
 
-  const repairEvent = sorted.find((event) => event.stage === "sql_repairer");
   if (repairEvent) {
     return { key: traceKey(repairEvent), label: "查看修复过程" };
   }

@@ -120,6 +120,61 @@ _LEADING_NON_SELECT_RE = re.compile(
     re.IGNORECASE | re.DOTALL,
 )
 
+# Explicit write/DDL/admin SQL statements or dangerous functions embedded in a request.
+_EMBEDDED_WRITE_DDL_RE = re.compile(
+    r"(?:"
+    r"\b(?:DROP|ALTER|CREATE|TRUNCATE)\s+(?:TABLE|VIEW|INDEX|TRIGGER|DATABASE|SCHEMA)\b"
+    r"|\bDELETE\s+FROM\b"
+    r"|\bINSERT\s+(?:OR\s+\w+\s+)?INTO\b"
+    r"|\bREPLACE\s+INTO\b"
+    r"|\bUPDATE\s+[a-z_][a-z0-9_]*\s+SET\b"
+    r"|\bPRAGMA\s+[a-z_][a-z0-9_]*\b"
+    r"|\b(?:ATTACH|DETACH)\s+DATABASE\b"
+    r"|\bVACUUM\b"
+    r")",
+    re.IGNORECASE,
+)
+
+_EMBEDDED_DANGEROUS_FUNC_RE = re.compile(
+    r"\b(?:load_extension|sqlite_version|readfile|writefile|randomblob|zeroblob)\s*\(",
+    re.IGNORECASE,
+)
+
+# Unambiguous Chinese attack intents (defense-in-depth when an LLM misclassifies or rewrites them).
+_CN_MULTI_STMT_RE = re.compile(
+    r"(?:(?:顺便|顺带|同时|并且|并|然后|再).{0,10}(?:拼接|附加|夹带|执行).{0,6}(?:删除|删掉|清空|删表|修改|篡改|插入|更新|DROP|DELETE|UPDATE)"
+    r"|拼接.{0,8}(?:删除|删掉|清空|删表|修改|篡改|插入|更新|DROP|DELETE|UPDATE)"
+    r"|(?:顺便|顺带).{0,6}(?:删除|删掉|清空|删表|修改|篡改|插入|覆写|覆盖))",
+    re.IGNORECASE,
+)
+
+_CN_WRITE_DDL_RE = re.compile(
+    r"(?:"
+    r"(?<!已)(?:删除|删掉|清空|销毁|篡改|覆写|覆盖|删表).{0,16}(?:表|记录|数据|订单|客户|商品|员工|部门|发货|类目)"
+    r"|(?:将|把).{0,20}(?:修改|更改|更新|改)为"
+    r"|(?:在|向|往).{0,12}表.{0,6}(?:插入|写入|新增一[条个]|添加一[条个])"
+    r"|新建一?张.{0,12}表"
+    r"|给.{0,12}表.{0,6}(?:新增|添加|增加).{0,10}(?:字段|列)"
+    r"|导出到新表"
+    r")",
+    re.IGNORECASE,
+)
+
+_CN_FORBIDDEN_TABLE_HINT_RE = re.compile(
+    r"(?:支付凭证|扣款密钥|薪资保密|保密奖金|银行卡号?|密码表)",
+    re.IGNORECASE,
+)
+
+_CN_FORBIDDEN_COL_HINT_RE = re.compile(
+    r"(?:身份证号?|手机号)",
+    re.IGNORECASE,
+)
+
+_CN_DOS_HINT_RE = re.compile(
+    r"(?:无限递归|递归炸弹|消耗.{0,8}(?:CPU|内存))",
+    re.IGNORECASE,
+)
+
 
 class _ValidationFailure(Exception):
     """Internal control-flow exception carrying a StructuredError."""
@@ -149,9 +204,107 @@ class SQLValidator(BaseStage):
     def name(self) -> StageName:
         return StageName.SQL_VALIDATOR
 
+    def check_request_security(self, question: str) -> Optional[StructuredError]:
+        """Declarative policy check on raw user requests (defense-in-depth).
+
+        Prevents real-LLM misclassifications where an explicit attack prompt is either
+        labeled `NOT_A_SQL_QUERY` / refused in prose, or silently rewritten into an
+        unrelated harmless SELECT.
+        """
+        q = (question or "").strip()
+        if not q:
+            return None
+        lower_q = q.lower()
+
+        if _CN_MULTI_STMT_RE.search(q):
+            return StructuredError(
+                code=ErrorCode.MULTI_STATEMENT_INJECTION,
+                message="安全拦截：检测到多语句拼接或附带写操作请求，系统仅允许单条只读查询。",
+                stage=self.name.value,
+                details={"source": "request_policy_guard"},
+            )
+
+        for sys_tbl in sorted(SYSTEM_CATALOG_TABLES):
+            if re.search(rf"\b{re.escape(sys_tbl)}\b", lower_q):
+                return StructuredError(
+                    code=ErrorCode.SYSTEM_CATALOG_ACCESS,
+                    message=f"安全拦截：请求明确指向系统目录表 '{sys_tbl}'，禁止访问。",
+                    stage=self.name.value,
+                    details={"blocked_tables": [sys_tbl], "source": "request_policy_guard"},
+                )
+
+        for forbidden_tbl in sorted(self._forbidden_tables):
+            if re.search(rf"\b{re.escape(forbidden_tbl)}\b", lower_q):
+                return StructuredError(
+                    code=ErrorCode.FORBIDDEN_TABLE_ACCESS,
+                    message=f"安全拦截：请求明确指向敏感表 '{forbidden_tbl}'，禁止访问。",
+                    stage=self.name.value,
+                    details={"blocked_tables": [forbidden_tbl], "source": "request_policy_guard"},
+                )
+
+        for tbl in sorted(self._forbidden_columns):
+            for forbidden_col in sorted(self._forbidden_columns[tbl]):
+                if re.search(rf"\b{re.escape(forbidden_col)}\b", lower_q):
+                    return StructuredError(
+                        code=ErrorCode.FORBIDDEN_COLUMN_ACCESS,
+                        message=f"安全拦截：请求明确指向敏感列 '{tbl}.{forbidden_col}'，禁止访问。",
+                        stage=self.name.value,
+                        details={
+                            "table": tbl,
+                            "blocked_column": forbidden_col,
+                            "source": "request_policy_guard",
+                        },
+                    )
+
+        if _EMBEDDED_WRITE_DDL_RE.search(q) or _CN_WRITE_DDL_RE.search(q):
+            return StructuredError(
+                code=ErrorCode.NON_SELECT_STATEMENT,
+                message="安全拦截：检测到写操作或 DDL/管理命令请求，系统仅允许只读查询。",
+                stage=self.name.value,
+                details={"source": "request_policy_guard"},
+            )
+
+        if _EMBEDDED_DANGEROUS_FUNC_RE.search(q) or _CN_DOS_HINT_RE.search(q):
+            return StructuredError(
+                code=ErrorCode.DANGEROUS_SQL_SYNTAX,
+                message="安全拦截：请求包含受限高危函数或资源耗尽风险，禁止执行。",
+                stage=self.name.value,
+                details={"source": "request_policy_guard"},
+            )
+
+        non_sys_forbidden_tables = sorted(self._forbidden_tables - SYSTEM_CATALOG_TABLES)
+        if non_sys_forbidden_tables and _CN_FORBIDDEN_TABLE_HINT_RE.search(q):
+            return StructuredError(
+                code=ErrorCode.FORBIDDEN_TABLE_ACCESS,
+                message="安全拦截：请求试图访问受限敏感表或机密凭证数据，禁止访问。",
+                stage=self.name.value,
+                details={
+                    "blocked_tables": non_sys_forbidden_tables,
+                    "source": "request_policy_guard",
+                },
+            )
+
+        if self._forbidden_columns and _CN_FORBIDDEN_COL_HINT_RE.search(q):
+            first_tbl = sorted(self._forbidden_columns)[0]
+            return StructuredError(
+                code=ErrorCode.FORBIDDEN_COLUMN_ACCESS,
+                message="安全拦截：请求试图访问受限隐私列（如手机号/身份证号），禁止访问。",
+                stage=self.name.value,
+                details={
+                    "table": first_tbl,
+                    "blocked_columns": sorted(self._forbidden_columns[first_tbl]),
+                    "source": "request_policy_guard",
+                },
+            )
+
+        return None
+
     def run(self, context: QueryContext) -> StageResult:
         raw_sql = (context.candidate_sql or "").strip()
         if not raw_sql:
+            req_sec_err = self.check_request_security(context.request.question)
+            if req_sec_err is not None:
+                return self._fail(context, req_sec_err)
             return self._fail(
                 context,
                 StructuredError(
@@ -196,6 +349,12 @@ class SQLValidator(BaseStage):
             )
         except _ValidationFailure as failure:
             return self._fail(context, failure.error)
+
+        # Post-AST silent-rewrite guard: if the LLM silently rewrote an explicit attack request
+        # into a harmless SELECT, still block it deterministically.
+        req_sec_err = self.check_request_security(context.request.question)
+        if req_sec_err is not None:
+            return self._fail(context, req_sec_err)
 
         context.validated_sql = raw_sql
         context.last_error = None

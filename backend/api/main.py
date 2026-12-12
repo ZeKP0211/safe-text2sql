@@ -13,7 +13,7 @@ from __future__ import annotations
 import logging
 import os
 import re
-from typing import Optional
+from typing import Callable, Optional
 from urllib.parse import urlparse
 
 from fastapi import FastAPI, HTTPException, Query, Response
@@ -22,6 +22,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from backend.bootstrap import (
     create_history_store,
     create_orchestrator,
+    create_unfiltered_previewer,
     expected_group_count,
     get_mock_scenario_prompts,
 )
@@ -34,6 +35,7 @@ from backend.contracts import (
     PipelineStatus,
     QueryRequest,
     QueryResponse,
+    UnfilteredSqlPreview,
 )
 
 DEFAULT_LLM_ENDPOINT = "https://api.openai.com/v1"
@@ -164,6 +166,8 @@ def create_app(
             orchestrators[tier] = create_orchestrator(resolved_settings, model_tier=tier)
         return orchestrators[tier]
 
+    cached_previewer: Optional[Callable[[QueryRequest], UnfilteredSqlPreview]] = None
+
     @app.get("/api/history", response_model=HistoryListResponse)
     def list_history(
         limit: int = Query(default=20, ge=1, le=100),
@@ -236,6 +240,17 @@ def create_app(
                 )
 
         return response
+
+    @app.post("/api/compare/unfiltered-sql", response_model=UnfilteredSqlPreview)
+    def compare_unfiltered_sql(request: QueryRequest) -> UnfilteredSqlPreview:
+        """Display-only unfiltered SQL preview for side-by-side comparison (NEVER executes SQL)."""
+        nonlocal cached_previewer
+        if cached_previewer is None:
+            try:
+                cached_previewer = create_unfiltered_previewer(resolved_settings)
+            except ValueError as exc:
+                raise HTTPException(status_code=500, detail=str(exc)) from exc
+        return cached_previewer(request)
 
     return app
 

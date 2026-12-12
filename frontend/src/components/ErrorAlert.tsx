@@ -55,28 +55,40 @@ interface ErrorAlertProps {
  * 错误码与所属阶段降为脚注样式——答辩时有用，日常阅读不抢注意力。
  */
 export function ErrorAlert({ error }: ErrorAlertProps) {
-  const detailLines = Object.entries(error.details)
-    .map(([key, value]) => {
-      const formatted = formatDetailValue(value);
-      if (formatted === null) return null;
-      return `${DETAIL_LABELS[key] ?? key}：${formatted}`;
-    })
-    .filter((line): line is string => line !== null)
-    .slice(0, MAX_DETAIL_LINES);
+  const isNonSql =
+    error.code === "VALIDATION_ERROR" && error.details?.reason === "non_sql_query";
+
+  const alertType = isNonSql ? "info" : ALERT_TYPES[error.category];
+  const tagColor = isNonSql ? "blue" : CATEGORY_STATUS[error.category];
+  const categoryLabel = isNonSql ? "非 SQL 查询" : CATEGORY_LABELS[error.category];
+  const categoryHint = isNonSql
+    ? "请输入与当前数据库业务数据相关的问题（如筛选、统计、排名或趋势查询）。"
+    : CATEGORY_HINTS[error.category];
+
+  const detailLines = isNonSql
+    ? []
+    : Object.entries(error.details)
+        .map(([key, value]) => {
+          const formatted = formatDetailValue(value);
+          if (formatted === null) return null;
+          return `${DETAIL_LABELS[key] ?? key}：${formatted}`;
+        })
+        .filter((line): line is string => line !== null)
+        .slice(0, MAX_DETAIL_LINES);
 
   return (
     <Alert
-      type={ALERT_TYPES[error.category]}
+      type={alertType}
       showIcon
       message={error.message}
       description={
         <Space direction="vertical" size={6} style={{ width: "100%" }}>
           <Space wrap size={[8, 6]} align="center">
-            <Tag color={CATEGORY_STATUS[error.category]} bordered={false}>
-              {CATEGORY_LABELS[error.category]}
+            <Tag color={tagColor} bordered={false}>
+              {categoryLabel}
             </Tag>
             <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-              {CATEGORY_HINTS[error.category]}
+              {categoryHint}
             </Typography.Text>
           </Space>
 

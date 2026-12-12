@@ -437,7 +437,9 @@ class SQLiteAdapter(BaseDatabaseAdapter):
             cursor.execute(f"EXPLAIN QUERY PLAN {sql}")
             return [str(row[3]) for row in cursor.fetchall()]
         except sqlite3.Error as exc:
-            raise self._translate_sqlite_error(exc, auth_state, timeout_state["timed_out"]) from exc
+            raise self._translate_sqlite_error(
+                exc, auth_state, timeout_state["timed_out"], sql=sql
+            ) from exc
         finally:
             self._cleanup_connection(conn)
 
@@ -490,7 +492,9 @@ class SQLiteAdapter(BaseDatabaseAdapter):
                 risk_warnings=[],
             )
         except sqlite3.Error as exc:
-            raise self._translate_sqlite_error(exc, auth_state, timeout_state["timed_out"]) from exc
+            raise self._translate_sqlite_error(
+                exc, auth_state, timeout_state["timed_out"], sql=sql
+            ) from exc
         finally:
             self._cleanup_connection(conn)
 
@@ -522,6 +526,8 @@ class SQLiteAdapter(BaseDatabaseAdapter):
         exc: sqlite3.Error,
         auth_state: _AuthorizerState,
         timed_out: bool,
+        *,
+        sql: str = "",
     ) -> DatabaseExecutionError:
         raw_msg = str(exc)
         lower_msg = raw_msg.lower()
@@ -590,6 +596,15 @@ class SQLiteAdapter(BaseDatabaseAdapter):
             )
 
         if "no such table:" in lower_msg:
+            if sql and re.search(r"\bPOSITION\s*\([^)]*\bIN\b", sql, re.IGNORECASE):
+                return DatabaseExecutionError(
+                    StructuredError(
+                        code=ErrorCode.DIALECT_INCOMPATIBLE,
+                        message="SQLite 方言不支持函数 'POSITION(... IN ...)'，请改用 SQLite 原生函数 INSTR()。",
+                        stage=StageName.QUERY_EXECUTOR.value,
+                        details={"dialect": "sqlite", "unsupported_function": "POSITION"},
+                    )
+                )
             tbl_match = re.search(r"no such table:\s*([^\s;]+)", raw_msg, re.IGNORECASE)
             tbl_name = tbl_match.group(1) if tbl_match else "unknown"
             return DatabaseExecutionError(

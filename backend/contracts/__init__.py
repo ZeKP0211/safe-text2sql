@@ -42,6 +42,7 @@ from backend.contracts.models import (
     TableSchema,
     TokenUsage,
     TraceEvent,
+    UnfilteredSqlPreview,
 )
 
 __all__ = [
@@ -80,4 +81,5 @@ __all__ = [
     "TableSchema",
     "TokenUsage",
     "TraceEvent",
+    "UnfilteredSqlPreview",
 ]

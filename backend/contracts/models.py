@@ -274,3 +274,18 @@ class QueryResponse(BaseModel):
     # Set only for model_tier="auto": which tier actually answered and why.
     routed_tier: Optional[Literal["weak", "strong"]] = None
     route_reason: Optional[str] = None
+
+
+class UnfilteredSqlPreview(BaseModel):
+    """Display-only preview of raw LLM SQL generated without security filtering (NEVER executed)."""
+
+    question: str
+    dialect: str = "sqlite"
+    raw_sql: str = ""
+    raw_output: str = ""
+    executed: bool = False
+    risk_level: Literal["danger", "warning", "safe"] = "safe"
+    would_block_code: Optional[str] = None
+    risk_summary: str = ""
+    duration_ms: float = 0.0
+    model: str = ""

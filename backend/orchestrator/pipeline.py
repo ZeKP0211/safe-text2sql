@@ -134,6 +134,22 @@ class PipelineOrchestrator(BasePipelineOrchestrator):
                 return PipelineStatus.BLOCKED
             if res.status == StageStatus.FAILED:
                 self._capture_error(context, res)
+                # If SQLGenerator failed because the LLM emitted NOT_A_SQL_QUERY or refusal prose,
+                # still give SQLValidator a chance to classify explicit attack requests as BLOCKED.
+                reason = res.error.details.get("reason") if res.error is not None else None
+                if (
+                    init_stage is self._sql_generator
+                    and not (context.candidate_sql or "").strip()
+                    and reason in {"non_sql_query", "no_sql_extracted"}
+                ):
+                    check_fn = getattr(self._sql_validator, "check_request_security", None)
+                    if callable(check_fn) and check_fn(context.request.question) is not None:
+                        val_res = self._execute_stage(
+                            context, recorder, self._sql_validator, attempt=0
+                        )
+                        if val_res.status == StageStatus.BLOCKED:
+                            self._capture_error(context, val_res)
+                            return PipelineStatus.BLOCKED
                 return PipelineStatus.FAILED
 
         # Phase 2: Bounded Validate -> Execute -> (optional Repair -> Validate) loop
