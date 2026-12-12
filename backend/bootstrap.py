@@ -142,6 +142,41 @@ def apply_model_tier(settings: AppSettings, model_tier: str) -> AppSettings:
 
 _GROUP_COUNT_CACHE: dict[tuple[str, str], Optional[int]] = {}
 
+_GROUP_COUNT_SQL = {
+    "部门": "SELECT COUNT(*) FROM departments",
+    "产品线": "SELECT COUNT(DISTINCT product_line) FROM sales_records",
+    "季度": "SELECT COUNT(DISTINCT quarter) FROM sales_records",
+}
+
+
+def _cached_group_count(settings: AppSettings, sql: str) -> Optional[int]:
+    key = (str(settings.db_path), sql)
+    if key not in _GROUP_COUNT_CACHE:
+        adapter = None
+        try:
+            adapter = create_database_adapter(settings)
+            result = adapter.execute_readonly(sql, max_rows=1, timeout_seconds=2.0)
+            _GROUP_COUNT_CACHE[key] = int(next(iter(result.rows[0].values()))) if result.rows else None
+        except Exception:
+            _GROUP_COUNT_CACHE[key] = None
+        finally:
+            if adapter is not None and hasattr(adapter, "close"):
+                try:
+                    adapter.close()
+                except Exception:
+                    pass
+    return _GROUP_COUNT_CACHE[key]
+
+
+def expected_group_counts(settings: AppSettings) -> dict[str, int]:
+    """All coverage expectations available in the current database (empty if unsupported)."""
+    counts: dict[str, int] = {}
+    for label, sql in _GROUP_COUNT_SQL.items():
+        count = _cached_group_count(settings, sql)
+        if count is not None:
+            counts[label] = count
+    return counts
+
 
 def expected_group_count(settings: AppSettings, question: str) -> Optional[tuple[str, int]]:
     """Resolve '每个部门/产品线/季度' expected row counts through the database adapter.
@@ -150,39 +185,14 @@ def expected_group_count(settings: AppSettings, question: str) -> Optional[tuple
     Missing tables (e.g. a BIRD demo DB) simply disable the coverage check.
     """
     rules = (
-        ("部门", ("每个部门", "各部门", "所有部门"), "SELECT COUNT(*) FROM departments"),
-        (
-            "产品线",
-            ("每个产品线", "各产品线", "所有产品线"),
-            "SELECT COUNT(DISTINCT product_line) FROM sales_records",
-        ),
-        (
-            "季度",
-            ("每个季度", "各季度", "所有季度"),
-            "SELECT COUNT(DISTINCT quarter) FROM sales_records",
-        ),
+        ("部门", ("每个部门", "各部门", "所有部门")),
+        ("产品线", ("每个产品线", "各产品线", "所有产品线")),
+        ("季度", ("每个季度", "各季度", "所有季度")),
     )
-    for label, needles, sql in rules:
+    for label, needles in rules:
         if not any(needle in question for needle in needles):
             continue
-        key = (str(settings.db_path), sql)
-        if key not in _GROUP_COUNT_CACHE:
-            adapter = None
-            try:
-                adapter = create_database_adapter(settings)
-                result = adapter.execute_readonly(sql, max_rows=1, timeout_seconds=2.0)
-                _GROUP_COUNT_CACHE[key] = (
-                    int(next(iter(result.rows[0].values()))) if result.rows else None
-                )
-            except Exception:
-                _GROUP_COUNT_CACHE[key] = None
-            finally:
-                if adapter is not None and hasattr(adapter, "close"):
-                    try:
-                        adapter.close()
-                    except Exception:
-                        pass
-        count = _GROUP_COUNT_CACHE[key]
+        count = _cached_group_count(settings, _GROUP_COUNT_SQL[label])
         if count is not None:
             return label, count
     return None

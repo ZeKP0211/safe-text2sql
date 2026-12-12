@@ -18,6 +18,7 @@ DEFAULT_DEV_FIXTURE_DB = PROJECT_ROOT / "data" / "dev_fixture.db"
 # Query history lives in a runtime-only SQLite file: `data/runtime/` is gitignored so
 # accumulated snapshots (which include result rows) never enter version control.
 DEFAULT_HISTORY_DB = PROJECT_ROOT / "data" / "runtime" / "history.db"
+DEFAULT_ROUTER_MODEL_PATH = Path(__file__).resolve().parent / "router_model.json"
 
 
 class SafetyLimits(BaseModel):
@@ -75,6 +76,9 @@ class AppSettings(BaseModel):
     weak_llm_model: str = ""
     strong_llm_model: str = ""
     strong_llm_enable_thinking: bool = True
+    # Trained demo-domain weak_wrong router; missing/corrupt file falls back to the
+    # deterministic coverage/shape guards.
+    routing_model_path: str = str(DEFAULT_ROUTER_MODEL_PATH)
     schema_policy_path: str = str(DEFAULT_POLICY_PATH)
     max_repair_attempts: int = 2
     max_rows: int = 100
@@ -143,6 +147,7 @@ def get_settings() -> AppSettings:
         strong_llm_enable_thinking=_parse_bool(
             os.getenv("STRONG_LLM_ENABLE_THINKING"), default=True
         ),
+        routing_model_path=os.getenv("ROUTING_MODEL_PATH", str(DEFAULT_ROUTER_MODEL_PATH)),
         schema_policy_path=os.getenv("SCHEMA_POLICY_PATH", str(DEFAULT_POLICY_PATH)),
         max_repair_attempts=int(os.getenv("MAX_REPAIR_ATTEMPTS", "2")),
         max_rows=int(os.getenv("MAX_ROWS", "100")),

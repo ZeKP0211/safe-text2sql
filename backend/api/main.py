@@ -24,12 +24,14 @@ from backend.bootstrap import (
     create_orchestrator,
     create_unfiltered_previewer,
     expected_group_count,
+    expected_group_counts,
     get_mock_scenario_prompts,
 )
 from backend.config import AppSettings, get_settings
 from backend.contracts import (
     BaseHistoryStore,
     BasePipelineOrchestrator,
+    ExecutionResult,
     HistoryDetail,
     HistoryListResponse,
     PipelineStatus,
@@ -37,6 +39,8 @@ from backend.contracts import (
     QueryResponse,
     UnfilteredSqlPreview,
 )
+from backend.routing.features import extract_router_features
+from backend.routing.model import RouterModel, load_router_model
 
 DEFAULT_LLM_ENDPOINT = "https://api.openai.com/v1"
 
@@ -98,6 +102,85 @@ def _auto_should_escalate(
     return False, "覆盖率与结果形状检查通过"
 
 
+_ROUTER_SIGNAL_LABELS = {
+    "guard_coverage_short": "分组覆盖率不足",
+    "guard_topn_short": "Top-N 行数不足",
+    "guard_empty_list_intent": "列表类空结果",
+    "guard_fanout": "JOIN 放大风险",
+    "res_empty": "结果为空",
+    "m_howmany": "数量意图不匹配",
+    "m_topn": "Top-N 形状不匹配",
+    "m_group": "缺少分组",
+    "m_order": "缺少排序",
+    "m_limit": "缺少行数限制",
+    "m_agg": "缺少聚合",
+    "m_single": "单值意图不匹配",
+    "m_list": "列表意图不匹配",
+    "m_compare": "比较条件缺失",
+    "m_distinct_dup": "去重后仍有重复",
+    "res_null": "空值比例高",
+    "res_dup": "重复行比例高",
+    "res_trunc": "结果被截断",
+}
+
+
+def _router_signals(router: RouterModel, features: dict[str, float], limit: int = 2) -> list[str]:
+    signals: list[str] = []
+    for name, value in router.contributions(features):
+        if value <= 0.05:
+            continue
+        label = _ROUTER_SIGNAL_LABELS.get(name)
+        if label is None:
+            if name.startswith("m_"):
+                label = "意图与结果不一致"
+            elif name.startswith("res_"):
+                label = "结果形状异常"
+            elif name.startswith("sql_"):
+                label = "SQL 结构"
+            else:
+                label = name
+        if label not in signals:
+            signals.append(label)
+        if len(signals) >= limit:
+            break
+    return signals
+
+
+def _auto_route_with_model(
+    request: QueryRequest,
+    response: QueryResponse,
+    settings: AppSettings,
+    router: RouterModel,
+) -> tuple[bool, str]:
+    """Trained weak_wrong router; security and failure invariants stay rule-based."""
+    if response.status == PipelineStatus.BLOCKED:
+        return False, "安全拦截，不升级"
+    if response.status != PipelineStatus.SUCCESS:
+        return True, "弱模型未成功，升级重试"
+    data = response.data
+    if data is None:
+        return True, "弱模型未返回结果集"
+    result = ExecutionResult(
+        columns=list(data.columns),
+        column_types=dict(data.column_types),
+        rows=list(data.rows),
+        row_count=data.row_count,
+        truncated=data.truncated,
+    )
+    features = extract_router_features(
+        request.question,
+        response.sql or "",
+        result,
+        expected_group_counts(settings),
+    )
+    probability = router.probability(features)
+    if probability >= router.threshold:
+        signals = _router_signals(router, features)
+        suffix = f"；主要信号：{'、'.join(signals)}" if signals else ""
+        return True, f"路由器 p(weak_wrong)={probability:.2f} ≥ {router.threshold:.2f}，升级强模型{suffix}"
+    return False, f"路由器 p(weak_wrong)={probability:.2f} < {router.threshold:.2f}，保留弱模型"
+
+
 def create_app(
     *,
     orchestrator: Optional[BasePipelineOrchestrator] = None,
@@ -146,6 +229,7 @@ def create_app(
             },
             "llm_endpoint": _llm_endpoint_host(),
             "llm_key_configured": bool(os.getenv("OPENAI_API_KEY", "").strip()),
+            "auto_router": "model" if router_model is not None else "rules",
             "history_enabled": store is not None,
         }
 
@@ -159,6 +243,11 @@ def create_app(
     orchestrators: dict[str, BasePipelineOrchestrator] = {}
     if orchestrator is not None:
         orchestrators["default"] = orchestrator
+
+    router_model = load_router_model(resolved_settings.routing_model_path)
+    if router_model is None:
+        logger.info("router model not found at %s; auto tier uses deterministic rules",
+                    resolved_settings.routing_model_path)
 
     def _orchestrator_for(model_tier: str) -> BasePipelineOrchestrator:
         tier = model_tier or "default"
@@ -199,9 +288,14 @@ def create_app(
         try:
             if request.model_tier == "auto":
                 weak_response = _orchestrator_for("weak").run(request)
-                escalate, reason = _auto_should_escalate(
-                    request, weak_response, resolved_settings
-                )
+                if router_model is not None:
+                    escalate, reason = _auto_route_with_model(
+                        request, weak_response, resolved_settings, router_model
+                    )
+                else:
+                    escalate, reason = _auto_should_escalate(
+                        request, weak_response, resolved_settings
+                    )
                 if not escalate:
                     response = weak_response.model_copy(
                         update={"routed_tier": "weak", "route_reason": reason}

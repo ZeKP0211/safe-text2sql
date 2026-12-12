@@ -77,7 +77,7 @@ export function QueryComposer({
         />
         <Typography.Text type="secondary" style={{ fontSize: 11 }}>
           {modelTier === "auto"
-            ? "先跑弱模型，覆盖率不足时自动升级强模型"
+            ? "先跑弱模型，按 weak_wrong 概率决定是否升级强模型"
             : modelTier === "strong"
               ? "thinking 升级，适合复杂题"
               : "成本优先，适合简单题"}
