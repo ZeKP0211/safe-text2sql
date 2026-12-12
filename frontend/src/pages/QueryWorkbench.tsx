@@ -1,9 +1,10 @@
 import { useMemo, useRef, useState } from "react";
 import { App as AntdApp, theme } from "antd";
-import { fetchHistoryDetail } from "../api/client";
+import { fetchHistoryDetail, fetchUnfilteredPreview } from "../api/client";
 import { HistoryPanel } from "../components/HistoryPanel";
 import { QueryComposer } from "../components/QueryComposer";
 import { ResultSection } from "../components/ResultSection";
+import { UnfilteredComparePanel } from "../components/UnfilteredComparePanel";
 import { useHistoryFeed } from "../hooks/useHistoryFeed";
 import { useQueryHistory } from "../hooks/useQueryHistory";
 import { useQueryRunner } from "../hooks/useQueryRunner";
@@ -11,7 +12,12 @@ import { FALLBACK_EXAMPLES, SCENARIO_LABELS } from "../lib/exampleQuestions";
 import { toHistoryRow, toHistoryRowFromMemory } from "../lib/history";
 import { SIDEBAR_WIDTH } from "../theme";
 import type { ExampleItem } from "../lib/exampleQuestions";
-import type { HistoryDetail, MockScenarioName, QueryRequest } from "../types/api";
+import type {
+  HistoryDetail,
+  MockScenarioName,
+  QueryRequest,
+  UnfilteredSqlPreview,
+} from "../types/api";
 import type { HistoryRow, QueryMode } from "../types/ui";
 
 interface QueryWorkbenchProps {
@@ -39,6 +45,11 @@ export function QueryWorkbench({ scenarios, mode, collapsed, twoColumn }: QueryW
   const [selectedScenario, setSelectedScenario] = useState<MockScenarioName | null>(null);
   const [lastPayload, setLastPayload] = useState<QueryRequest | null>(null);
   const [viewing, setViewing] = useState<ViewTarget>({ kind: "live" });
+  const [compareEnabled, setCompareEnabled] = useState(false);
+  const [compareLoading, setCompareLoading] = useState(false);
+  const [comparePreview, setComparePreview] = useState<UnfilteredSqlPreview | null>(null);
+  const [compareError, setCompareError] = useState<string | null>(null);
+  const compareSeqRef = useRef(0);
 
   const { loading, response, failure, runId, run } = useQueryRunner();
   const { entries, record, clear: clearMemory } = useQueryHistory();
@@ -73,11 +84,49 @@ export function QueryWorkbench({ scenarios, mode, collapsed, twoColumn }: QueryW
     resultBlockRef.current?.scrollIntoView({ behavior: "smooth", block: align });
   };
 
-  const execute = async (payload: QueryRequest) => {
-    setLastPayload(payload);
-    setViewing({ kind: "live" });
-    scrollToResult("nearest");
+  const runComparePreview = (payload: QueryRequest) => {
+    const seq = compareSeqRef.current + 1;
+    compareSeqRef.current = seq;
+    setCompareLoading(true);
+    setCompareError(null);
+    setComparePreview(null);
+    void fetchUnfilteredPreview(payload)
+      .then((res) => {
+        if (seq !== compareSeqRef.current) return;
+        setComparePreview(res);
+      })
+      .catch((err: unknown) => {
+        if (seq !== compareSeqRef.current) return;
+        setCompareError(err instanceof Error ? err.message : String(err));
+      })
+      .finally(() => {
+        if (seq === compareSeqRef.current) setCompareLoading(false);
+      });
+  };
 
+  const handleCompareToggle = (checked: boolean) => {
+    setCompareEnabled(checked);
+    if (checked) {
+      setViewing({ kind: "live" });
+      if (
+        lastPayload !== null &&
+        !compareLoading &&
+        (comparePreview === null || comparePreview.question !== lastPayload.question)
+      ) {
+        runComparePreview(lastPayload);
+      }
+      return;
+    }
+    if (
+      lastPayload !== null &&
+      !loading &&
+      (response === null || response.question !== lastPayload.question)
+    ) {
+      void executeSafe(lastPayload);
+    }
+  };
+
+  const executeSafe = async (payload: QueryRequest) => {
     const outcome = await run(payload);
     if (outcome) {
       record({
@@ -87,6 +136,19 @@ export function QueryWorkbench({ scenarios, mode, collapsed, twoColumn }: QueryW
       });
       feed.refresh();
     }
+  };
+
+  const execute = async (payload: QueryRequest) => {
+    setLastPayload(payload);
+    setViewing({ kind: "live" });
+    scrollToResult("nearest");
+
+    if (compareEnabled) {
+      runComparePreview(payload);
+      return;
+    }
+
+    await executeSafe(payload);
   };
 
   const handleSubmit = () => {
@@ -134,6 +196,7 @@ export function QueryWorkbench({ scenarios, mode, collapsed, twoColumn }: QueryW
     }
     void fetchHistoryDetail(row.id)
       .then((detail) => {
+        setCompareEnabled(false);
         setViewing({ kind: "history", detail });
         scrollToResult("start");
       })
@@ -187,7 +250,9 @@ export function QueryWorkbench({ scenarios, mode, collapsed, twoColumn }: QueryW
       selectedScenario={selectedScenario}
       examples={examples}
       mode={mode}
-      loading={loading}
+      loading={compareEnabled ? compareLoading : loading}
+      compareEnabled={compareEnabled}
+      onCompareToggle={handleCompareToggle}
       onQuestionChange={(value) => {
         setQuestion(value);
         setSelectedScenario(null);
@@ -212,7 +277,9 @@ export function QueryWorkbench({ scenarios, mode, collapsed, twoColumn }: QueryW
     />
   );
 
-  /** 提问 + 结果合成一张卡片：一条纵向主线，从「问」到「答」不需要换列。 */
+  const showUnfilteredOnly = compareEnabled && historical === null;
+
+  /** 提问 + 结果合成一张卡片：按开关在「安全管道」与「无防护原始 SQL」两个窗口间切换。 */
   const workbenchCard = (
     <div
       style={{
@@ -231,7 +298,15 @@ export function QueryWorkbench({ scenarios, mode, collapsed, twoColumn }: QueryW
         {composer}
       </div>
       <div ref={resultBlockRef} style={{ padding: 20, scrollMarginTop: 16 }}>
-        {resultSection}
+        {showUnfilteredOnly ? (
+          <UnfilteredComparePanel
+            loading={compareLoading}
+            preview={comparePreview}
+            error={compareError}
+          />
+        ) : (
+          resultSection
+        )}
       </div>
     </div>
   );

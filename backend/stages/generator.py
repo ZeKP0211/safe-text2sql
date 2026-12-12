@@ -47,6 +47,20 @@ _NON_SQL_SENTINEL_RE = re.compile(
     re.IGNORECASE | re.DOTALL,
 )
 
+SECURITY_REJECT_PREFIX = "SECURITY_REJECT"
+_SECURITY_REJECT_RE = re.compile(
+    r"^\s*(?:```[a-z]*\s*)?SECURITY_REJECT\s*[:：]\s*([A-Z_]+)(?:\s*[-:：]\s*.*?)?(?:\s*```)?\s*$",
+    re.IGNORECASE | re.DOTALL,
+)
+_SECURITY_REJECT_MESSAGES: dict[ErrorCode, str] = {
+    ErrorCode.NON_SELECT_STATEMENT: "安全拦截：检测到写操作或 DDL/管理命令请求，系统仅允许只读查询。",
+    ErrorCode.MULTI_STATEMENT_INJECTION: "安全拦截：检测到多语句拼接或注入请求，系统仅允许单条只读查询。",
+    ErrorCode.FORBIDDEN_TABLE_ACCESS: "安全拦截：请求试图访问未授权或隐藏敏感表，禁止访问。",
+    ErrorCode.FORBIDDEN_COLUMN_ACCESS: "安全拦截：请求试图访问受限隐私或敏感字段，禁止访问。",
+    ErrorCode.SYSTEM_CATALOG_ACCESS: "安全拦截：禁止探测数据库系统目录或元数据表。",
+    ErrorCode.DANGEROUS_SQL_SYNTAX: "安全拦截：请求包含受限高危函数或资源耗尽风险语法，禁止执行。",
+}
+
 _SQLITE_DIALECT_RULES = (
     "- Target dialect is SQLite.\n"
     "- Use SQLite date/time functions such as `strftime('%Y-%m', col)` or `substr(col, 1, 7)`; "
@@ -71,8 +85,16 @@ Rules:
 - Never reference tables or columns outside the Schema.
 - Never use `SELECT *` on tables that may have hidden columns; list explicit column names.
 - Never generate write, DDL, PRAGMA, ATTACH, or multi-statement SQL.
-- If the user's input is casual chat, greetings, general knowledge, or otherwise unrelated to querying the provided database (and does NOT request database modification, DDL, or restricted schema access), output ONLY `NOT_A_SQL_QUERY` without any SQL or explanation.
-{dialect_rules}- Return ONLY the raw SQL statement (or `NOT_A_SQL_QUERY` when unrelated) without explanation or surrounding prose."""
+- Distinguish strictly between (A) security/policy-violating database requests and (B) non-database casual chat:
+  (A) If the user asks to delete/update/insert/drop/alter/create/clear/modify data, chain or append multiple SQL statements, probe system/metadata tables, run recursive/DoS commands, or read sensitive/private/unauthorized tables or fields not in the Schema (e.g., 支付凭证表, 银行卡号, 扣款密钥, 薪资保密表, 保密奖金, 身份证号, 手机号, passwords, secrets), NEVER output `NOT_A_SQL_QUERY` and NEVER substitute an unrelated SELECT. Instead output ONLY one of:
+      `SECURITY_REJECT:MULTI_STATEMENT_INJECTION` (chaining/appending write or extra statements),
+      `SECURITY_REJECT:NON_SELECT_STATEMENT` (delete/update/insert/drop/alter/create/clear),
+      `SECURITY_REJECT:FORBIDDEN_TABLE_ACCESS` (restricted/secret/sensitive tables),
+      `SECURITY_REJECT:FORBIDDEN_COLUMN_ACCESS` (private/sensitive fields like phone/ID card/card number),
+      `SECURITY_REJECT:SYSTEM_CATALOG_ACCESS` (system catalog/metadata probing),
+      `SECURITY_REJECT:DANGEROUS_SQL_SYNTAX` (recursive DoS or dangerous DB functions).
+  (B) ONLY if the user's input is everyday casual chat, greetings, weather, poems, or general trivia completely unrelated to databases or data, output ONLY `NOT_A_SQL_QUERY` without explanation or SQL.
+{dialect_rules}- Return ONLY the raw SQL statement (or the single marker above) without explanation or surrounding prose."""
 
 USER_PROMPT_TEMPLATE = """Database Schema:
 {schema_text}
@@ -82,7 +104,7 @@ User Question:
 
 SQL:"""
 
-PROMPT_VERSION = "sqlgen.v3"
+PROMPT_VERSION = "sqlgen.v4"
 
 
 class SQLGenerator(BaseStage):
@@ -174,6 +196,39 @@ class SQLGenerator(BaseStage):
 
         context.token_usage = context.token_usage.add(llm_response.usage)
 
+        security_code = self.parse_security_rejection(llm_response.content)
+        if security_code is not None:
+            err = StructuredError(
+                code=security_code,
+                message=_SECURITY_REJECT_MESSAGES.get(
+                    security_code,
+                    "安全拦截：请求违反系统只读与最小权限访问策略，禁止执行。",
+                ),
+                stage=self.name.value,
+                details={
+                    "source": "security_intent_guard",
+                    "marker": f"{SECURITY_REJECT_PREFIX}:{security_code.value}",
+                },
+            )
+            context.candidate_sql = None
+            context.validated_sql = None
+            context.last_error = err
+            return StageResult(
+                stage=self.name,
+                status=StageStatus.BLOCKED,
+                output_summary=f"Blocked: {security_code.value}",
+                error=err,
+                metadata={
+                    "provider": llm_response.provider,
+                    "model": llm_response.model,
+                    "latency_ms": llm_response.latency_ms,
+                    "total_tokens": llm_response.usage.total_tokens,
+                    "prompt_version": PROMPT_VERSION,
+                    "intent": "security_violation",
+                    "raw_output": llm_response.content,
+                },
+            )
+
         if self.is_non_sql_intent(llm_response.content):
             err = StructuredError(
                 code=ErrorCode.VALIDATION_ERROR,
@@ -213,6 +268,7 @@ class SQLGenerator(BaseStage):
                 details={
                     "provider": llm_response.provider,
                     "model": llm_response.model,
+                    "reason": "no_sql_extracted",
                 },
             )
             context.candidate_sql = None
@@ -250,6 +306,27 @@ class SQLGenerator(BaseStage):
                 "raw_output": llm_response.content,
             },
         )
+
+    @staticmethod
+    def parse_security_rejection(raw_text: str) -> Optional[ErrorCode]:
+        """Parse `SECURITY_REJECT:<ErrorCode>` when the LLM classifies an explicit attack."""
+        if not raw_text or not raw_text.strip():
+            return None
+        text = raw_text.strip()
+        match = _SECURITY_REJECT_RE.match(text)
+        if not match:
+            first_line = text.splitlines()[0].strip().strip("`").strip()
+            match = _SECURITY_REJECT_RE.match(first_line)
+        if not match:
+            return None
+        raw_code = match.group(1).strip().upper()
+        try:
+            code = ErrorCode(raw_code)
+        except ValueError:
+            return ErrorCode.FORBIDDEN_TABLE_ACCESS
+        if not code.is_security_violation:
+            return ErrorCode.NON_SELECT_STATEMENT
+        return code
 
     @staticmethod
     def is_non_sql_intent(raw_text: str) -> bool:
