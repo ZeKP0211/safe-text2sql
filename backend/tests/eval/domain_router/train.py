@@ -367,6 +367,10 @@ def main(argv: Optional[list[str]] = None) -> None:
     lines = [
         "# Demo-domain weak_wrong router",
         "",
+        "> Gold provenance: questions and gold SQL are **AI/GPT-generated and execution-verified**,",
+        "> not human-annotated. weak/strong models are independent of the gold. Treat this as a",
+        "> self-built demo-domain set, not an official benchmark.",
+        "",
         f"- n={len(rows)}, templates={len(set(groups))}, positives={int(y.sum())} ({y.mean():.1%}), folds={n_splits}",
         f"- features={len(feature_names)}, cost_weight={args.cost_weight}, winner={winner}",
         f"- deploy threshold (median of fold thresholds) = {deploy_threshold}",

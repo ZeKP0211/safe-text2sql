@@ -1,5 +1,9 @@
 # Demo-domain weak_wrong router
 
+> Gold provenance: questions and gold SQL are **AI/GPT-generated and execution-verified**,
+> not human-annotated. weak/strong models are independent of the gold. Treat this as a
+> self-built demo-domain set, not an official benchmark.
+
 - n=115, templates=22, positives=33 (28.7%), folds=5
 - features=74, cost_weight=0.005, winner=rf
 - deploy threshold (median of fold thresholds) = 0.6
